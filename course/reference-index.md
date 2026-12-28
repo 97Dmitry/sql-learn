@@ -237,7 +237,7 @@
 - [08.06 · Ошибка строки и судьба партии](module-08/lesson-06-copy/lecture/02-failures.md) — `ON_ERROR`, `REJECT_LIMIT`
 - [08.07 · Конечный поток и распределение](module-08/lesson-07-data-generator/lecture/01-series.md) — `generate_series`
 - [08.07 · Повторяемость и восстановление](module-08/lesson-07-data-generator/lecture/02-seed.md) — `random`, `setseed`
-- [08.07 · Данные для следующих модулей](module-08/lesson-07-data-generator/lecture/03-contract.md) — `ANALYZE`, `sandbox.events`
+- [08.07 · Данные для следующих модулей](module-08/lesson-07-data-generator/lecture/03-contract.md) — `ANALYZE`, `sandbox.events`, `workloads_ok`, `full_sample_ok`
 
 ## 09. Схема и проектирование
 

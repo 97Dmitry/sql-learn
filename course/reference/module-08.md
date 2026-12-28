@@ -37,4 +37,4 @@
 
 - [Конечный поток и распределение](../module-08/lesson-07-data-generator/lecture/01-series.md) — Целочисленная `generate_series` включает достижимую конечную границу; шаг ноль ошибочен, несовместимое направление дает пустой набор.
 - [Повторяемость и восстановление](../module-08/lesson-07-data-generator/lecture/02-seed.md) — `setseed(x)` для `-1 ≤ x ≤ 1` задает дальнейший поток псевдослучайных чисел сеанса; соответствие чисел ключам нужно обеспечить отдельно.
-- [Данные для следующих модулей](../module-08/lesson-07-data-generator/lecture/03-contract.md) — Рабочий набор `sandbox.events` содержит 200 000 событий, малый — 2 000; перед модулями 11 и 12 нужна полная сверка.
+- [Данные для следующих модулей](../module-08/lesson-07-data-generator/lecture/03-contract.md) — `sandbox.events`: 2 000 строк → `workloads_ok IS NULL`, `full_sample_ok = false`; 200 000 → семь базовых проверок и [шесть минимумов](../module-08/lesson-07-data-generator/lecture/03-contract.md#какие-выборки-должен-поддерживать-полный-набор) обязательны для `full_sample_ok = true`.
