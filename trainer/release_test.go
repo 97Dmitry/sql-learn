@@ -33,13 +33,13 @@ func checkPracticeContext(t *testing.T, bundle []byte) {
 		"14.06.01.09": {"`account_id` | `integer`"},
 		"15.08.01.07": {"22 901 partially_refunded", "`account_id` | `integer`"},
 	} {
-		s := submission{ID: id, Answers: map[string]string{id: "-- проверка контекста"}}
-		payload, _, _, err := s.prepare(c)
-		if err != nil {
-			t.Fatalf("prepare %s: %v", id, err)
+		practice, ok := c.ForTask(id)
+		if !ok {
+			t.Fatalf("no practice for %s", id)
 		}
+		notes := strings.Join(practice.Notes, "\n")
 		for _, fragment := range required {
-			if bytes.Count(payload, []byte(fragment)) != 1 {
+			if strings.Count(notes, fragment) != 1 {
 				t.Errorf("missing or duplicated lesson input in %s: %s", id, fragment)
 			}
 		}

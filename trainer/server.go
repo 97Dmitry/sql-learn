@@ -12,11 +12,13 @@ import (
 	"sqllearn/trainer/internal/lab"
 	"sqllearn/trainer/internal/profile"
 	"sqllearn/trainer/internal/strictjson"
+	"sqllearn/trainer/internal/tutor"
 )
 
 type server struct {
 	store    *profile.Store
 	reviewer *codex.Client
+	tutor    *tutor.Service
 	lab      *lab.Manager
 	host     string
 	token    string
@@ -60,28 +62,6 @@ func (s *server) save(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-const staleMaterial = "Профиль изменился в другой вкладке. Ничего не отправлено в Codex. Сохрани копию своих изменений и обнови страницу."
-
-func (s *server) review(w http.ResponseWriter, r *http.Request) {
-	var sub submission
-	if strictjson.Decode(http.MaxBytesReader(w, r.Body, 512<<10), &sub) != nil {
-		problem(w, 400, "Проверьте формат и размер сдачи.")
-		return
-	}
-	snap, c := s.store.Material()
-	if sub.Revision != snap.Revision {
-		problem(w, http.StatusConflict, staleMaterial)
-		return
-	}
-	result, err := review(s.reviewer, r.Context(), c, sub)
-	if err != nil {
-		status, message := reviewError(err)
-		problem(w, status, message)
-		return
-	}
-	reply(w, 200, result)
-}
-
 func (s *server) handler(files fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	if s.lab != nil {
@@ -107,12 +87,10 @@ func (s *server) handler(files fs.FS) http.Handler {
 	}
 	mux.HandleFunc("POST /api/save", s.save)
 	mux.HandleFunc("POST /api/review", s.review)
-	mux.HandleFunc("GET /api/lesson/schema", func(w http.ResponseWriter, r *http.Request) {
-		c := s.store.Base()
-		reply(w, 200, map[string]any{"schema": json.RawMessage(lessonSchema), "sources": c.Sources(), "academy": c.Schema(), "instructions": author + " Для самостоятельного файла все targets пустые. Верни только объект урока, без обёртки."})
-	})
-	mux.HandleFunc("POST /api/lesson", s.personalLesson)
-	mux.HandleFunc("POST /api/lesson/preview", s.personalLesson)
+
+	mux.HandleFunc("GET /api/lesson/schema", func(w http.ResponseWriter, r *http.Request) { reply(w, 200, s.tutor.LessonFormat()) })
+	mux.HandleFunc("POST /api/lesson", s.generateLesson)
+	mux.HandleFunc("POST /api/lesson/preview", s.preview)
 	mux.HandleFunc("POST /api/shutdown", func(w http.ResponseWriter, r *http.Request) {
 		reply(w, 200, true)
 		s.stop()

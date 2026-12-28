@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -12,6 +13,7 @@ import (
 	"sqllearn/trainer/internal/course"
 	"sqllearn/trainer/internal/profile"
 	"sqllearn/trainer/internal/testkit"
+	"sqllearn/trainer/internal/tutor"
 )
 
 func TestLocalAPI(t *testing.T) {
@@ -20,7 +22,7 @@ func TestLocalAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	s := server{store: db, token: "token", host: "127.0.0.1:4567", reviewer: &codex.Client{}}
+	s := server{store: db, tutor: tutor.New(db, &codex.Client{}), token: "token", host: "127.0.0.1:4567", reviewer: &codex.Client{}}
 	h := s.handler(fstest.MapFS{"index.html": {Data: []byte("OK")}})
 	for _, tc := range []struct {
 		method, path, key, origin, body string
@@ -68,38 +70,47 @@ func TestLocalAPI(t *testing.T) {
 	}
 }
 
-func TestReviewProtocol(t *testing.T) {
-	c := testkit.Catalog(t)
+func TestLessonPreviewAndPersistence(t *testing.T) {
+	dir, c := t.TempDir(), testkit.Catalog(t)
+	db, err := profile.Open(dir, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := server{store: db, tutor: tutor.New(db, nil)}
+	raw, _ := json.Marshal(testkit.Lesson(nil))
+	req := httptest.NewRequest("POST", "/api/lesson/preview", bytes.NewReader(raw))
+	w := httptest.NewRecorder()
+	s.preview(w, req)
+	var u course.Unit
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &u) != nil || u.Kind != "import" || len(db.Read().Profile.Units) != 0 {
+		t.Fatal("unexpected preview", w.Code)
+	}
+	p := profile.NewProgress()
+	p.Units = []course.Unit{u}
+	p.Current = "P01.01.02"
+	p.Read["personal/P01/01.md"] = true
+	if _, err := db.Save(profile.Patch{Replace: &p}); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	db, err = profile.Open(dir, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	snap, active := db.Material()
+	if material, ok := active.Practice("P01.01"); !ok || snap.Revision != 1 || snap.Profile.Current != p.Current || len(material.Tasks) != 12 || c.HasTask(p.Current) {
+		t.Fatal("personal course was lost or changed the bundled catalog")
+	}
 
-	s := submission{ID: "01.01.01", Answers: map[string]string{"01.01.01.01": "SELECT 12"}}
-	if _, _, _, err := s.prepare(c); err != course.ErrAnswers {
-		t.Fatal("accepted partial exam")
+	if _, err := c.Extend([]course.Unit{u, u}); err == nil {
+		t.Fatal("duplicate unit accepted")
 	}
-	s.Answers["01.01.01.02"] = "-- второй ответ"
-	_, ids, full, err := s.prepare(c)
-	if err != nil || !full || len(ids) != 2 {
-		t.Fatal(err, ids)
+	child := course.Unit{ID: "P02", Kind: "retake", From: "P01.01", Created: 100, AttemptAt: 99, Focus: []int{2}, Content: testkit.Lesson([]int{2})}
+	if _, err := c.Extend([]course.Unit{u, child}); err != nil {
+		t.Fatal(err)
 	}
-	got := course.Verdict{
-		Feedback: "Проверка", Next: "Чтение", Blockers: []string{}, Scores: []int{45, 20, 10, 6, 5},
-		Items: []course.ReviewItem{
-			{ID: ids[0], Status: "revise", Note: "Пояснение"},
-			{ID: ids[1], Status: "ok", Note: "Точно"},
-		},
-	}
-	if !got.Valid(ids, true) {
-		t.Fatal(got)
-	}
-	got.Scores[0] = 46
-	if got.Valid(ids, true) {
-		t.Fatal("overscore")
-	}
-	got.Scores[0] = 44
-	got.Items[1] = got.Items[0]
-	if got.Valid(ids, true) {
-		t.Fatal("duplicate task")
-	}
-	if !json.Valid(reviewSchema) {
-		t.Fatal("invalid output schema")
+	if _, err := c.Extend([]course.Unit{child}); err == nil {
+		t.Fatal("orphaned retake accepted")
 	}
 }

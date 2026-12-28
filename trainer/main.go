@@ -21,6 +21,7 @@ import (
 	"sqllearn/trainer/internal/lab"
 	"sqllearn/trainer/internal/platform"
 	"sqllearn/trainer/internal/profile"
+	"sqllearn/trainer/internal/tutor"
 )
 
 // Vite emits a __vite-browser-external module for conditional Node imports.
@@ -69,10 +70,11 @@ func run() error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	client := codex.New(*bin, filepath.Join(*data, "codex-home"))
 	app := server{
 		host: listener.Addr().String(), store: db, token: fmt.Sprintf("%x", secret), stop: stop,
-		reviewer: codex.New(*bin, filepath.Join(*data, "codex-home")),
-		lab:      lab.New(*data, files),
+		reviewer: client, tutor: tutor.New(db, client),
+		lab: lab.New(*data, files),
 	}
 	defer app.reviewer.Close()
 	defer app.lab.CloseSessions()

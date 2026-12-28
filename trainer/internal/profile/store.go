@@ -34,9 +34,8 @@ type Store struct {
 	value  Snapshot
 }
 
-func (s *Store) Close() error          { return s.lock.Close() }
-func (s *Store) Path() string          { return s.path }
-func (s *Store) Base() *course.Catalog { return s.base }
+func (s *Store) Close() error { return s.lock.Close() }
+func (s *Store) Path() string { return s.path }
 
 // Open holds an exclusive file lock until Close. A malformed profile is left
 // untouched so that the user can recover it outside the application.
