@@ -33,6 +33,7 @@ HAVING count(DISTINCT price)>1 ORDER BY product_id,valid_from;
 
 ```text
 10 │ 2024-03-19 18:00:00+00 │ 2 │ 2
+12 │ 2024-03-19 18:00:00+00 │ 2 │ 2
 ```
 
 ## Counterexamples and Anti-Patterns

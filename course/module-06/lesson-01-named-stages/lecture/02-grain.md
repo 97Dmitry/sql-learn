@@ -43,7 +43,7 @@ SELECT (SELECT sum(quantity) FROM order_items) AS before,
 ```
 
 ```text
-45 │ 45 │ 19
+53 │ 53 │ 26
 ```
 
 ## Counterexamples and Anti-Patterns

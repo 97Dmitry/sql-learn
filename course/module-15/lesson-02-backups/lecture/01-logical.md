@@ -34,7 +34,7 @@ FROM order_items;
 ```
 
 ```text
-33 │ 19 │ 45 │ 1 │ 33
+40 │ 26 │ 53 │ 1 │ 40
 ```
 
 [Оглавление](README.md) · [Правила урока](../../../reference/module-15.md#урок-02) · [Документация](91-further-reading.md#sources)

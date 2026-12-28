@@ -12,7 +12,7 @@ FROM academy.orders GROUP BY order_status ORDER BY n DESC, order_status LIMIT 3;
 
 ## Core Examples
 
-Наблюдение одной инициализации: `Seq Scan` выдал 19 строк, `HashAggregate` собрал 6 групп в одном пакете, `Sort` применил `quicksort` (25 kB), `Limit` взял 3. Сам `Sort` показал 3 выходных строки: родитель не попросил остальных. Это не доказывает сортировку только трех исходных групп.
+Наблюдение одной инициализации: `Seq Scan` выдал 31 строку, `HashAggregate` собрал 6 групп в одном пакете, `Sort` применил `quicksort` (25 kB), `Limit` взял 3. Сам `Sort` показал 3 выходных строки: родитель не попросил остальных. Это не доказывает сортировку только трех исходных групп.
 
 <!-- check:read -->
 ```sql
@@ -21,9 +21,9 @@ GROUP BY order_status ORDER BY n DESC, order_status LIMIT 3;
 ```
 
 ```text
+paid │ 13
 delivered │ 7
-paid │ 5
-new │ 3
+new │ 6
 ```
 
 ```sql

@@ -55,6 +55,13 @@ ORDER BY o.order_id;
 15 │ 2
 17 │ 0
 19 │ 2
+20 │ 0
+21 │ 0
+23 │ 2
+24 │ 2
+25 │ 2
+29 │ 2
+30 │ 0
 ```
 
 ## Counterexamples and Anti-Patterns

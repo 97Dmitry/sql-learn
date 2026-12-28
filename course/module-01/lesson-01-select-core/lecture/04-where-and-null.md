@@ -139,8 +139,8 @@ WHERE (birth_date IS NULL OR loyalty_points = 0)
 
 ```sql
 SELECT count(*) FROM academy.products;                        -- 18
-SELECT count(*) FROM academy.products WHERE rating > 4;       -- 12
-SELECT count(*) FROM academy.products WHERE NOT (rating > 4); -- 3, а не 6
+SELECT count(*) FROM academy.products WHERE rating > 4;       -- 13
+SELECT count(*) FROM academy.products WHERE NOT (rating > 4); -- 2, а не 5
 ```
 
 Три товара с `rating IS NULL` не попали ни в одну из выборок: для них и условие, и его отрицание дают `UNKNOWN`.

@@ -33,40 +33,76 @@ SET coverage.module = :'module';
 DO $$
 DECLARE
     checks text[][] := ARRAY[
+        -- 01.01: менять включённость каждого порога нужно независимо.
+        ['01', 'обе границы цены 20 и 80 представлены в каталоге', '2',
+         'SELECT least(count(*) FILTER (WHERE price=20), count(*) FILTER (WHERE price=80)) FROM products'],
+        ['01', 'порог ровно 50 баллов', '2',
+         'SELECT count(*) FROM users WHERE loyalty_points=50'],
+        ['01', 'архив отсекает товары отдельно в каждой ветви условия цены и рейтинга', '2',
+         'SELECT least(count(*) FILTER (WHERE price<30 AND (rating>=4.5) IS NOT TRUE),
+                       count(*) FILTER (WHERE price>=30 AND rating>=4.5)) FROM products WHERE is_archived'],
+        ['01', 'у нескольких заказов совпадает момент создания', '2',
+         'SELECT count(*) FROM (SELECT created_at FROM orders GROUP BY 1 HAVING count(*)>1) t'],
+        ['01', 'точное начало марта и начало следующего месяца UTC', '2',
+         $q$SELECT count(DISTINCT created_at) FROM orders
+             WHERE created_at IN ('2024-03-01 00:00+00','2024-04-01 00:00+00')$q$],
+
         -- Правила приоритета: ключ обязан принимать оба значения внутри группы,
         -- иначе перепутанное направление ORDER BY не меняет ответ.
-        ['01', 'приоритет is_default внутри товара', '2',
-         'SELECT count(*) FROM (SELECT product_id FROM product_variants GROUP BY 1 HAVING count(DISTINCT is_default) > 1) t'],
+        ['01', 'приоритет is_default меняет выбор по наибольшему остатку', '2',
+         'SELECT count(*) FROM (SELECT product_id FROM product_variants GROUP BY 1
+             HAVING max(stock_qty) FILTER (WHERE is_default) < max(stock_qty) FILTER (WHERE NOT is_default)) t'],
         ['01', 'приоритет is_primary внутри пользователя', '2',
          'SELECT count(*) FROM (SELECT user_id FROM addresses GROUP BY 1 HAVING count(DISTINCT is_primary) > 1) t'],
-        ['01', 'приоритет supply_priority внутри товара', '2',
-         'SELECT count(*) FROM (SELECT product_id FROM product_suppliers GROUP BY 1 HAVING count(DISTINCT supply_priority) > 1) t'],
-        ['01', 'приоритет is_active внутри родительской категории', '2',
-         'SELECT count(*) FROM (SELECT parent_category_id FROM categories GROUP BY 1 HAVING count(DISTINCT is_active) > 1) t'],
+        ['01', 'лучший приоритет поставки не всегда у быстрейшего канала', '2',
+         'SELECT count(*) FROM (SELECT product_id FROM (
+             SELECT product_id,lead_time_days,supply_priority,min(supply_priority) OVER (PARTITION BY product_id) AS best
+             FROM product_suppliers) s GROUP BY 1
+             HAVING min(lead_time_days) FILTER (WHERE supply_priority=best) > min(lead_time_days)) t'],
+        ['01', 'приоритет is_active меняет выбор по наименьшему sort_order', '2',
+         'SELECT count(*) FROM (SELECT parent_category_id FROM categories GROUP BY 1
+             HAVING min(sort_order) FILTER (WHERE is_active) > min(sort_order) FILTER (WHERE NOT is_active)) t'],
         ['01', 'приоритет is_verified_purchase внутри товара', '2',
          'SELECT count(*) FROM (SELECT product_id FROM product_reviews GROUP BY 1 HAVING count(DISTINCT is_verified_purchase) > 1) t'],
+        -- Второй ключ работает только среди претендентов на первое место.
+        ['01', 'разные известные сроки при лучшем приоритете канала', '2',
+         'SELECT count(*) FROM (SELECT product_id FROM product_suppliers s
+             WHERE supply_priority=(SELECT min(supply_priority) FROM product_suppliers WHERE product_id=s.product_id)
+             GROUP BY 1 HAVING count(DISTINCT lead_time_days)>1) t'],
+        ['01', 'неизвестный и известный срок при лучшем приоритете канала', '2',
+         'SELECT count(*) FROM (SELECT product_id FROM product_suppliers s
+             WHERE supply_priority=(SELECT min(supply_priority) FROM product_suppliers WHERE product_id=s.product_id)
+             GROUP BY 1 HAVING count(lead_time_days) BETWEEN 1 AND count(*)-1) t'],
+        ['01', 'разные остатки при лучшем значении is_default', '2',
+         'SELECT count(*) FROM (SELECT product_id FROM product_variants v
+             WHERE is_default=(SELECT bool_or(is_default) FROM product_variants WHERE product_id=v.product_id)
+             GROUP BY 1 HAVING count(DISTINCT stock_qty)>1) t'],
+        ['01', 'разный sort_order у активных подкатегорий с одним родителем', '2',
+         'SELECT count(*) FROM (SELECT parent_category_id FROM categories
+             WHERE is_active GROUP BY 1 HAVING count(DISTINCT sort_order)>1) t'],
 
         -- Полные ничьи: без них отсутствие уникального tie-breaker не обнаруживается.
-        -- price_history намеренно исключен из нормы: его числа зафиксированы
-        -- примерами лекции 01.02 ("16 строк", "8 товаров"), поэтому там ровно
-        -- одна ничья. Роль дублируют product_reviews и order_status_history.
-        ['01', 'полные ничьи в price_history (историческое исключение, норма 1)', '1',
-         'SELECT count(*) FROM (SELECT product_id, valid_from FROM price_history GROUP BY 1,2 HAVING count(*) > 1) t'],
-        ['01', 'полные ничьи в inventory_events (норма 1: одна группа на таблицу)', '1',
-         'SELECT count(*) FROM (SELECT variant_id, created_at FROM inventory_events GROUP BY 1,2 HAVING count(*) > 1) t'],
+        ['01', 'разные цены в последний момент истории товара', '2',
+         'SELECT count(*) FROM (SELECT product_id FROM price_history p
+             WHERE valid_from=(SELECT max(valid_from) FROM price_history WHERE product_id=p.product_id)
+             GROUP BY 1 HAVING count(DISTINCT price)>1) t'],
+        ['01', 'ничьи за последнее событие варианта в inventory_events', '2',
+         'SELECT count(*) FROM (SELECT variant_id FROM inventory_events e
+             WHERE created_at=(SELECT max(created_at) FROM inventory_events WHERE variant_id=e.variant_id)
+             GROUP BY 1 HAVING count(*)>1) t'],
         ['01', 'полные ничьи в product_reviews', '2',
          'SELECT count(*) FROM (SELECT product_id, created_at FROM product_reviews GROUP BY 1,2 HAVING count(*) > 1) t'],
-        ['01', 'полные ничьи в order_status_history (норма 1: одна группа на таблицу)', '1',
-         'SELECT count(*) FROM (SELECT order_id, changed_at FROM order_status_history GROUP BY 1,2 HAVING count(*) > 1) t'],
+        ['01', 'ничьи в разных заказах в order_status_history', '2',
+         'SELECT count(DISTINCT order_id) FROM (SELECT order_id, changed_at FROM order_status_history GROUP BY 1,2 HAVING count(*) > 1) t'],
 
         -- NULL внутри группы: определяет победителя при DESC без NULLS LAST.
         ['01', 'группы со смешанным NULL в payments.paid_at', '2',
          'SELECT count(*) FROM (SELECT order_id FROM payments GROUP BY 1 HAVING count(*) > 1 AND count(*) FILTER (WHERE paid_at IS NOT NULL) BETWEEN 1 AND count(*) - 1) t'],
         ['01', 'группы со смешанным NULL в orders.delivered_at', '2',
          'SELECT count(*) FROM (SELECT user_id FROM orders GROUP BY 1 HAVING count(*) > 1 AND count(*) FILTER (WHERE delivered_at IS NOT NULL) BETWEEN 1 AND count(*) - 1) t'],
-        ['01', 'группы со смешанным NULL в returns.processed_at', '1',
+        ['01', 'группы со смешанным NULL в returns.processed_at', '2',
          'SELECT count(*) FROM (SELECT return_status FROM returns GROUP BY 1 HAVING count(*) > 1 AND count(processed_at) BETWEEN 1 AND count(*) - 1) t'],
-        ['01', 'группы со смешанным NULL в discounts.percent_off', '1',
+        ['01', 'группы со смешанным NULL в discounts.percent_off', '2',
          'SELECT count(*) FROM (SELECT combinable FROM discounts GROUP BY 1 HAVING count(*) > 1 AND count(percent_off) BETWEEN 1 AND count(*) - 1) t'],
         ['01', 'NULL как отдельная группа ключа: product_variants.color', '2',
          'SELECT count(*) FROM product_variants WHERE color IS NULL'],
@@ -83,23 +119,29 @@ DECLARE
         ['01', 'у тех же статусов есть и записи с примечанием (иначе метка не спорна)', '2',
          'SELECT count(*) FROM (SELECT order_status FROM order_status_history GROUP BY 1 HAVING count(*) > count(note) AND count(note) > 0) t'],
 
-        -- Правило приоритета «больший quantity, при равенстве — более поздний order_id»
+        -- Правило приоритета «больший quantity, при равенстве — больший order_id»
         -- (practice-02, задача 8). Нужны обе половины правила: группы, где quantity
         -- различает строки, и группы, где по нему ничья и работает уже tie-breaker.
         -- Без вторых перепутанное направление order_id ответа не изменит.
         ['01', 'приоритет quantity внутри товара в order_items', '2',
          'SELECT count(*) FROM (SELECT product_id FROM order_items GROUP BY 1 HAVING count(DISTINCT quantity) > 1) t'],
-        ['01', 'ничья по максимальному quantity — работает tie-breaker order_id', '2',
-         'SELECT count(*) FROM (SELECT product_id FROM order_items oi GROUP BY product_id HAVING count(*) FILTER (WHERE oi.quantity = (SELECT max(x.quantity) FROM order_items x WHERE x.product_id = oi.product_id)) > 1) t'],
+        ['01', 'при максимальном quantity больший номер заказа и более поздний момент дают разные строки', '2',
+         'SELECT count(*) FROM (
+             SELECT product_id FROM order_items oi JOIN orders USING (order_id)
+             WHERE quantity=(SELECT max(x.quantity) FROM order_items x WHERE x.product_id=oi.product_id)
+             GROUP BY 1 HAVING (array_agg(created_at ORDER BY order_id DESC))[1] < max(created_at)) t'],
 
         -- Построчное сравнение кортежей (practice-02, задача 17).
-        -- Исключаемое сочетание обязано существовать, иначе исключать нечего;
-        -- а строки с NULL в первой колонке нужны, чтобы наивное отрицание
-        -- NOT (color = ... AND size_label IS NULL) выбросило лишнее через UNKNOWN.
-        ['01', 'исключаемое сочетание (black, размер не указан) существует', '1',
+        -- Каждая фиксированная пара после DISTINCT встречается максимум один раз.
+        -- При неизвестном цвете наивное отрицание теряет только (NULL, NULL):
+        -- для известного размера UNKNOWN AND FALSE даёт FALSE.
+        ['01', 'исключаемое сочетание (black, размер не указан) повторяется до DISTINCT', '2',
          'SELECT count(*) FROM product_variants WHERE color = ''black'' AND size_label IS NULL'],
-        ['01', 'пары с неуказанным цветом, которые теряет наивное отрицание', '2',
-         'SELECT count(*) FROM (SELECT DISTINCT color, size_label FROM product_variants WHERE color IS NULL) t'],
+        ['01', 'потеря пары (NULL, NULL) при наивном отрицании', '1',
+         'SELECT count(*) FROM (SELECT DISTINCT color,size_label FROM product_variants
+             WHERE color IS NULL AND size_label IS NULL) t'],
+        ['01', 'пары с неизвестным цветом, которые наивное отрицание сохраняет', '2',
+         'SELECT count(DISTINCT size_label) FROM product_variants WHERE color IS NULL'],
 
         -- Типы данных (модуль 02): контраст нужен, чтобы поведение типа было видно.
         -- Одно значение без противоположного не показывает ни границы типа, ни ловушки.
@@ -117,6 +159,19 @@ DECLARE
          'SELECT (SELECT count(*) FROM users WHERE email <> lower(email)) + (SELECT count(*) FROM suppliers WHERE contact_email IS NOT NULL AND contact_email <> lower(contact_email))'],
         ['02', 'numeric с дробной частью против целых', '2',
          'SELECT count(*) FROM products WHERE price <> trunc(price)'],
+        ['02', 'масштаб numeric(6,1): изменённые, точные и отсутствующие проценты', '2',
+         'SELECT least(count(*) FILTER (WHERE percent_off<>percent_off::numeric(6,1)),
+                       count(*) FILTER (WHERE percent_off=percent_off::numeric(6,1)),
+                       count(*)-count(percent_off)) FROM discounts'],
+        ['02', 'март Омска и UTC: различаются оба края месяца', '2',
+         $q$SELECT least(count(*) FILTER (WHERE local_march AND NOT utc_march),
+                        count(*) FILTER (WHERE utc_march AND NOT local_march))
+             FROM (SELECT date_trunc('month',created_at AT TIME ZONE 'Asia/Omsk')=date '2024-03-01' AS local_march,
+                          date_trunc('month',created_at AT TIME ZONE 'UTC')=date '2024-03-01' AS utc_march
+                   FROM orders) t$q$],
+        ['02', 'оба момента местной полуночи на границах марта Омска', '2',
+         $q$SELECT count(DISTINCT created_at) FROM orders
+             WHERE (created_at AT TIME ZONE 'Asia/Omsk') IN (timestamp '2024-03-01',timestamp '2024-04-01')$q$],
         ['02', 'дата заказа в Лос-Анджелесе отличается от даты UTC', '2',
          $q$SELECT count(*) FROM orders WHERE (created_at AT TIME ZONE 'America/Los_Angeles')::date <> (created_at AT TIME ZONE 'UTC')::date$q$],
         ['02', 'открытый и конечный срок скидки: обе группы', '2',
@@ -151,7 +206,13 @@ DECLARE
          'SELECT count(*) FROM categories c WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.category_id = c.category_id)'],
         ['03', 'антисоединение: заказы без платежей', '2',
          'SELECT count(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.order_id)'],
-        ['03', 'антисоединение: товары без единой продажи', '1',
+        ['03', 'заказы без позиций, без попыток и без обеих ветвей по отдельности', '2',
+         'SELECT least(count(*) FILTER (WHERE NOT items AND attempts),
+                       count(*) FILTER (WHERE items AND NOT attempts),
+                       count(*) FILTER (WHERE NOT items AND NOT attempts))
+          FROM (SELECT EXISTS (SELECT FROM order_items WHERE order_id=o.order_id) items,
+                       EXISTS (SELECT FROM payments WHERE order_id=o.order_id) attempts FROM orders o) t'],
+        ['03', 'антисоединение: товары без единой продажи', '2',
          'SELECT count(*) FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.product_id)'],
         ['03', 'размножение строк: товары с несколькими поставщиками', '2',
          'SELECT count(*) FROM (SELECT product_id FROM product_suppliers GROUP BY 1 HAVING count(*) > 1) t'],
@@ -175,6 +236,21 @@ DECLARE
         ['03', 'история статуса: несколько переходов одного заказа', '2',
          'SELECT count(*) FROM (SELECT order_id FROM order_status_history GROUP BY 1 HAVING count(DISTINCT order_status)>2) t'],
 
+        ['04', 'положительные списания по заказам в USD и вне USD', '2',
+         $q$SELECT least(count(DISTINCT order_id) FILTER (WHERE currency_code='USD'),
+                        count(DISTINCT order_id) FILTER (WHERE currency_code<>'USD'))
+             FROM payments JOIN orders USING (order_id) WHERE payment_status='captured' AND amount>0$q$],
+        ['04', 'статус captured в USD без известного момента списания', '2',
+         $q$SELECT count(DISTINCT order_id) FROM payments JOIN orders USING (order_id)
+             WHERE payment_status='captured' AND currency_code='USD' AND captured_at IS NULL$q$],
+        ['04', 'одним способом оплачивают заказы в разных валютах', '2',
+         $q$SELECT count(*) FROM (SELECT payment_method FROM payments JOIN orders USING (order_id)
+             WHERE payment_status='captured' AND amount>0
+             GROUP BY 1 HAVING count(DISTINCT currency_code)>1) t$q$],
+        ['04', 'сумма клиента в USD теряет повторное списание при DISTINCT', '2',
+         $q$SELECT count(*) FROM (SELECT user_id FROM payments JOIN orders USING (order_id)
+             WHERE payment_status='captured' AND currency_code='USD'
+             GROUP BY 1 HAVING sum(amount)<>sum(DISTINCT amount)) t$q$],
         ['04', 'группы с несколькими строками и повторной ценой', '2',
          'SELECT count(*) FROM (SELECT category_id FROM products GROUP BY 1 HAVING count(DISTINCT price)<count(*)) t'],
         ['04', 'группы с неизвестным рейтингом для сравнения COUNT', '2',
@@ -196,14 +272,39 @@ DECLARE
         ['04', 'два типа неопределенности корреляции: нулевая вариация и неполная пара', '2',
          'SELECT count(*) FROM (SELECT g FROM (VALUES (1,1,2),(1,1,3),(2,1,NULL),(2,2,5)) v(g,x,y) GROUP BY g HAVING corr(y,x) IS NULL AND regr_count(y,x)=3-g) s'],
 
+        ['05', 'пустые, полностью купленные и частично купленные списки желаний', '2',
+         'SELECT least(count(*) FILTER (WHERE wishes=0), count(*) FILTER (WHERE wishes=bought AND wishes>0),
+                       count(*) FILTER (WHERE bought BETWEEN 1 AND wishes-1))
+          FROM (SELECT u.user_id,count(w.product_id) wishes,count(p.product_id) bought
+                FROM users u LEFT JOIN wishlist_items w USING(user_id)
+                LEFT JOIN (SELECT DISTINCT user_id,product_id FROM orders JOIN order_items USING(order_id)) p
+                  ON p.user_id=w.user_id AND p.product_id=w.product_id GROUP BY 1) t'],
+        ['05', 'совпавшая пара желаемого и покупки: полное и частичное погашение', '2',
+         'SELECT least(count(*) FILTER (WHERE n=1),count(*) FILTER (WHERE n>1))
+          FROM (SELECT user_id,product_id,count(*) n FROM orders JOIN order_items USING(order_id)
+                JOIN wishlist_items USING(user_id,product_id) GROUP BY 1,2) t'],
         ['05', 'скалярный подзапрос на платежах: ноль и несколько строк', '2',
          'SELECT least(count(*) FILTER(WHERE n=0),count(*) FILTER(WHERE n>1)) FROM (SELECT order_id,count(payment_id) n FROM orders LEFT JOIN payments USING(order_id) GROUP BY 1) t'],
         ['05', 'NOT IN с NULL расходится с NOT EXISTS для категорий', '2',
          'SELECT count(*) FROM categories c WHERE NOT EXISTS(SELECT FROM products p WHERE p.category_id=c.category_id) AND (c.category_id NOT IN (SELECT category_id FROM products)) IS NULL'],
         ['05', 'повторяющиеся идентификаторы в обеих ветвях INTERSECT ALL', '2',
          'SELECT count(*) FROM (SELECT product_id FROM order_items GROUP BY 1 HAVING count(*)>1 INTERSECT SELECT product_id FROM price_history GROUP BY 1 HAVING count(*)>1) t'],
-        ['05', 'последние два заказа покупателя и отсекаемый третий', '2',
-         'SELECT count(*) FROM (SELECT user_id FROM orders GROUP BY user_id HAVING count(*)>=3) t'],
+        -- 05.05: при смене направления второго ключа меняется состав первой пары.
+        -- Обратное направление для двух последних заказов проверяется в 07.07.
+        ['05', 'у покупателя второй и третий от начала заказы одновременны', '2',
+         'SELECT count(*) FROM (SELECT user_id FROM (
+             SELECT user_id,rank() OVER (PARTITION BY user_id ORDER BY created_at) AS pos
+             FROM orders) o WHERE pos=2 GROUP BY 1 HAVING count(*)>1) t'],
+        ['05', 'у заказов в последней паре клиента несколько максимальных попыток captured', '2',
+         $q$WITH recent AS (
+                SELECT order_id,row_number() OVER (PARTITION BY user_id ORDER BY created_at DESC,order_id DESC) AS pos
+                FROM orders
+             ), amounts AS (
+                SELECT order_id,amount,max(amount) OVER (PARTITION BY order_id) AS largest
+                FROM recent JOIN payments USING (order_id) WHERE pos<=2 AND payment_status='captured'
+             )
+             SELECT count(*) FROM (SELECT order_id FROM amounts WHERE amount=largest
+                GROUP BY 1 HAVING count(*)>1) t$q$],
         ['05', 'два независимых множества фактов: позиции и платежи', '2',
          'SELECT count(*) FROM (SELECT order_id FROM order_items JOIN payments USING (order_id) GROUP BY 1 HAVING count(DISTINCT payment_id)>=2 AND count(DISTINCT order_item_id)>=2) q'],
         ['05', 'выбор цены по времени конкретной продажи: несколько кандидатов на верхней границе', '2',
@@ -211,6 +312,13 @@ DECLARE
         ['05', 'для корреляции нужны и покупатели с историей, и без нее', '2',
          'SELECT least(count(*) FILTER(WHERE seen),count(*) FILTER(WHERE NOT seen)) FROM (SELECT EXISTS (SELECT FROM orders o WHERE o.user_id=u.user_id) seen FROM users u) t'],
 
+        ['06', '1–10 апреля Омска: заказы до периода со списанием внутри и внутри со списанием позже', '2',
+         $q$WITH bounds AS (SELECT timestamp '2024-04-01' AT TIME ZONE 'Asia/Omsk' lo,
+                                   timestamp '2024-04-11' AT TIME ZONE 'Asia/Omsk' hi)
+            SELECT least(count(DISTINCT order_id) FILTER (WHERE created_at<lo AND captured_at>=lo AND captured_at<hi),
+                         count(DISTINCT order_id) FILTER (WHERE created_at>=lo AND created_at<hi AND captured_at>=hi))
+            FROM orders JOIN payments USING(order_id) CROSS JOIN bounds
+            WHERE currency_code='USD' AND payment_status='captured' AND amount>0$q$],
         ['06', 'повторное сопоставление позиций и платежей размножает платежи', '2',
          'SELECT count(*) FROM (SELECT p.order_id FROM payments p JOIN order_items i USING(order_id) GROUP BY 1 HAVING count(*)>count(DISTINCT payment_id)) t'],
         ['06', 'корни дерева категорий с потомками', '2',
@@ -225,10 +333,41 @@ DECLARE
          $q$SELECT count(*) FROM (SELECT date_trunc('month',created_at AT TIME ZONE 'UTC') AS mon FROM orders GROUP BY 1
           HAVING count(DISTINCT (created_at AT TIME ZONE 'UTC')::date) BETWEEN 2 AND 27) t$q$],
 
+        ['07', 'пропуск фильтра USD меняет оба заказа на первой странице', '2',
+         $q$WITH totals AS (
+                SELECT order_id,currency_code,sum(amount) AS total FROM payments JOIN orders USING (order_id)
+                WHERE payment_status='captured' GROUP BY 1,2
+             )
+             SELECT count(*) FROM totals WHERE currency_code<>'USD'
+                 AND total>(SELECT max(total) FROM totals WHERE currency_code='USD')$q$],
+        ['07', 'склад: у варианта есть соседние даты UTC с повторами и отдельный разрыв', '2',
+         $q$WITH days AS (
+                SELECT variant_id,(created_at AT TIME ZONE 'UTC')::date d,count(*) n
+                FROM inventory_events GROUP BY 1,2
+             ), gaps AS (
+                SELECT variant_id,d-lag(d) OVER w AS gap,n+lag(n) OVER w AS events
+                FROM days WINDOW w AS (PARTITION BY variant_id ORDER BY d)
+             )
+             SELECT count(*) FROM (SELECT variant_id FROM gaps GROUP BY 1
+                 HAVING bool_or(gap=1 AND events>2) AND bool_or(gap>1)) t$q$],
+        ['07', 'паузы внутри заказа: меньше, ровно и больше 24 часов', '2',
+         $q$SELECT least(count(DISTINCT order_id) FILTER (WHERE gap<interval '24 hours'),
+                        count(DISTINCT order_id) FILTER (WHERE gap=interval '24 hours'),
+                        count(DISTINCT order_id) FILTER (WHERE gap>interval '24 hours'))
+             FROM (SELECT order_id,changed_at-lag(changed_at) OVER
+                          (PARTITION BY order_id ORDER BY changed_at,history_id) gap
+                   FROM order_status_history) t$q$],
         ['07', 'несколько групп равных сумм платежей', '2',
          'SELECT count(*) FROM (SELECT amount FROM payments GROUP BY 1 HAVING count(*)>1) t'],
-        ['07', 'у покупателя есть предыдущая и следующая запись', '2',
-         'SELECT count(*) FROM (SELECT user_id FROM orders GROUP BY 1 HAVING count(*)>=3) t'],
+        ['07', 'у покупателя второй и третий с конца заказы одновременны', '2',
+         'SELECT count(*) FROM (SELECT user_id FROM (
+             SELECT user_id,rank() OVER (PARTITION BY user_id ORDER BY created_at DESC) AS pos
+             FROM orders) o WHERE pos=2 GROUP BY 1 HAVING count(*)>1) t'],
+        ['07', 'ничья за последний заказ покупателя до 1 апреля UTC', '2',
+         $q$SELECT count(*) FROM (SELECT user_id FROM (
+                SELECT user_id,rank() OVER (PARTITION BY user_id ORDER BY created_at DESC) AS pos
+                FROM orders WHERE created_at<'2024-04-01 00:00+00') o
+             WHERE pos=1 GROUP BY 1 HAVING count(*)>1) t$q$],
         ['07', 'соседние цены различны внутри истории', '2',
          'SELECT count(*) FROM (SELECT product_id FROM price_history GROUP BY 1 HAVING count(DISTINCT price)>1) t'],
         ['07', 'несколько разделов с ничьими по цене товара', '2',
@@ -328,6 +467,31 @@ DECLARE
            GROUP BY consumer,id HAVING count(DISTINCT amount)>1) disputed$q$],
         ['11', 'доступные страницы и индексы heap', '2',
          $q$SELECT count(*) FROM pg_class WHERE relnamespace='academy'::regnamespace AND relkind='r' AND relhasindex AND pg_relation_size(oid)>0$q$],
+        ['11', 'office и mouse: слова встречаются только по разные стороны границы полей', '2',
+         $q$SELECT count(*) FROM product_reviews,
+                    plainto_tsquery('english','office mouse') q
+             WHERE to_tsvector('english',concat_ws(' ',review_title,review_body)) @@ q
+               AND NOT (to_tsvector('english',coalesce(review_title,'')) @@ q
+                     OR to_tsvector('english',coalesce(review_body,'')) @@ q)$q$],
+        ['11', 'поиск по всему отзыву и по полям: лишние и потерянные ключи', '2',
+         $q$WITH matches AS (
+                SELECT to_tsvector('english',concat_ws(' ',review_title,review_body)) @@ q AS combined,
+                       to_tsvector('english',coalesce(review_title,'')) @@ q
+                    OR to_tsvector('english',coalesce(review_body,'')) @@ q AS separate
+                FROM product_reviews, websearch_to_tsquery('english','"solid office" OR great -warm') q
+             )
+             SELECT least(count(*) FILTER (WHERE combined AND NOT separate),
+                          count(*) FILTER (WHERE separate AND NOT combined)) FROM matches$q$],
+        ['11', 'ничья за третью строку отзыва: меняется состав первой тройки', '2',
+         $q$WITH scores AS (
+                SELECT review_id,2*ts_rank(title,q)+ts_rank(body,q) AS score
+                FROM (SELECT review_id,to_tsvector('english',coalesce(review_title,'')) title,
+                                       to_tsvector('english',coalesce(review_body,'')) body FROM product_reviews) v,
+                     websearch_to_tsquery('english','"solid office" OR great -warm') q
+                WHERE title @@ q OR body @@ q
+             )
+             SELECT CASE WHEN min(score)=max(score) THEN count(*) ELSE 0 END
+             FROM (SELECT score FROM scores ORDER BY score DESC,review_id OFFSET 2 LIMIT 2) edge$q$],
         ['11', 'поля GIN: непустой массив и объект с вложением', '2',
          $q$SELECT count(*) FROM products WHERE attributes ? 'brand' AND cardinality(search_tags)>0$q$],
         ['11', 'полнотекстовый поиск: совпадения и пропуски', '2',
@@ -343,6 +507,15 @@ DECLARE
         ['11', 'разные классы GIN на массивах и документах', '2',
          $q$SELECT count(DISTINCT opcname) FROM pg_opclass c JOIN pg_index i ON i.indclass[0]=c.oid
             WHERE i.indrelid='academy.products'::regclass AND opcname IN ('array_ops','jsonb_ops') AND opcmethod=(SELECT oid FROM pg_am WHERE amname='gin')$q$],
+        ['12', 'март Алматы и UTC: различаются оба края месяца', '2',
+         $q$SELECT least(count(*) FILTER (WHERE local_march AND NOT utc_march),
+                        count(*) FILTER (WHERE utc_march AND NOT local_march))
+             FROM (SELECT date_trunc('month',created_at AT TIME ZONE 'Asia/Almaty')=date '2024-03-01' AS local_march,
+                          date_trunc('month',created_at AT TIME ZONE 'UTC')=date '2024-03-01' AS utc_march
+                   FROM orders) t$q$],
+        ['12', 'оба момента местной полуночи на границах марта Алматы', '2',
+         $q$SELECT count(DISTINCT created_at) FROM orders
+             WHERE (created_at AT TIME ZONE 'Asia/Almaty') IN (timestamp '2024-03-01',timestamp '2024-04-01')$q$],
         ['12', 'несколько разных селективностей по статусам', '2',
          'SELECT count(DISTINCT n) FROM (SELECT order_status,count(*) n FROM orders GROUP BY 1) t'],
         ['12', 'пересечение предикатов: UNION ALL создает дубли', '2',
@@ -413,16 +586,29 @@ DECLARE
         ['15', 'сумма запроса на возврат не означает завершенный возврат', '2',
          $q$SELECT count(DISTINCT order_id) FROM returns JOIN order_items USING (order_item_id)
              WHERE refund_amount>0 AND processed_at IS NULL$q$],
-        ['15', 'обе временные границы различают документы на момент отчета', '2',
-         $q$SELECT count(*) FROM (VALUES (timestamptz '2024-04-01 00:00+00'),('2024-05-01 00:00+00')) v(t)
-             WHERE (t >= '2024-04-01 00:00+00' AND t < '2024-05-01 00:00+00')
-                <> (t > '2024-04-01 00:00+00' AND t <= '2024-05-01 00:00+00')$q$],
-        ['15', 'два заказа с разными исходами при ошибке разрешения ничьей', '2',
-         $q$SELECT count(*) FROM (SELECT order_id,changed_at FROM order_status_history
-            GROUP BY 1,2 HAVING count(DISTINCT order_status)>1
-            UNION ALL SELECT k,at_time FROM (VALUES (901,1,'new',timestamptz '2024-04-10 12:00+00'),
-              (901,2,'paid',timestamptz '2024-04-10 12:00+00')) v(k,id,s,at_time)
-            GROUP BY 1,2 HAVING count(DISTINCT s)>1) t$q$],
+        -- 15.08: проверяем реальную когорту и допустимые документы после фильтрации.
+        ['15', 'заказы ровно на контрольной отсечке входят только в базовый срез', '2',
+         $q$SELECT count(*) FROM orders WHERE created_at='2024-04-11 00:00+00'$q$],
+        ['15', 'ничья за последний статус заказа до базовой отсечки', '2',
+         $q$WITH events AS (
+                SELECT order_id,h.order_status,changed_at,max(changed_at) OVER (PARTITION BY order_id) last_at
+                FROM orders o JOIN order_status_history h USING(order_id)
+                WHERE created_at>='2024-02-01 00:00+00' AND changed_at>=created_at AND changed_at<'2024-05-01 00:00+00'
+             )
+             SELECT count(*) FROM (SELECT order_id FROM events WHERE changed_at=last_at
+                 GROUP BY 1 HAVING count(DISTINCT order_status)>1) t$q$],
+        ['15', 'две валюты с положительными захватами в одних и тех же месяцах заказов', '2',
+         $q$SELECT count(*) FROM (
+                SELECT date_trunc('month',created_at AT TIME ZONE 'UTC') FROM orders JOIN payments USING(order_id)
+                WHERE created_at>='2024-02-01 00:00+00' AND captured_at>=created_at AND captured_at<'2024-05-01 00:00+00'
+                  AND payment_status IN ('captured','partially_refunded') AND amount>0
+                GROUP BY 1 HAVING count(DISTINCT currency_code)>1) t$q$],
+        ['15', 'две допустимые оплаты одинаковой суммы в одном заказе', '2',
+         $q$SELECT count(DISTINCT order_id) FROM (
+                SELECT order_id,amount FROM orders JOIN payments USING(order_id)
+                WHERE created_at>='2024-02-01 00:00+00' AND captured_at>=created_at AND captured_at<'2024-05-01 00:00+00'
+                  AND payment_status IN ('captured','partially_refunded') AND amount>0
+                GROUP BY 1,2 HAVING count(*)>1) t$q$],
         ['15', 'у товара несколько независимых связей с аналитическими признаками', '2',
          'SELECT count(*) FROM (SELECT product_id FROM product_suppliers GROUP BY 1 HAVING count(*)>1
                INTERSECT SELECT product_id FROM product_reviews UNION

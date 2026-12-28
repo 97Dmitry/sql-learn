@@ -28,20 +28,25 @@ FROM (VALUES (1,30),(2,30),(2,NULL),(2,NULL),(NULL,NULL)) AS s(a,b);
 
 <!-- check:read -->
 ```sql
-SELECT order_id, count(*) AS attempts, count(DISTINCT amount) AS amounts,
+SELECT order_id, currency_code, count(*) AS attempts, count(DISTINCT amount) AS amounts,
        sum(amount) AS attempted, sum(DISTINCT amount) AS unique_amounts
-FROM payments GROUP BY order_id HAVING count(*) > 1 ORDER BY order_id;
+FROM payments JOIN orders USING (order_id)
+GROUP BY order_id, currency_code HAVING count(*) > 1 ORDER BY order_id;
 ```
 
 ```text
-11 │ 2 │ 1 │ 310.80 │ 155.40
-15 │ 2 │ 2 │ 1569.00 │ 1569.00
-19 │ 2 │ 1 │ 320.00 │ 160.00
+11 │ USD │ 2 │ 1 │ 310.80 │ 155.40
+15 │ USD │ 2 │ 2 │ 1569.00 │ 1569.00
+19 │ USD │ 2 │ 1 │ 320.00 │ 160.00
+23 │ EUR │ 2 │ 1 │ 1650.00 │ 825.00
+24 │ USD │ 2 │ 1 │ 25.50 │ 12.75
+25 │ USD │ 2 │ 1 │ 51.00 │ 25.50
+29 │ EUR │ 2 │ 1 │ 1600.00 │ 800.00
 ```
 
 ## Counterexamples and Anti-Patterns
 
-Числа в последней паре столбцов могут случайно совпасть. Ни одно из них само по себе не означает полученные деньги. Для списания важен статус; одна неуспешная попытка и повтор на ту же сумму не образуют два списания.
+Числа в последней паре столбцов могут случайно совпасть. Ни одно из них само по себе не означает полученные деньги. У заказа `11` неуспешная попытка и успешный повтор на ту же сумму дают одно списание. У заказа `24` обе попытки успешны, поэтому `sum(DISTINCT amount)` теряет половину денег. Для различения этих случаев нужен статус операции.
 
 ## Advanced Notes
 

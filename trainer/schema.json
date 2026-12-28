@@ -159,7 +159,7 @@
         "nullable": true
       }
     ],
-    "count": 19
+    "count": 31
   },
   {
     "name": "returns",
@@ -207,7 +207,7 @@
         "nullable": true
       }
     ],
-    "count": 7
+    "count": 8
   },
   {
     "name": "payments",
@@ -265,7 +265,7 @@
         "nullable": false
       }
     ],
-    "count": 19
+    "count": 32
   },
   {
     "name": "products",
@@ -473,7 +473,7 @@
         "nullable": false
       }
     ],
-    "count": 8
+    "count": 10
   },
   {
     "name": "suppliers",
@@ -603,7 +603,7 @@
         "nullable": true
       }
     ],
-    "count": 33
+    "count": 40
   },
   {
     "name": "price_history",
@@ -636,7 +636,7 @@
         "nullable": false
       }
     ],
-    "count": 16
+    "count": 17
   },
   {
     "name": "wishlist_items",
@@ -675,7 +675,7 @@
         "nullable": false
       }
     ],
-    "count": 12
+    "count": 16
   },
   {
     "name": "product_reviews",
@@ -777,7 +777,7 @@
         "nullable": false
       }
     ],
-    "count": 27
+    "count": 30
   },
   {
     "name": "product_variants",
@@ -875,7 +875,7 @@
         "nullable": true
       }
     ],
-    "count": 19
+    "count": 23
   },
   {
     "name": "order_status_history",
@@ -913,6 +913,6 @@
         "nullable": true
       }
     ],
-    "count": 49
+    "count": 63
   }
 ]

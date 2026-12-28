@@ -82,6 +82,6 @@ await launch(async ({page, start}) => {
     return name && name !== old
   }, initial, {timeout:150000})
   await status('Сервер запущен')
-  await query('SELECT count(*) AS orders FROM academy.orders;', '19')
+  await query('SELECT count(*) AS orders FROM academy.orders;', '31')
   console.log('Docker: три независимых сеанса, отмена прав администратора, остановка, перезапуск и сброс проверены.')
 }, {labFolder})

@@ -21,7 +21,7 @@ FROM categories AS c ORDER BY c.category_id;
 3 │ t │ f
 4 │ t │ f
 5 │ t │ t
-6 │ t │ f
+6 │ t │ t
 7 │ t │ t
 8 │ t │ t
 9 │ t │ t

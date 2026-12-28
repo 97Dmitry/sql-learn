@@ -1,5 +1,7 @@
 6829328f2710dce9871b75fcc90d9332599f573735f57aed472074b65a02b213  course/module-01/lesson-01-select-core/lecture/01-query-skeleton.md:1
 8e6724d2b81f4dc2d92077ef126302391df28b44a4702e512fd9548b580325e8  course/module-01/lesson-01-select-core/lecture/01-query-skeleton.md:2
+40ca426c259a612472fcc474800faef51f6077452cbcf2dc17807972eb3b2ef2  course/module-01/lesson-01-select-core/lecture/03-select-expressions.md:1
+268da372a4c5e5deed07e760bb49069974fde2a7c02f05adf7f170a6e82b2315  course/module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md:1
 afbddff3a2a46723fefafb60de7aa3425d08d9afaf39d9bfa20b007559f26981  course/module-02/lesson-01-type-resolution/lecture/01-inference.md:1
 7288b3c2ca4a4b0d3028d5d0f78c964f72660f9e68bdafb6067ccf201cdc53f8  course/module-02/lesson-01-type-resolution/lecture/01-inference.md:2
 4fed185975dcb2d24ee4074529fa088b4f7b87abdfa31a06ae73eec382a5422e  course/module-02/lesson-01-type-resolution/lecture/02-cast-context.md:1
@@ -108,7 +110,7 @@ e4e87a7cf4ef73ac21a58bdf6eb94f630c0c84087ac55018e5785f997ced87a8  course/module-
 5560f850c128d8c3b1c762c00ab0c8c176ae72dfa1b1d264702d972d7fe2a783  course/module-04/lesson-01-aggregate-input/lecture/01-null-input.md:3
 623557cf4dfcf0debfcd4947f7bb1cc079e49a43ec7817b858ec1b2706597c12  course/module-04/lesson-01-aggregate-input/lecture/01-null-input.md:4
 c0602c9e477702162a58efb43da25e558bfd716862fd146d2c5fa2193f1e0c8e  course/module-04/lesson-01-aggregate-input/lecture/01-null-input.md:5
-36338f466d80b63d1a7ee73838c2f0ca5e81d273d1c30621076430808186611d  course/module-04/lesson-01-aggregate-input/lecture/02-measures.md:1
+1769b2dba2d362c46650427810abd7c5b6173bb9212ef2a490d9c5bc56324705  course/module-04/lesson-01-aggregate-input/lecture/02-measures.md:1
 3bf9064d6a39ba655d438e077002e9d9dffa35eaecec822e3030ff85856c8d3a  course/module-04/lesson-01-aggregate-input/lecture/02-measures.md:2
 f582755283765bdb2e44930db21fe9cadeb0f4e900270be2e6bcd1c1267a60a3  course/module-04/lesson-01-aggregate-input/lecture/02-measures.md:3
 6d0210c4208904067773eef091acf1606b91e87b6276f0a0cc91ba0e817851cc  course/module-04/lesson-02-group-by/lecture/01-keys.md:1
@@ -121,8 +123,8 @@ b969bc65c9a224320dcb64896f562e209a63ee4f276d6d9fcb2aa5d6d82e1ed8  course/module-
 5ac9e5598c657509223a735c642b0364aa9307c69c23cf26ff88762d58539932  course/module-04/lesson-03-having/lecture/02-one-group.md:1
 0bf9a41ddbe0e3a158d13bfdcd9bbdcea96e7cecbeb4dcae3d80339309f97f3f  course/module-04/lesson-03-having/lecture/02-one-group.md:2
 ba63ebd36038b90d8ca4e79d0374ffc7beb719f032e2490f73925b48ea20e2cd  course/module-04/lesson-04-filter-distinct/lecture/01-within-distinct.md:1
-2ba91b535a28f1b7c2c6e8b27770ca6ffdfc545a5aeb2e8351d40bf8fc89f73e  course/module-04/lesson-04-filter-distinct/lecture/01-within-distinct.md:2
-fd24545c8b47dcdefb85b1682f9b1bc909717083a46df3b94ecb157e8d96cc8f  course/module-04/lesson-04-filter-distinct/lecture/02-conditional.md:1
+6a8d6946d16af26e32c3728817e98222c25046988b1f23f4bb688d587dc7fe82  course/module-04/lesson-04-filter-distinct/lecture/01-within-distinct.md:2
+ad47bcf9c052986974879ceff5e023169069ea3dfdf96f0f7bb39dafbbf10f31  course/module-04/lesson-04-filter-distinct/lecture/02-conditional.md:1
 8df5e77d0a7acef4e1e1f9a7bbd5b0c9df4ac93aa8fd6f9b015b94d28356185f  course/module-04/lesson-04-filter-distinct/lecture/02-conditional.md:2
 ef225e44182579a50ea3f816ca99a499365fad018def6103b2c425d8103b57f2  course/module-04/lesson-05-grouping-sets/lecture/01-levels.md:1
 62a4f96db09999a328f72af37c9b3a94c5b95235876f95350b87f1b86514a637  course/module-04/lesson-05-grouping-sets/lecture/01-levels.md:2
@@ -135,7 +137,7 @@ d20bc2f9236e4fb76897d23d5544f8816b49a938c751485f0ccdc6b2680e2692  course/module-
 e04b9e8ae2f007261e327ab8014ed2e4bbd9de9867e8c2b059e72f0b5831339a  course/module-04/lesson-06-collections/lecture/02-empty-list.md:1
 118fb1f4965c519c39adeba8a02b7a52579b56b624b0b857fe9912fefc67c214  course/module-04/lesson-06-collections/lecture/02-empty-list.md:2
 9a8636f675515f5777c368e2317a5ce45bee42efdab2e2042687634b5eb9723d  course/module-04/lesson-07-statistics/lecture/01-quantiles.md:1
-43e1da2a65c79829d4af106bd6e3bdc47ff63edbd18b15702ec3288473cca3f9  course/module-04/lesson-07-statistics/lecture/01-quantiles.md:2
+05d4c3d5bab17cf36e18f2d94b731d6e2171f974ea27a86dac24c3ec4ac7e14c  course/module-04/lesson-07-statistics/lecture/01-quantiles.md:2
 e7c22e0582c4e4f3a82fce5019f636f874cfa0b6423fa5152422fd2f55203fe0  course/module-04/lesson-07-statistics/lecture/01-quantiles.md:3
 defb811ab822f1f53e45015d425afe25c53bc7853b00c0cf1762d71cb7311f40  course/module-04/lesson-07-statistics/lecture/02-dispersion.md:1
 83bbfbcfa9fe4362b85bc9ef96bfa065099464b1b3603dfc63fcee73de9a7029  course/module-04/lesson-07-statistics/lecture/02-dispersion.md:2
@@ -152,8 +154,8 @@ f0a0d41b90591586b49eafc3ae9660032d8f6141df15f90e93fccefa65bfc420  course/module-
 9801cf94d3d8a1c440dbeb1a283bb5f050dd0ad51640298ebbf13fee263ebd80  course/module-05/lesson-03-exists/lecture/01-witnesses.md:2
 eda53dc1d3e1f71b8feece34e9f477553cda13c955b9e2a72496c6d5387703fc  course/module-05/lesson-03-exists/lecture/01-witnesses.md:3
 cb035475d708509c44c95b7ec8bc6e197c54e269f7b362f435fa1faed2e58abb  course/module-05/lesson-03-exists/lecture/02-universality.md:1
-9c1056896dcd9e3c1a30630fa9ad6dfc6d301740fcbfb2fe00070f3a7bb72bed  course/module-05/lesson-04-derived-tables/lecture/01-namespace.md:1
-371b0457339404b10f1ea72be536463aaf14fcf0e36363ab0a225f86d5c69c7e  course/module-05/lesson-04-derived-tables/lecture/01-namespace.md:2
+4cab895307ebc1674ade0c1ad810855869a57f503879c88fbc570398302cf465  course/module-05/lesson-04-derived-tables/lecture/01-namespace.md:1
+6f085f833f484aa0e1bba61fda4c75a90a05b3348e85c37c10d5cc9d9c47dc02  course/module-05/lesson-04-derived-tables/lecture/01-namespace.md:2
 e0d3d688d29ed1b903e52be7602d91fe1337b2190c35351e5590bbb53be29b0c  course/module-05/lesson-04-derived-tables/lecture/02-independent.md:1
 dc0719c8ea2b3a315ce4dbfb12556c69e18b0c63c902ecd86f794945a841bb39  course/module-05/lesson-04-derived-tables/lecture/02-independent.md:2
 d0501925a2cdd75ce61aeb0746b15b7d7a9c722d073aa6009858c6e346e84092  course/module-05/lesson-05-lateral/lecture/01-scope.md:1
@@ -310,8 +312,8 @@ d41f91a454ae9fcfc8763905897d99435fd24dffdc92437d8e95f2bf8d223389  course/module-
 ee4f4ca71c08e4b11942524de396b6549449facdd7ae654b89c5abd21f1eab01  course/module-12/lesson-05-tuning/lecture/02-memory.md:1
 cea69f07aea1b4d9d61bef52ae6be9b4f486fcb026024be401e8da55b3428534  course/module-12/lesson-05-tuning/lecture/03-parallel.md:1
 819716a72c80cbce59b4c5b107cf6bed29334040bc9d864c523ddc28288eb3ee  course/module-12/lesson-06-benchmark/lecture/01-protocol.md:1
-78a5ca88a21710133db01cec5e079db2f883adb1d0e8e520d82ea89f03dc84fc  course/module-12/lesson-06-benchmark/lecture/02-case.md:1
-0b83cecc192c1c14eb66810da88af6bbee0cc372a6e467daa87e7129ee13ea2a  course/module-12/lesson-06-benchmark/lecture/02-case.md:2
+00c0b3b6eac2e3a35b4200071cc9f430c0f167482c94ddd71369c85acd0ddac7  course/module-12/lesson-06-benchmark/lecture/02-case.md:1
+579983327199dd4cb853c7bc784eb6ae02d0caf40cfa20924277cacac4696126  course/module-12/lesson-06-benchmark/lecture/02-case.md:2
 f6dcdaffd411e03ae77600c9e2f207c47d31019552baaa213395eb8fc8835232  course/module-12/lesson-06-benchmark/lecture/03-workload.md:1
 992caefd5af135eea850cff464c2aca5f602a489e5fe183f6a9c7b86682e79e5  course/module-13/lesson-01-sql-functions/lecture/01-signature.md:1
 1e9b3289e7836388d03712d7d64a699f734405bb1dd824fe86766f7fe59292ec  course/module-13/lesson-01-sql-functions/lecture/02-sets.md:1

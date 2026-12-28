@@ -31,16 +31,18 @@ FROM (VALUES (1),(2),(8),(100),(NULL)) AS v(x);
 SELECT quantity, count(*) AS lines, round(avg(unit_price),2) AS mean,
        percentile_disc(0.5) WITHIN GROUP (ORDER BY unit_price) AS middle_price,
        percentile_cont(ARRAY[0.25,0.5,0.75]) WITHIN GROUP (ORDER BY unit_price) AS quartiles
-FROM order_items GROUP BY quantity ORDER BY quantity;
+FROM order_items JOIN orders USING (order_id)
+WHERE currency_code = 'USD'
+GROUP BY quantity ORDER BY quantity;
 ```
 
 ```text
-1 │ 23 │ 316.20 │ 129.90 │ {45,129.9,320}
-2 │ 8 │ 60.05 │ 25.50 │ {22.875,25.5,66.225}
+1 │ 29 │ 277.82 │ 79.90 │ {45,79.9,320}
+2 │ 9 │ 56.21 │ 25.50 │ {25.5,25.5,45}
 3 │ 2 │ 15.00 │ 15.00 │ {15,15,15}
 ```
 
-Здесь каждая строка позиции имеет равный вес, количество единиц служит ключом. Массив долей возвращает массив той же формы. Дискретная форма сохраняет тип сортируемого выражения; непрерывная работает с `double precision` либо `interval`. Для точного денежного порога учитывай переход к двоичной арифметике.
+Здесь сравнимы цены в одной валюте, у каждой позиции одинаковый вес, количество единиц служит ключом. Массив долей возвращает массив той же формы. Дискретная форма сохраняет тип сортируемого выражения; непрерывная работает с `double precision` либо `interval`. Для точного денежного порога учитывай переход к двоичной арифметике.
 
 <!-- check:read -->
 ```sql
@@ -50,7 +52,7 @@ FROM orders;
 ```
 
 ```text
-21:25:00 │ delivered
+21:25:00 │ paid
 ```
 
 ## Counterexamples and Anti-Patterns

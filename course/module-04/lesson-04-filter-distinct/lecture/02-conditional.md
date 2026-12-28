@@ -8,18 +8,23 @@
 
 <!-- check:read -->
 ```sql
-SELECT payment_method, count(*) AS attempts,
+SELECT payment_method, currency_code, count(*) AS attempts,
        count(DISTINCT order_id) FILTER (WHERE payment_status = 'captured') AS settled_orders,
        sum(amount) FILTER (WHERE payment_status = 'captured') AS gross
-FROM payments GROUP BY payment_method ORDER BY payment_method;
+FROM payments JOIN orders USING (order_id)
+GROUP BY payment_method, currency_code ORDER BY payment_method, currency_code;
 ```
 
 ```text
-bank_transfer │ 5 │ 3 │ 1743.00
-card │ 10 │ 7 │ 3913.50
-cash │ 1 │ 1 │ 106.00
-wallet │ 3 │ 1 │ 155.40
+bank_transfer │ EUR │ 2 │ 1 │ 1600.00
+bank_transfer │ USD │ 7 │ 5 │ 2262.00
+card │ EUR │ 2 │ 1 │ 1650.00
+card │ USD │ 16 │ 11 │ 4149.80
+cash │ USD │ 1 │ 1 │ 106.00
+wallet │ USD │ 4 │ 2 │ 235.30
 ```
+
+У одного способа оплаты несколько валют. Группировка только по `payment_method` смешала бы несопоставимые суммы. Здесь статус `captured` достаточен для отбора, даже когда `captured_at` неизвестен. Для отчёта за период таким платежам понадобится отдельное правило.
 
 Для `sum` по обычному числовому выражению и совместимых типах `CASE WHEN p THEN x END` дает неизвестный аргумент на прочих строках, который `sum` пропускает. Ветка `ELSE 0` добавляет реальные нули. Особенно опасно это для знаменателя `avg`.
 

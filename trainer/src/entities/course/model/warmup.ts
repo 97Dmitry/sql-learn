@@ -16,11 +16,11 @@ LIMIT 5;`
 
 export function warmupCheck(result: Answer) {
   const expected = [
-    ['8', 'Old Dock Station', '60.00', '2.90'],
+    ['8', 'Old Dock Station', '60.00', '4.50'],
     ['5', 'Nebula Keyboard', '79.90', '4.40'],
     ['15', 'DockMini USB-C Hub', '79.90', '4.40'],
-    ['18', 'Capsule SSD', '129.90', '4.90'],
-    ['11', 'ViewMax 24', '199.00', '4.20'],
+    ['6', 'Desk Lamp', '80.00', '3.80'],
+    ['16', 'Aurora Lamp', '80.00', '3.80'],
   ]
   const grid = result.grids[0]
   if (result.error) return result.error.message

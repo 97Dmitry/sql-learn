@@ -26,7 +26,7 @@ FROM academy.orders;
 ```
 
 ```text
-19 │ 13 │ 3 │ 8
+31 │ 13 │ 5 │ 20
 ```
 
 ## Logical Model

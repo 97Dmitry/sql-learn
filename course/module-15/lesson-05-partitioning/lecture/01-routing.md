@@ -37,9 +37,9 @@ SELECT date_trunc('month', created_at AT TIME ZONE 'UTC')::date AS start_utc,
 ```
 
 ```text
-2024-02-01 │ 2
-2024-03-01 │ 11
-2024-04-01 │ 6
+2024-02-01 │ 5
+2024-03-01 │ 17
+2024-04-01 │ 9
 ```
 
 ## Counterexamples and Anti-Patterns

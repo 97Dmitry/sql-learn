@@ -19,7 +19,8 @@
 SELECT s.order_id, s.net, s.units
 FROM (SELECT i.order_id, sum(i.quantity*i.unit_price-i.line_discount) AS net,
              sum(i.quantity) AS units
-      FROM order_items AS i GROUP BY i.order_id) AS s
+      FROM order_items AS i JOIN orders AS o USING (order_id)
+      WHERE o.currency_code = 'USD' GROUP BY i.order_id) AS s
 WHERE s.net > 1000 ORDER BY s.net DESC, s.order_id;
 ```
 
@@ -37,13 +38,15 @@ WHERE s.net > 1000 ORDER BY s.net DESC, s.order_id;
 SELECT round(avg(s.order_value),2) AS mean_nonempty_order,
        round(sum(s.order_value)/sum(s.units),2) AS price_per_unit
 FROM (SELECT order_id, sum(quantity*unit_price-line_discount) AS order_value,
-             sum(quantity) AS units FROM order_items GROUP BY order_id) AS s;
+             sum(quantity) AS units FROM order_items GROUP BY order_id) AS s
+JOIN orders AS o USING (order_id)
+WHERE o.currency_code = 'USD';
 ```
 
 ```text
-420.37 │ 177.49
+339.32 │ 166.46
 ```
 
-Здесь одно среднее взвешивает поровну заказы с позициями, другое — физические единицы после скидки. `avg(sum(...))` на одном уровне для обычных агрегатов недопустим. Отдельный уровень делает переход от строк к заказам проверяемым.
+Здесь одно среднее взвешивает поровну заказы с позициями, другое — физические единицы после скидки. Валюта одна на заказ, поэтому её можно проверить после свёртки по `order_id`, но обязательно до общего среднего. `avg(sum(...))` на одном уровне для обычных агрегатов недопустим. Отдельный уровень делает переход от строк к заказам проверяемым.
 
 [Оглавление](README.md) · [Правила урока](../../../reference/module-05.md#урок-04) · [Документация](91-further-reading.md#sources)

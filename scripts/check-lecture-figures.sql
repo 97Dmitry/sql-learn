@@ -1,7 +1,7 @@
 -- Сверка числовых утверждений лекций с фактическим содержимым учебной БД.
 --
 -- Зачем: лекции и выжимки называют конкретные числа ("18 товаров", "7 городов",
--- "16 строк истории цен", "6 строк вместо 5 из-за WITH TIES"). Любое изменение
+-- "17 строк истории цен", "6 строк вместо 5 из-за WITH TIES"). Любое изменение
 -- db/init/*.sql делает часть из них неверными, и обнаруживает это обычно ученик
 -- на практике. Этот файл превращает расширение датасета из рискованной операции
 -- в механическую: сначала падают проверки, потом правятся тексты.
@@ -26,12 +26,15 @@ DECLARE
          'SELECT count(*) FROM (SELECT product_id FROM products ORDER BY price DESC, is_archived FETCH FIRST 5 ROWS WITH TIES) t', '6'],
         ['07-order-by: четыре товара с ценой 320.00',
          'SELECT count(*) FROM products WHERE price = 320.00', '4'],
+        ['07-order-by: архивные первыми, затем по коду',
+         'SELECT array_agg(product_id ORDER BY is_archived DESC, product_id) FROM
+              (SELECT product_id, is_archived FROM products ORDER BY is_archived DESC, product_id LIMIT 3) t', '{4,8,11}'],
         ['07-order-by / 02-distinct: три товара без рейтинга',
          'SELECT count(*) FROM products WHERE rating IS NULL', '3'],
         ['04-where-and-null: rating > 4',
-         'SELECT count(*) FROM products WHERE rating > 4', '12'],
-        ['04-where-and-null: NOT (rating > 4) дает 3, а не 6',
-         'SELECT count(*) FROM products WHERE NOT (rating > 4)', '3'],
+         'SELECT count(*) FROM products WHERE rating > 4', '13'],
+        ['04-where-and-null: NOT (rating > 4) дает 2, а не 5',
+         'SELECT count(*) FROM products WHERE NOT (rating > 4)', '2'],
         ['04-where-and-null: rating <> 4.90',
          'SELECT count(*) FROM products WHERE rating <> 4.90', '13'],
         ['04-where-and-null: rating IS DISTINCT FROM 4.90',
@@ -48,19 +51,23 @@ DECLARE
          'SELECT count(*) FROM products WHERE price BETWEEN 320 AND 20', '0'],
         ['06-ranges: SYMMETRIC восстанавливает те же 13 товаров',
          'SELECT count(*) FROM products WHERE price BETWEEN SYMMETRIC 320 AND 20', '13'],
-        ['06-ranges: rating BETWEEN 4 AND 5 — 12 товаров',
-         'SELECT count(*) FROM products WHERE rating BETWEEN 4 AND 5', '12'],
-        ['06-ranges: NOT BETWEEN дает 3, а не 6 — NULL не дополняет выборку',
-         'SELECT count(*) FROM products WHERE rating NOT BETWEEN 4 AND 5', '3'],
+        ['06-ranges: rating BETWEEN 4 AND 5 — 13 товаров',
+         'SELECT count(*) FROM products WHERE rating BETWEEN 4 AND 5', '13'],
+        ['06-ranges: NOT BETWEEN дает 2, а не 5 — NULL не дополняет выборку',
+         'SELECT count(*) FROM products WHERE rating NOT BETWEEN 4 AND 5', '2'],
 
         -- 06-ranges: граница из date зависит от часового пояса сессии.
         -- Границы записаны явными моментами, а не через DATE-литерал: проверка обязана
         -- давать один и тот же ответ независимо от TimeZone того, кто ее запускает.
         -- Первые две строки — это ровно те два числа, что стоят в таблице лекции.
-        ['06-ranges: март по границам UTC — 11 заказов',
-         'SELECT count(*) FROM orders WHERE created_at >= TIMESTAMPTZ ''2024-03-01 00:00:00+00'' AND created_at < TIMESTAMPTZ ''2024-04-01 00:00:00+00''', '11'],
-        ['06-ranges: март по границам -10 — 12 заказов',
-         'SELECT count(*) FROM orders WHERE created_at >= TIMESTAMPTZ ''2024-03-01 00:00:00-10'' AND created_at < TIMESTAMPTZ ''2024-04-01 00:00:00-10''', '12'],
+        ['06-ranges: март по границам UTC — 17 заказов',
+         'SELECT count(*) FROM orders WHERE created_at >= TIMESTAMPTZ ''2024-03-01 00:00:00+00'' AND created_at < TIMESTAMPTZ ''2024-04-01 00:00:00+00''', '17'],
+        ['06-ranges: март по границам -10 — 18 заказов',
+         'SELECT count(*) FROM orders WHERE created_at >= TIMESTAMPTZ ''2024-03-01 00:00:00-10'' AND created_at < TIMESTAMPTZ ''2024-04-01 00:00:00-10''', '18'],
+        ['06-ranges: при переходе UTC → Гонолулу из марта выбывает 23, добавляются 14 и 29',
+         $q$SELECT array_agg(order_id ORDER BY created_at) FROM orders
+             WHERE (created_at >= '2024-03-01 00:00+00' AND created_at < '2024-03-01 00:00-10')
+                OR (created_at >= '2024-04-01 00:00+00' AND created_at < '2024-04-01 00:00-10')$q$, '{23,29,14}'],
         ['06-ranges: заказ 14 стоит ровно на зазоре между зонами',
          'SELECT count(*) FROM orders WHERE order_id = 14 AND created_at = TIMESTAMPTZ ''2024-04-01 07:20:00+00''', '1'],
         ['06-ranges: в academy 21 колонка timestamptz',
@@ -90,8 +97,8 @@ DECLARE
          'SELECT count(*) FROM (SELECT DISTINCT CASE WHEN price >= 300 THEN ''premium'' WHEN price >= 80 THEN ''mid'' ELSE ''entry'' END FROM products) t', '3'],
         ['02-distinct: 9 рейтингов плюс одна строка NULL',
          'SELECT count(*) FROM (SELECT DISTINCT rating FROM products) t', '10'],
-        ['03-distinct-on: в price_history 16 строк',
-         'SELECT count(*) FROM price_history', '16'],
+        ['03-distinct-on: в price_history 17 строк',
+         'SELECT count(*) FROM price_history', '17'],
         ['03-distinct-on: история цен ведется для 8 товаров',
          'SELECT count(DISTINCT product_id) FROM price_history', '8'],
         ['04-is-distinct-from: 8 категорий плюс NULL-группа',
@@ -128,6 +135,12 @@ DECLARE
         -- так же тихо, как числа, и до этой сверки не проверялись.
         ['03-distinct-on: ничья price_history у товара 10 — записи 10 и 16',
          'SELECT string_agg(price_history_id || '':'' || price, '' '' ORDER BY price_history_id) FROM price_history WHERE product_id = 10 AND valid_from = TIMESTAMPTZ ''2024-03-19 18:00:00+00''', '10:320.00 16:315.00'],
+        ['03-distinct-on: ничья price_history у товара 12 — записи 12 и 17',
+         'SELECT string_agg(price_history_id || '':'' || price, '' '' ORDER BY price_history_id) FROM price_history WHERE product_id = 12 AND valid_from = TIMESTAMPTZ ''2024-03-19 18:00:00+00''', '12:320.00 17:325.00'],
+        ['03-distinct-on: рейтинг ViewMax 24',
+         'SELECT rating FROM products WHERE product_id = 11 AND price = 199.00', '4.55'],
+        ['02-distinct: цена обоих Orbit Mouse',
+         'SELECT count(*) FROM products WHERE product_name = ''Orbit Mouse'' AND price = 20.00', '2'],
         ['03-distinct-on: у пользователя 12 два неосновных адреса с равным created_at',
          'SELECT count(DISTINCT created_at) || ''/'' || count(*) || ''/'' || count(*) FILTER (WHERE NOT is_primary) FROM addresses WHERE user_id = 12', '1/2/2'],
         ['03-distinct-on: состав адресов пользователя 12',

@@ -234,7 +234,7 @@ func (d dockerCLI) start(ctx context.Context, r resource, fresh bool) error {
 		  AND NOT (SELECT rolsuper FROM pg_roles WHERE rolname=current_user)
 		  AND has_schema_privilege('sandbox','CREATE') AND NOT has_schema_privilege('academy','CREATE')
 		  AND (SELECT count(*) FROM academy.products)=18
-		  AND (SELECT count(*) FROM academy.orders)=19
+		  AND (SELECT count(*) FROM academy.orders)=31
 		  AND (SELECT count(*) FROM information_schema.tables WHERE table_schema='academy')=17`
 		check, err := d.run(wait, nil, "exec", "--user", "postgres", "-e", "PGOPTIONS=-c default_transaction_read_only=on -c statement_timeout=10s",
 			c.ID, "psql", "-XqAt", "-U", "sql_student", "-d", "sql_learn", "-c", query)

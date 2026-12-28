@@ -198,9 +198,9 @@ LIMIT 3;
 ```text
  product_id |   product_name   | is_archived
 ------------+------------------+-------------
+          4 | Orbit Mouse      | t
           8 | Old Dock Station | t
-          1 | Aster 13         | f
-          2 | Aster 15 Pro     | f
+         11 | ViewMax 24       | t
 ```
 
 Два флага с противоположной полярностью требуют противоположных направлений при одинаковой на слух

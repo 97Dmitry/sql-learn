@@ -23,6 +23,8 @@ FROM academy.orders WHERE discount_id=3 OR user_id=2 ORDER BY order_id;
 8 │ t │ t │ f
 17 │ ∅ │ t │ t
 18 │ t │ f │ f
+21 │ ∅ │ t │ t
+29 │ ∅ │ t │ t
 ```
 
 <!-- check:read -->
