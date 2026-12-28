@@ -1,6 +1,8 @@
 package main
 
 import (
+	"sqllearn/trainer/internal/strictjson"
+
 	"context"
 	_ "embed"
 	"encoding/json"
@@ -217,7 +219,7 @@ func (r *reviewer) review(ctx context.Context, c *catalog, s submission) (verdic
 		return verdict{}, err
 	}
 	var result verdict
-	if len(out.text) > 128<<10 || decode(strings.NewReader(out.text), &result) != nil || !result.valid(ids, full) {
+	if len(out.text) > 128<<10 || strictjson.Decode(strings.NewReader(out.text), &result) != nil || !result.valid(ids, full) {
 		return verdict{}, errResult
 	}
 	result.Model, result.Effort = out.model, out.effort

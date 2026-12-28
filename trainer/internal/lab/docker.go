@@ -1,4 +1,4 @@
-package main
+package lab
 
 import (
 	"archive/tar"
@@ -14,19 +14,21 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"sqllearn/trainer/internal/platform"
 )
 
 const (
-	labImage = "docker.io/library/postgres:18"
-	labLabel = "app.sql-learn.lab"
-	labData  = "/var/lib/postgresql"
+	postgresImage = "docker.io/library/postgres:18"
+	ownerLabel    = "app.sql-learn.lab"
+	dataDir       = "/var/lib/postgresql"
 )
 
 var (
-	labToken  = regexp.MustCompile(`^[0-9a-f]{32}$`)
-	dockerID  = regexp.MustCompile(`^[0-9a-f]{64}$`)
-	errOwner  = errors.New("Не удалось подтвердить принадлежность контейнера или тома этому профилю. Операция остановлена.")
-	errDocker = errors.New("Docker недоступен. Запусти Docker Engine или Docker Desktop в режиме Linux-контейнеров и обнови статус.")
+	tokenPattern = regexp.MustCompile(`^[0-9a-f]{32}$`)
+	dockerID     = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	errOwner     = errors.New("Не удалось подтвердить принадлежность контейнера или тома этому профилю. Операция остановлена.")
+	errDocker    = errors.New("Docker недоступен. Запусти Docker Engine или Docker Desktop в режиме Linux-контейнеров и обнови статус.")
 )
 
 // No Docker socket, project directory or host port is ever shared with the lab.
@@ -49,7 +51,7 @@ func (d dockerCLI) command(ctx context.Context, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, d.binary, args...)
 	cmd.Env = d.env
 	cmd.WaitDelay = 2 * time.Second
-	isolate(cmd)
+	platform.Isolate(cmd)
 	return cmd
 }
 
@@ -117,10 +119,12 @@ func connectDocker(ctx context.Context) (dockerCLI, string, error) {
 }
 
 func (d dockerCLI) image(ctx context.Context) (string, error) {
-	inspect := func() (string, error) { return d.run(ctx, nil, "image", "inspect", "--format", "{{json .}}", labImage) }
+	inspect := func() (string, error) {
+		return d.run(ctx, nil, "image", "inspect", "--format", "{{json .}}", postgresImage)
+	}
 	text, err := inspect()
 	if errors.Is(err, errAbsent) {
-		if _, err = d.run(ctx, nil, "pull", labImage); err != nil {
+		if _, err = d.run(ctx, nil, "pull", postgresImage); err != nil {
 			return "", errors.New("Не удалось скачать официальный образ postgres:18. Проверь доступ к Docker Hub и место на диске.")
 		}
 		text, err = inspect()
@@ -144,92 +148,8 @@ func (d dockerCLI) image(ctx context.Context) (string, error) {
 	return "", errors.New("Нужен официальный Linux-образ postgres:18 с digest из Docker Hub. Проверь локальный образ.")
 }
 
-type labResource struct {
-	ID        string `json:"id"`
-	Proof     string `json:"proof"`
-	Image     string `json:"image"`
-	Container string `json:"container,omitempty"`
-}
-
-func (r labResource) name() string   { return "sql-learn-" + r.ID }
-func (r labResource) volume() string { return r.name() + "-data" }
-func (r labResource) valid() bool {
-	return labToken.MatchString(r.ID) && labToken.MatchString(r.Proof) &&
-		strings.HasPrefix(r.Image, "sha256:") && dockerID.MatchString(r.Image[7:]) &&
-		(r.Container == "" || dockerID.MatchString(r.Container))
-}
-
-type volumeInfo struct {
-	Name, Driver, Scope string
-	Labels, Options     map[string]string
-}
-
-func (v volumeInfo) owned(r labResource) bool {
-	return r.valid() && v.Name == r.volume() && v.Driver == "local" && v.Scope == "local" &&
-		len(v.Options) == 0 && v.Labels[labLabel] == r.Proof
-}
-
-type containerInfo struct {
-	ID, Name, Image string
-	Config          struct{ Labels map[string]string }
-	State           struct{ Running, Paused, Restarting bool }
-	HostConfig      struct {
-		NetworkMode            string
-		Privileged, AutoRemove bool
-		Binds, CapAdd          []string
-		PortBindings           map[string]json.RawMessage
-	}
-	Mounts []struct {
-		Type, Name, Destination, Driver string
-		RW                              bool
-	}
-}
-
-func (c containerInfo) owned(r labResource) bool {
-	h := c.HostConfig
-	if !r.valid() || !dockerID.MatchString(c.ID) || (r.Container != "" && c.ID != r.Container) ||
-		c.Name != "/"+r.name() || c.Image != r.Image || c.Config.Labels[labLabel] != r.Proof ||
-		h.NetworkMode != "none" || h.Privileged || h.AutoRemove || len(h.Binds)+len(h.CapAdd)+len(h.PortBindings) > 0 || len(c.Mounts) != 1 {
-		return false
-	}
-	m := c.Mounts[0]
-	return m.Type == "volume" && m.Driver == "local" && m.Name == r.volume() && m.Destination == labData && m.RW
-}
-
-// Resolve missing resources separately from daemon errors. A matching name
-// alone can never authorize a start, a connection or removal.
-func (d dockerCLI) inspect(ctx context.Context, r labResource) (c containerInfo, volume bool, err error) {
-	if !r.valid() {
-		return c, false, errOwner
-	}
-	value, err := d.run(ctx, nil, "volume", "inspect", "--format", "{{json .}}", r.volume())
-	if err == nil {
-		var v volumeInfo
-		if json.Unmarshal([]byte(value), &v) != nil || !v.owned(r) {
-			return c, false, errOwner
-		}
-		volume = true
-	} else if !errors.Is(err, errAbsent) {
-		return c, false, err
-	}
-	value, err = d.run(ctx, nil, "container", "inspect", "--format", "{{json .}}", r.name())
-	if errors.Is(err, errAbsent) {
-		return c, volume, nil
-	}
-	if err != nil {
-		return c, volume, err
-	}
-	if json.Unmarshal([]byte(value), &c) != nil || !volume || !c.owned(r) {
-		return c, volume, errOwner
-	}
-	if c.State.Paused || c.State.Restarting {
-		return c, volume, errors.New("Контейнер приостановлен или перезапускается в Docker. Проверь его состояние.")
-	}
-	return c, volume, nil
-}
-
-func (d dockerCLI) create(ctx context.Context, r *labResource, seed []byte) error {
-	label := labLabel + "=" + r.Proof
+func (d dockerCLI) create(ctx context.Context, r *resource, seed []byte) error {
+	label := ownerLabel + "=" + r.Proof
 	if seed != nil {
 		if _, err := d.run(ctx, nil, "volume", "create", "--label", label, r.volume()); err != nil {
 			return err
@@ -244,7 +164,7 @@ func (d dockerCLI) create(ctx context.Context, r *labResource, seed []byte) erro
 	}
 	id, err := d.run(ctx, nil, "create", "--name", r.name(), "--label", label, "--network=none",
 		"--security-opt=no-new-privileges=true", "--memory=1g", "--shm-size=128m", "--pids-limit=256",
-		"--mount", "type=volume,src="+r.volume()+",dst="+labData,
+		"--mount", "type=volume,src="+r.volume()+",dst="+dataDir,
 		"-e", "POSTGRES_DB=sql_learn", "-e", "POSTGRES_USER=sql_admin", "-e", "POSTGRES_PASSWORD="+randomToken(),
 		r.Image, "postgres", "-c", "listen_addresses=127.0.0.1")
 	if err != nil {
@@ -276,7 +196,7 @@ func (d dockerCLI) create(ctx context.Context, r *labResource, seed []byte) erro
 	return nil
 }
 
-func (d dockerCLI) start(ctx context.Context, r labResource, fresh bool) error {
+func (d dockerCLI) start(ctx context.Context, r resource, fresh bool) error {
 	c, _, err := d.inspect(ctx, r)
 	if err != nil {
 		return err
@@ -325,7 +245,7 @@ func (d dockerCLI) start(ctx context.Context, r labResource, fresh bool) error {
 	return nil
 }
 
-func (d dockerCLI) stop(ctx context.Context, r labResource, discard bool) error {
+func (d dockerCLI) stop(ctx context.Context, r resource, discard bool) error {
 	c, volume, err := d.inspect(ctx, r)
 	if err != nil {
 		return err

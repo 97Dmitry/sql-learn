@@ -1,6 +1,9 @@
 package main
 
 import (
+	"sqllearn/trainer/internal/lab"
+	"sqllearn/trainer/internal/strictjson"
+
 	"context"
 	"encoding/json"
 	"io/fs"
@@ -12,7 +15,7 @@ import (
 type server struct {
 	store    *store
 	reviewer *reviewer
-	lab      *laboratory
+	lab      *lab.Manager
 	host     string
 	token    string
 	stop     context.CancelFunc
@@ -30,7 +33,7 @@ func problem(w http.ResponseWriter, status int, message string) {
 
 func (s *server) save(w http.ResponseWriter, r *http.Request) {
 	var d patch
-	if decode(http.MaxBytesReader(w, r.Body, profileLimit+1024), &d) != nil {
+	if strictjson.Decode(http.MaxBytesReader(w, r.Body, profileLimit+1024), &d) != nil {
 		problem(w, 400, "Неверный формат сохранения или превышен предел 48 МиБ.")
 		return
 	}
@@ -59,7 +62,7 @@ const staleMaterial = "Профиль изменился в другой вкл�
 
 func (s *server) review(w http.ResponseWriter, r *http.Request) {
 	var sub submission
-	if decode(http.MaxBytesReader(w, r.Body, 512<<10), &sub) != nil {
+	if strictjson.Decode(http.MaxBytesReader(w, r.Body, 512<<10), &sub) != nil {
 		problem(w, 400, "Проверьте формат и размер сдачи.")
 		return
 	}
@@ -80,7 +83,7 @@ func (s *server) review(w http.ResponseWriter, r *http.Request) {
 func (s *server) handler(files fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	if s.lab != nil {
-		s.lab.routes(mux)
+		s.labRoutes(mux)
 	}
 	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, r *http.Request) {
 		reply(w, 200, s.store.read())

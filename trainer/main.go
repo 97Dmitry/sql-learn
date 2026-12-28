@@ -1,6 +1,9 @@
 package main
 
 import (
+	"sqllearn/trainer/internal/lab"
+	"sqllearn/trainer/internal/platform"
+
 	"context"
 	"crypto/rand"
 	"embed"
@@ -66,10 +69,10 @@ func run() error {
 	app := server{
 		host: listener.Addr().String(), store: db, token: fmt.Sprintf("%x", secret), stop: stop,
 		reviewer: &reviewer{binary: findCodex(*bin), home: filepath.Join(*data, "codex-home")},
-		lab:      newLaboratory(*data, files),
+		lab:      lab.New(*data, files),
 	}
 	defer app.reviewer.close()
-	defer app.lab.closeAll()
+	defer app.lab.CloseSessions()
 	srv := &http.Server{
 		Handler: app.handler(files), ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout: 30 * time.Second, WriteTimeout: 6 * time.Minute,
@@ -80,7 +83,7 @@ func run() error {
 	fmt.Printf("SQL Learn  •  PostgreSQL 18\n\nВаша локальная ссылка (не передавайте её другим):\n%s\n\nПрофиль: %s\nОставьте окно открытым. Для остановки нажмите Ctrl+C.\n", url, db.path)
 	if !*noBrowser {
 		go func() {
-			if err := browser(url).Run(); err != nil {
+			if err := platform.Browser(url).Run(); err != nil {
 				fmt.Println("Не удалось открыть браузер. Воспользуйтесь ссылкой выше.")
 			}
 		}()

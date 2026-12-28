@@ -1,4 +1,4 @@
-package main
+package platform
 
 import (
 	"os"
@@ -7,7 +7,7 @@ import (
 	"syscall"
 )
 
-func lockProfile(path string) (*os.File, error) {
+func LockProfile(path string) (*os.File, error) {
 	name, err := syscall.UTF16PtrFromString(path)
 	if err != nil {
 		return nil, err
@@ -20,11 +20,11 @@ func lockProfile(path string) (*os.File, error) {
 	return os.NewFile(uintptr(h), path), nil
 }
 
-func isolate(cmd *exec.Cmd) {
+func Isolate(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 }
 
-func browser(url string) *exec.Cmd {
+func Browser(url string) *exec.Cmd {
 	open := filepath.Join(os.Getenv("SystemRoot"), "System32", "rundll32.exe")
 	return exec.Command(open, "url.dll,FileProtocolHandler", url)
 }

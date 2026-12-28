@@ -1,6 +1,8 @@
 package main
 
 import (
+	"sqllearn/trainer/internal/platform"
+
 	"bufio"
 	"context"
 	"encoding/json"
@@ -148,7 +150,7 @@ func openApp(binary, home string) (*appServer, error) {
 	cmd.Dir = p.work
 	cmd.Env = appEnv(home, root)
 	cmd.WaitDelay = 2 * time.Second
-	isolate(cmd)
+	platform.Isolate(cmd)
 	var out io.ReadCloser
 	if err = os.Mkdir(p.work, 0700); err == nil {
 		p.stdin, err = cmd.StdinPipe()

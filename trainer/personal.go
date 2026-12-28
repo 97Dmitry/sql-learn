@@ -1,6 +1,8 @@
 package main
 
 import (
+	"sqllearn/trainer/internal/strictjson"
+
 	_ "embed"
 	"encoding/json"
 	"errors"
@@ -328,13 +330,13 @@ func (s *server) personalLesson(w http.ResponseWriter, r *http.Request) {
 			problem(w, 422, "В профиле уже 100 личных уроков.")
 			return
 		}
-		if decode(http.MaxBytesReader(w, r.Body, contentLimit), &u.Content) != nil {
+		if strictjson.Decode(http.MaxBytesReader(w, r.Body, contentLimit), &u.Content) != nil {
 			problem(w, 400, "Нужен один JSON-объект урока до 192 КиБ, без полей профиля.")
 			return
 		}
 	} else {
 		var q lessonRequest
-		if decode(http.MaxBytesReader(w, r.Body, 12<<10), &q) != nil {
+		if strictjson.Decode(http.MaxBytesReader(w, r.Body, 12<<10), &q) != nil {
 			problem(w, 400, "Проверь параметры урока.")
 			return
 		}
@@ -355,7 +357,7 @@ func (s *server) personalLesson(w http.ResponseWriter, r *http.Request) {
 		}
 		u = meta
 		u.Model, u.Effort = out.model, out.effort
-		if len(out.text) > contentLimit || decode(strings.NewReader(out.text), &u.Content) != nil {
+		if len(out.text) > contentLimit || strictjson.Decode(strings.NewReader(out.text), &u.Content) != nil {
 			problem(w, 502, "Ответ Codex не соответствует формату урока. Профиль не изменён.")
 			return
 		}

@@ -1,6 +1,9 @@
 package main
 
 import (
+	"sqllearn/trainer/internal/platform"
+	"sqllearn/trainer/internal/strictjson"
+
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -218,23 +221,11 @@ type store struct {
 	value   snapshot
 }
 
-func decode(r io.Reader, value any) error {
-	dec := json.NewDecoder(r)
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(value); err != nil {
-		return err
-	}
-	if dec.Decode(new(any)) != io.EOF {
-		return errInvalid
-	}
-	return nil
-}
-
 func openStore(dir string, c *catalog) (*store, error) {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}
-	lock, err := lockProfile(filepath.Join(dir, "profile.lock"))
+	lock, err := platform.LockProfile(filepath.Join(dir, "profile.lock"))
 	if err != nil {
 		return nil, fmt.Errorf("профиль недоступен. Закройте вторую копию SQL Learn или выберите -data: %w", err)
 	}
@@ -248,7 +239,7 @@ func openStore(dir string, c *catalog) (*store, error) {
 		defer file.Close()
 		var b []byte
 		b, err = io.ReadAll(io.LimitReader(file, profileLimit+1))
-		if err == nil && (len(b) > profileLimit || decode(bytes.NewReader(b), &s.value) != nil ||
+		if err == nil && (len(b) > profileLimit || strictjson.Decode(bytes.NewReader(b), &s.value) != nil ||
 			s.value.Revision >= 1<<53) {
 			err = errInvalid
 		}
@@ -305,29 +296,10 @@ func (s *store) save(d patch) (uint64, error) {
 	if len(raw) > profileLimit {
 		return 0, errFull
 	}
-	if err = writePrivate(s.path, raw); err != nil {
+	if err = platform.WritePrivate(s.path, raw); err != nil {
 		return 0, err
 	}
 	s.value = next
 	s.active = active
 	return next.Revision, nil
-}
-
-func writePrivate(path string, raw []byte) error {
-	f, err := os.CreateTemp(filepath.Dir(path), ".profile-*.tmp")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(f.Name())
-	_, err = f.Write(raw)
-	if err == nil {
-		err = f.Sync()
-	}
-	if e := f.Close(); err == nil {
-		err = e
-	}
-	if err != nil {
-		return err
-	}
-	return os.Rename(f.Name(), path)
 }

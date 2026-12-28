@@ -1,6 +1,6 @@
 //go:build unix
 
-package main
+package platform
 
 import (
 	"os"
@@ -9,7 +9,7 @@ import (
 	"syscall"
 )
 
-func lockProfile(path string) (*os.File, error) {
+func LockProfile(path string) (*os.File, error) {
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
 		return nil, err
@@ -21,14 +21,14 @@ func lockProfile(path string) (*os.File, error) {
 	return f, nil
 }
 
-func isolate(cmd *exec.Cmd) {
+func Isolate(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error {
 		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
 	}
 }
 
-func browser(url string) *exec.Cmd {
+func Browser(url string) *exec.Cmd {
 	if runtime.GOOS == "darwin" {
 		return exec.Command("open", url)
 	}
