@@ -77,7 +77,7 @@
 .\sql-learn.exe -no-browser -port 8941 -data "C:\Study\SQLLearn" -codex "C:\Tools\codex.exe"
 ```
 
-По умолчанию сервер слушает `127.0.0.1` на свободном порту. `-data` задаёт отдельную локальную папку профиля, `-no-browser` оставляет только ссылку в консоли. Используй доверенный исполняемый файл CLI. Не подставляй в `codex-home` обычный каталог настроек Codex.
+По умолчанию сервер слушает `127.0.0.1` на свободном порту. `-data` задаёт отдельную локальную папку профиля, `-no-browser` оставляет только ссылку в консоли. `-version` выводит версию без запуска сервера и открытия профиля. Используй доверенный исполняемый файл CLI. Не подставляй в `codex-home` обычный каталог настроек Codex.
 
 ## Сборка из исходников
 
@@ -88,16 +88,22 @@
 ```bash
 go mod download
 npm ci --ignore-scripts
+bash ../scripts/build-release.sh
+```
+
+[Сценарий сборки](../scripts/build-release.sh) выполняет `npm run build`, готовит ресурсы Windows, передаёт версию из `package.json` обоим бинарникам и создаёт в `bin/` файлы `sql-learn`, `sql-learn.exe`, `sql-learn-lab.zip` и `SHA256SUMS`. Порядок выпуска описан в [инструкции по CI](../docs/verification.md#5-ci-и-релизы).
+
+Для локальной разработки под Linux достаточно после установки зависимостей собрать только одну платформу. У такой сборки `-version` покажет `0.0.0-dev`.
+
+```bash
 npm run build
 mkdir -p bin
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o bin/sql-learn ./cmd/sql-learn
-bash ../scripts/windows-resources.sh
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o bin/sql-learn.exe ./cmd/sql-learn
 ```
 
 `npm run build` проверяет [границы модулей интерфейса](ARCHITECTURE.md#маршрут-по-интерфейсу), собирает каталог из Markdown и SQL, сверяет контрольные данные, проверяет TypeScript и создаёт интерфейс в `cmd/sql-learn/web/dist` вместе с архивом лаборатории и лицензиями. Go встраивает эти файлы в исполняемый файл. Повторяй обе стадии после изменения учебных материалов или интерфейса. Идентификаторы упражнений должны оставаться стабильными между выпусками. Лицензии зависимостей открываются в настройках.
 
-Для значка и сведений о версии Windows нужны `rsvg-convert`, `magick` (ImageMagick 7) и MinGW-w64 с `x86_64-w64-mingw32-windres` и препроцессором GCC. Скрипт берёт [логотип](public/logo.svg) и версию из `package.json`, создаёт 10 размеров значка от 16 до 256 пикселей и файл `cmd/sql-learn/resource_windows_amd64.syso`. Go включает его только в сборку Windows x64. При сборке для Linux этот шаг можно пропустить.
+Для значка и сведений о версии Windows нужны `rsvg-convert`, `magick` (ImageMagick 7) или `convert` (ImageMagick 6) и MinGW-w64 с `x86_64-w64-mingw32-windres` и препроцессором GCC. Скрипт берёт [логотип](public/logo.svg) и версию из `package.json`, создаёт 10 размеров значка от 16 до 256 пикселей и файл `cmd/sql-learn/resource_windows_amd64.syso`. Go включает его только в сборку Windows x64. При сборке для Linux этот шаг можно пропустить.
 
 ### Проверка сборки
 

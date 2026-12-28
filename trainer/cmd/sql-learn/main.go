@@ -17,6 +17,7 @@ import (
 	"syscall"
 	"time"
 
+	"sqllearn/trainer/internal/buildinfo"
 	"sqllearn/trainer/internal/codex"
 	"sqllearn/trainer/internal/course"
 	"sqllearn/trainer/internal/httpapi"
@@ -40,11 +41,16 @@ type options struct {
 
 func main() {
 	var opt options
+	version := flag.Bool("version", false, "вывести версию и завершить работу")
 	flag.UintVar(&opt.port, "port", 0, "локальный порт (0 — выбрать свободный)")
 	flag.StringVar(&opt.data, "data", "", "каталог локального профиля")
 	flag.BoolVar(&opt.noBrowser, "no-browser", false, "только вывести ссылку в терминал")
 	flag.StringVar(&opt.codex, "codex", "codex", "путь к Codex CLI")
 	flag.Parse()
+	if *version {
+		fmt.Println("SQL Learn", buildinfo.Version)
+		return
+	}
 	if err := run(opt); err != nil {
 		fmt.Fprintln(os.Stderr, "SQL Learn:", err)
 		os.Exit(1)

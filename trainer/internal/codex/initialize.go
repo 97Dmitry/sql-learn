@@ -3,11 +3,13 @@ package codex
 import (
 	"context"
 	"encoding/json"
+
+	"sqllearn/trainer/internal/buildinfo"
 )
 
 func (p *appServer) initialize(ctx context.Context) error {
 	if err := p.call(ctx, "initialize", params{
-		"clientInfo":   params{"name": "sql_learn", "title": "SQL Learn", "version": "1.0.0"},
+		"clientInfo":   params{"name": "sql_learn", "title": "SQL Learn", "version": buildinfo.Version},
 		"capabilities": params{"experimentalApi": true},
 	}, nil); err != nil {
 		return err

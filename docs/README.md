@@ -13,6 +13,7 @@ SQL Learn поставляется как локальное приложени�
 | Повторить опыт из лекции | [Контрольные выборки](../scripts/check-lecture-examples.py) работают только на чтение. Для [записи и двух сеансов](verification.md#опыты-с-записью-и-двумя-сеансами) есть отдельный сценарий с фиксированным набором допустимых SQL-блоков и проверкой одноразового стенда. |
 | Найти, куда пропало условие в приложении | [Парсер практик](../scripts/gen-submission.py) → [сборщик каталога](../scripts/build-trainer-course.py) → [клиентский каталог](../trainer/src/entities/course/model/catalog.ts) → [экран заданий](../trainer/src/pages/workspace/ui/Exercises.tsx). |
 | Менять редактор, проверку, хранение или лабораторию | Сначала [правила тренажёра](../trainer/AGENTS.md), затем маршруты по [интерфейсу](../trainer/ARCHITECTURE.md#маршрут-по-интерфейсу) и [Go-коду](../trainer/ARCHITECTURE.md#маршрут-по-go-коду), [сборка и тесты](../trainer/README.md#сборка-из-исходников). |
+| Проверить PR или подготовить релиз | [GitHub Actions](../.github/workflows/ci.yml) → [правило версии](../scripts/release-version.py) → [сборка](../scripts/build-release.sh) → [проверки и публикация](verification.md#5-ci-и-релизы). |
 
 ## От исходников до исполняемого файла
 

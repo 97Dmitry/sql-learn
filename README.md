@@ -1,5 +1,7 @@
 # SQL Learn · PostgreSQL 18
 
+[![CI](https://github.com/97Dmitry/sql-learn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/97Dmitry/sql-learn/actions/workflows/ci.yml)
+
 **Интерактивный курс SQL на русском языке.** Пиши запросы к базе интернет-магазина, разбирай ошибки на реальных строках и доведи свой первый отчёт до проверки под нагрузкой.
 
 **15 модулей · 99 уроков · 1 237 заданий** &nbsp; · &nbsp; [Программа](course/00-overview.md) · [Первый урок](course/module-01/lesson-01-select-core/lecture/README.md) · [Справочник](course/reference/README.md)
