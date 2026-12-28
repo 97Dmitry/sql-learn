@@ -15,7 +15,10 @@ import (
 	"sqllearn/trainer/internal/strictjson"
 )
 
-const SizeLimit = 48 << 20
+const (
+	SizeLimit   = 48 << 20
+	maxRevision = 1<<53 - 1 // JSON revisions must remain exact JavaScript integers.
+)
 
 var (
 	ErrConflict = errors.New("профиль изменён в другой вкладке")
@@ -70,7 +73,7 @@ func (s *Store) load() error {
 		return err
 	}
 	if len(b) > SizeLimit || strictjson.Decode(bytes.NewReader(b), &s.value) != nil ||
-		s.value.Revision >= 1<<53 {
+		s.value.Revision > maxRevision {
 		return ErrInvalid
 	}
 	s.active, err = s.base.Extend(s.value.Profile.Units)
@@ -104,6 +107,9 @@ func (s *Store) Save(d Patch) (uint64, error) {
 	defer s.mu.Unlock()
 	if d.Revision != s.value.Revision {
 		return 0, ErrConflict
+	}
+	if d.Revision == maxRevision {
+		return 0, ErrInvalid // Never write a revision that load would reject.
 	}
 	next := Snapshot{d.Revision + 1, s.value.Profile.apply(d)}
 	active := s.active

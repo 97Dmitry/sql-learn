@@ -71,6 +71,67 @@ func TestCorruptProfileNeverOverwritten(t *testing.T) {
 	}
 }
 
+func TestFailedReplacePreservesRevisionAndCatalog(t *testing.T) {
+	dir := t.TempDir()
+	store, err := Open(dir, testkit.Catalog(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	// A directory at the destination forces the final rename to fail, even
+	// for a privileged test runner. The temporary file can still be written.
+	if err := os.Mkdir(store.Path(), 0700); err != nil {
+		t.Fatal(err)
+	}
+	p := NewProgress()
+	p.Units = []course.Unit{{ID: "P01", Kind: "lesson", Created: 1, Content: testkit.Lesson(nil)}}
+	p.Current = "P01.01.01"
+	change := Patch{Replace: &p}
+	if _, err := store.Save(change); err == nil || errors.Is(err, ErrInvalid) {
+		t.Fatalf("expected a filesystem error, got %v", err)
+	}
+	snap, catalog := store.Material()
+	if snap.Revision != 0 || snap.Profile.Current != "warmup" || catalog.HasTask(p.Current) {
+		t.Fatal("an uncommitted import was published to another tab")
+	}
+	if files, err := filepath.Glob(filepath.Join(dir, ".profile-*.tmp")); err != nil || len(files) != 0 {
+		t.Fatal("failed commit left a temporary profile", err)
+	}
+	if err := os.Remove(store.Path()); err != nil {
+		t.Fatal(err)
+	}
+	if rev, err := store.Save(change); err != nil || rev != 1 {
+		t.Fatalf("retry with the original revision: rev=%d err=%v", rev, err)
+	}
+}
+
+func TestRevisionStaysReadableByBrowser(t *testing.T) {
+	dir, base := t.TempDir(), testkit.Catalog(t)
+	store, err := Open(dir, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	store.value.Revision = maxRevision - 1
+	if _, err := store.Save(Patch{Revision: maxRevision - 1}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Save(Patch{Revision: maxRevision}); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("revision outside browser integer range: %v", err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := Open(dir, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reopened.Close()
+	if reopened.Read().Revision != maxRevision {
+		t.Fatal("lost the last readable revision")
+	}
+}
+
 func TestSimultaneousReplacementsCommitOneCatalog(t *testing.T) {
 	db, err := Open(t.TempDir(), testkit.Catalog(t))
 	if err != nil {
