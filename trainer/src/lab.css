@@ -1,0 +1,68 @@
+.modal.docker-lab {width:min(1220px,96vw)}
+.docker-lab .modal-frame {height:min(94dvh,1000px);max-height:none}
+.docker-lab .modal-head>svg {color:var(--accent)}
+.lab-body {display:grid;grid-template-columns:clamp(244px,24%,292px) minmax(0,1fr);flex:1;min-height:0}
+.lab-control {display:flex;flex-direction:column;gap:13px;padding:15px 20px 22px;font-size:13px;line-height:1.55;color:var(--muted);background:var(--tint);border-right:1px solid var(--line);overflow-wrap:anywhere}
+.lab-control section {display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:16px}
+.lab-control :is(h3,h4) {color:var(--text);font-size:14px}
+.lab-control h3 {font-size:16px}
+.lab-control summary {font-weight:550;color:var(--accent)}
+.lab-control details>code {display:block;font-size:12px;background:var(--surface);padding:9px;border-radius:7px;color:var(--body);margin-top:6px;user-select:all}
+.lab-actions {display:flex;flex-direction:column;gap:14px;margin:2px 0 6px}
+.lab-actions .bare {align-self:center;font-size:13px}
+.lab-warning,.lab-hint {display:flex;align-items:center;gap:8px;background:var(--tint);font-size:13px;line-height:1.4;color:var(--muted);border-radius:8px;padding:9px 12px;flex:none}
+.lab-warning {color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--surface))}
+.lab-control .lab-warning {flex-wrap:wrap}
+.lab-console {display:flex;flex-direction:column;min-width:0;min-height:0;padding:0 20px 16px;gap:9px}
+.lab-tabs.tabs {padding:0;gap:24px;height:51px;overflow:auto}
+.lab-tabs .dot.idle {background:var(--border)}
+.lab-tabs button[aria-pressed=true] {color:var(--accent)}
+.lab-tabs button:last-child {margin-left:auto}
+.lab-session {min-height:29px;flex:none;font-size:13px;color:var(--muted);gap:15px}
+.lab-session b,.lab-result {font:500 12px var(--mono);color:var(--text)}
+.lab-session .icon {height:27px;width:28px}
+.lab-console .code-area {flex:1.15}
+.lab-console .file-bar {height:41px}
+.lab-console .file-bar .push {margin-left:auto}
+.lab-console .run-bar {height:57px}
+.lab-console .output {flex:1;border:1px solid var(--border);border-radius:12px}
+.lab-result {min-height:37px;padding:0 9px 0 16px;flex:none;border-bottom:1px solid var(--line)}
+.lab-shortcut {font-size:13px}
+@media (max-width:940px) {
+  .lab-tabs.tabs {gap:14px}
+  .lab-tabs.tabs button {font-size:13px}
+  .lab-console {padding:0 12px 10px}
+  .lab-control {padding:14px}
+}
+@media (max-width:800px),(max-height:580px) {
+  .modal.docker-lab {width:100vw;max-width:none;border-radius:0}
+  .docker-lab .modal-frame {height:100dvh}
+  .docker-lab .modal-head {padding:10px 14px}
+  .lab-body {display:flex;flex-direction:column;overflow:auto}
+  .lab-control {overflow:visible;flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:8px 14px;border-right:none;border-bottom:1px solid var(--line)}
+  .lab-control>div:first-child {grid-column:2;grid-row:1}
+  .lab-control .kicker {display:none}
+  .lab-control>:not(h3,:first-child) {grid-column:1/-1}
+  .lab-control section {padding-top:10px}
+  .lab-actions {flex-flow:row wrap;align-items:center;gap:10px}
+  .lab-actions .btn {height:34px;font-size:13px}
+  .lab-console {order:1;flex:none;height:clamp(590px,86dvh,900px)}
+  .lab-session {flex-wrap:wrap;gap:6px 12px}
+  .lab-tabs.tabs {flex-wrap:wrap;gap:0 18px;height:auto;overflow:visible}
+  .lab-tabs.tabs button {height:42px}
+  .lab-tabs button:last-child {margin-left:0}
+  .lab-control section,.lab-control>p:last-child {display:none}
+  .lab-control:has(details[open]) section {display:flex}
+  .lab-control:has(.dot.ok) section:has(details) {display:block;padding-top:5px;border:0}
+  .lab-control section :is(h4,p) {display:none}
+  .lab-control section details p {display:block}
+}
+@media (max-width:480px) {
+  .lab-tabs.tabs {display:grid;grid-template-columns:1fr 1fr}
+  .lab-tabs.tabs button {height:36px}
+  .lab-console .run-bar {padding:0 10px}
+  .lab-console .run-bar kbd {display:none}
+  .lab-console .run-bar .push {font-size:11px}
+  .lab-console .file-bar {padding:0 9px}
+  .lab-console .file-bar .filename {font-size:11px}
+}

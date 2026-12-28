@@ -1,0 +1,27 @@
+.env
+.idea/
+course-state/
+# Решения, отзывы и журнал старого файлового формата остаются локальными.
+/course/**/submissions/
+/course/**/reviews/
+/course/progress.md
+/scripts/student-events.sql
+
+# Профиль, авторизация, резервные копии и выгрузки SQL Learn.
+profile.json
+profile.lock
+docker-lab.json
+.profile-*.tmp
+codex-home/
+SQL-Learn-*.json
+sql-learn.csv
+
+__pycache__/
+/trainer/node_modules/
+/trainer/web/dist/
+/trainer/public/bundle/
+/trainer/bin/
+/trainer/*.exe
+/trainer/*_windows_amd64.syso
+/trainer/sql-learn
+/trainer/test-results/

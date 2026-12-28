@@ -1,0 +1,26 @@
+# Дальнейшее чтение
+
+## Long Read
+
+Сравни модель снимка `pg_dump` с физической копией и воспроизведением WAL. Отдельно проследи судьбу табличных пространств, прав, расширений и зависимостей манифестов.
+
+## Sources
+
+- [PostgreSQL 18 · `backup-dump`](https://www.postgresql.org/docs/18/backup-dump.html)
+- [PostgreSQL 18 · `backup-file`](https://www.postgresql.org/docs/18/backup-file.html)
+- [PostgreSQL 18 · Making a Base Backup](https://www.postgresql.org/docs/18/continuous-archiving.html#BACKUP-BASE-BACKUP)
+- [PostgreSQL 18 · `app-pgdump`](https://www.postgresql.org/docs/18/app-pgdump.html)
+- [PostgreSQL 18 · `app-pg-dumpall`](https://www.postgresql.org/docs/18/app-pg-dumpall.html)
+- [PostgreSQL 18 · `app-pgrestore`](https://www.postgresql.org/docs/18/app-pgrestore.html)
+- [PostgreSQL 18 · `app-pgbasebackup`](https://www.postgresql.org/docs/18/app-pgbasebackup.html)
+- [PostgreSQL 18 · `app-pgverifybackup`](https://www.postgresql.org/docs/18/app-pgverifybackup.html)
+- [PostgreSQL 18 · `app-pgcombinebackup`](https://www.postgresql.org/docs/18/app-pgcombinebackup.html)
+- [PostgreSQL 18 · `continuous-archiving`](https://www.postgresql.org/docs/18/continuous-archiving.html)
+- [PostgreSQL 18 · `runtime-config-wal`](https://www.postgresql.org/docs/18/runtime-config-wal.html)
+- [PostgreSQL 18 · `recovery_target_xid`](https://www.postgresql.org/docs/18/runtime-config-wal.html#GUC-RECOVERY-TARGET-XID)
+
+## Self-Study Prompts
+
+Может ли полностью доступный архив повредить новому ведущему после восстановления старой истории? Объясни, как предотвратить смешение архивов и как проверять правила хранения.
+
+[К оглавлению](README.md)

@@ -1,0 +1,21 @@
+# Отдельный стенд для проверки материалов. Нет портов и томов учебного проекта.
+name: sql-learn-verify
+services:
+  postgres:
+    image: postgres:18
+    container_name: sql-learn-verify-postgres
+    network_mode: none
+    environment:
+      POSTGRES_DB: sql_learn
+      POSTGRES_USER: sql_admin
+      POSTGRES_PASSWORD: local-verification-only
+    tmpfs:
+      - /var/lib/postgresql
+    volumes:
+      - ../db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Временный сервер при инициализации принимает только Unix-сокеты.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sql_admin", "-d", "sql_learn"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

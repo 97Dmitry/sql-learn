@@ -1,0 +1,24 @@
+# Standalone client lab. Never share storage with the app, pgAdmin or CI.
+name: sql-learn-lab
+services:
+  postgres:
+    image: postgres:18
+    container_name: sql-learn-lab-postgres
+    network_mode: none
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1"]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: sql_learn
+      POSTGRES_USER: sql_admin
+      POSTGRES_PASSWORD: isolated-offline-lab
+    volumes:
+      - lab-data:/var/lib/postgresql
+      - ../db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sql_student", "-d", "sql_learn"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+volumes:
+  lab-data:

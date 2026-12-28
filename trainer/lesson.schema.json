@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title","objective","prerequisites","focus","sections","questions","reading","context","rules","blockers","tasks"],
+  "properties": {
+    "title": {"type":"string","description":"Короткое название урока в одну строку, 3–100 знаков."},
+    "objective": {"type":"string","description":"Какой конкретный результат получит ученик, 15–1500 знаков."},
+    "prerequisites": {"type":"string","description":"Что уже нужно уметь и какие темы останутся за рамками, 10–1500 знаков."},
+    "focus": {"type":"array","minItems":2,"maxItems":8,"items":{"type":"string","description":"Отдельный навык, 5–1200 знаков."}},
+    "sections": {
+      "type":"array","minItems":2,"maxItems":5,
+      "items":{
+        "type":"object","additionalProperties":false,
+        "required":["title","body","sql","expected","pitfall"],
+        "properties":{
+          "title":{"type":"string","description":"Уникальный заголовок в одну строку, 3–150 знаков."},
+          "body":{"type":"string","description":"Определения, синтаксис, логическая модель, разбор. 300–8000 знаков."},
+          "sql":{"type":"string","description":"Один уникальный запрос SELECT, WITH или VALUES только на чтение, до 4096 байт UTF-8. Никаких служебных команд, комментариев, обратных косых черт или разметки."},
+          "expected":{"type":"string","description":"Прогноз выдачи и объяснение, откуда берётся каждое существенное значение. 10–2000 знаков."},
+          "pitfall":{"type":"string","description":"Контрпример к типичной ошибке и особенность PostgreSQL. 20–2000 знаков."}
+        }
+      }
+    },
+    "questions":{"type":"array","minItems":3,"maxItems":8,"items":{"type":"string","description":"Вопрос для самопроверки, 5–1200 знаков."}},
+    "reading":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"string","description":"Уникальная страница из списка sources, без URL и без .html."}},
+    "context":{"type":"string","description":"Общие вводные и проверяемый контракт результата, 20–5000 знаков."},
+    "rules":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"string","description":"Требование к работе, 5–1200 знаков."}},
+    "blockers":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"string","description":"Конкретная ошибка, исключающая зачёт, 5–1200 знаков."}},
+    "tasks":{
+      "type":"array","minItems":12,"maxItems":20,"description":"Новые разные задания. Сначала A (базовые, минимум 2), B (перенос, минимум 2), C (ловушки, минимум 2), затем D (документация, минимум 1) и E (итог, минимум 1).",
+      "items":{
+        "type":"object","additionalProperties":false,
+        "required":["block","text","tables","targets"],
+        "properties":{
+          "block":{"type":"string","enum":["A","B","C","D","E"]},
+          "text":{"type":"string","description":"Условие без номера и решения, 60–4000 знаков. Укажи поля, смысл результата и граничные случаи."},
+          "tables":{"type":"array","items":{"type":"string"},"description":"Имена таблиц academy без повторов и префикса схемы или [] для автономной задачи."},
+          "targets":{"type":"array","items":{"type":"integer"},"description":"Номера из targetNumbers без повторов внутри задания. Все эти номера нужно охватить в практике. В новом уроке всегда []."}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "SQL Learn PostgreSQL",
+      "Group": "SQL Learn",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "sql_learn",
+      "Username": "sql_student",
+      "SSLMode": "prefer",
+      "PassFile": "/pgpass"
+    }
+  }
+}

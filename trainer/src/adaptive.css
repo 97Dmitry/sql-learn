@@ -1,0 +1,206 @@
+/* Панели меняют размер и мышью, и вместе с окном. */
+@container (width < 610px) {
+  .file-bar,.run-bar {padding-inline:15px 10px}
+  .run-bar {gap:7px;height:59px}
+  .execute kbd {display:none}
+  .result-tabs {gap:18px;padding:0 10px 0 16px}
+  .results-table th,.results-table td {padding-inline:11px}
+}
+@container (width < 510px) {
+  .file-bar .format span,.saved span {display:none}
+  .saved,.file-bar .format {padding:9px}
+  .run-bar .btn {padding-inline:12px;gap:7px}
+  .result-tabs {gap:13px}
+  .result-tabs>button {font-size:13px;gap:5px}
+  .result-tabs>button>svg {display:none}
+  .result-tools .icon {width:29px}
+  .result-foot {padding:0 13px}
+}
+@container (width < 390px) {
+  .instruction-tabs {padding-inline:14px}
+  .instruction-tabs>button {gap:5px;font-size:13px}
+  .instruction-tabs>button>svg {width:15px}
+  .task-footer {gap:7px;padding:12px 14px}
+  .task-footer .btn {font-size:13px;padding-inline:11px}
+  .column>button:first-child {font-size:12px;padding-left:9px;gap:6px}
+  .column span {font-size:11px;max-width:43%}
+  .relation-head>button:first-child {padding-left:9px}
+  .relation-head strong {font-size:13px}
+  .file-bar,.run-bar {padding-inline:10px 6px;gap:3px}
+  .run-bar .btn {font-size:13px;padding-inline:10px;gap:5px}
+  .file-bar .splitter {margin:0}
+  .sql-editor .cm-editor .cm-lineNumbers .cm-gutterElement {padding:0 7px 0 9px;min-width:30px}
+  .sql-editor .cm-editor .cm-line {padding-left:8px}
+  .result-tabs {padding:0 7px 0 11px;gap:10px;overflow:auto;scrollbar-width:none}
+  .result-tabs>button {font-size:12px}
+  .result-tools .icon {width:26px}
+  .result-tabs>button b {font-size:11px;min-width:17px;padding:0 4px}
+  .result-foot {gap:5px}
+  .feedback {padding:14px}
+}
+@container (width < 338px) {
+  .instruction-tabs>button>svg,.run-bar>.icon {display:none}
+  .filename {font-size:12px}
+  .btn.execute,.btn.check {padding-inline:8px}
+  .result-tabs>button .dot {display:none}
+}
+@media (height < 860px) and (min-width:801px) {
+  :root {--nav:60px;--bar:54px;--gap:14px}
+  .work-page {padding-bottom:16px}
+  .instruction-body {padding-block:14px}
+  .task-footer {padding-block:12px}
+  .file-bar,.result-tabs,.instruction-tabs {height:45px}
+  .run-bar {height:56px}
+  .result-foot {height:31px}
+  .results-table th,.results-table td {padding-block:6px}
+  .results-table tbody th button {padding-block:6px}
+  .table-caption {margin-top:15px}
+  .hint {margin-top:12px}
+}
+@media (height < 780px) and (min-width:801px) {
+  .sql-editor .cm-editor .cm-content {padding-block:6px}
+  .sql-editor .cm-editor .cm-scroller {line-height:1.45}
+  .sql-editor .cm-editor .cm-lineNumbers .cm-gutterElement {line-height:1.65}
+  .results-table th,.results-table td {padding-block:5px}
+  .results-table tbody th button {padding-block:5px}
+  .results-table thead th {padding-block:7px}
+}
+@media (max-width:1090px) {
+  :root {--gutter:16px;--gap:14px}
+  .topbar {gap:24px}
+  .top-nav {gap:18px}
+  .top-nav button {gap:6px}
+  .search-toggle {min-width:34px;margin:0;padding:0 8px}
+  .search-toggle span,.search-toggle kbd {display:none}
+  .crumbs {font-size:13px;gap:9px}
+  .reference-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lesson-part {gap:7px}
+  .module-body {padding-inline:24px}
+}
+@media (max-width:920px) {
+  .top-nav button>svg {display:none}
+  .brand {font-size:20px;gap:7px}
+  .brand img {width:31px}
+  .workspace {grid-template-columns:clamp(315px,var(--left),calc(100% - 415px)) var(--gap) minmax(0,1fr)}
+  .crumbs .module-link,.crumbs>svg {display:none}
+  .module-nav {flex-basis:270px;padding-inline:12px}
+  .module-body {padding-inline:18px}
+  .lesson-card {padding-inline:18px}
+  .module-summary {gap:12px;flex-wrap:wrap}
+  .metrics>div.panel {padding:15px}
+}
+@media (max-width:800px) {
+  :root {--nav:99px;--bar:49px;--radius:13px;--gap:12px;--gutter:14px}
+  .topbar {flex-wrap:wrap;gap:0}
+  .brand,.global-tools {height:55px}
+  .top-nav {order:3;width:100%;height:44px;gap:10px;justify-content:space-between}
+  .top-nav button {gap:6px;font-size:14px;justify-content:center;padding:0 4px}
+  .top-nav button>svg {display:block}
+  .global-tools .icon,.search-toggle {width:38px;height:38px;justify-content:center;background:none;border:0}
+  .search-toggle svg {width:19px;height:19px}
+  .global-tools {gap:3px}
+  .work-page:not(.focused) {height:auto}
+  .workspace {display:flex;flex-direction:column;gap:var(--gap)}
+  .workspace>.divider {display:none}
+  .instruction {max-height:max(400px,68svh);--inset:18px}
+  .instruction-body {flex:auto;overscroll-behavior:auto;padding-block:12px 16px}
+  .instruction-tabs {height:47px}
+  .task-footer {padding-block:10px}
+  .workbench {height:max(680px,95svh)}
+  .work-page.focused {min-height:0;overflow:auto;padding:6px}
+  .focused .workbench {height:calc(100dvh - 12px);min-height:390px}
+  .task-menu {white-space:nowrap}
+  .instruction .statement {font-size:15px}
+  .hint {margin-top:12px}
+  .table-caption {margin-top:16px}
+  .module-nav {display:none}
+  .module-picker {display:block;width:100%;margin-bottom:16px}
+  .module-body,.shelf {padding:19px var(--gutter) 54px}
+  .reader .menu-toggle {display:flex}
+  .reading {display:flex;position:relative}
+  .reading-main {width:100%}
+  .reading-main footer {padding:11px 16px}
+  .reading aside {display:none}
+  .reading aside.shown {display:block;position:absolute;inset:0;z-index:2}
+  .module-summary {margin-bottom:16px}
+  .activity .tabs {gap:20px;padding:0 16px}
+  .page .section-head {flex-wrap:wrap;row-gap:10px}
+  .page .section-head .push {margin-left:0}
+  .modal-frame {max-height:94dvh}
+  .modal-head,.modal-actions,.modal-body {padding:14px 16px}
+  .modal-head h2 {font-size:17px}
+  .tasks-modal .modal-frame,.reader .modal-frame {height:96dvh}
+  .lesson-part .sub {font-size:13px}
+  .lesson-head h3 {font-size:17px}
+  .lesson-part .link {font-size:13px}
+  .settings-body {padding:18px}
+  .experiment .modal-frame {overflow:auto}
+  .experiment :is(.code-area,.output) {flex-shrink:0}
+  .filter input,select {font-size:16px}
+}
+@media (max-width:660px) {
+  .activity .tabs {display:none}
+  .activity .progress-filter {display:block;width:calc(100% - 24px);margin:12px}
+}
+@media (max-width:555px) {
+  :root {--gutter:11px}
+  .top-nav {gap:3px}
+  .top-nav button {font-size:13px}
+  .top-nav button>svg,.crumbs .lesson-link,.crumbs .splitter {display:none}
+  .connection {font-size:12px}
+  .instruction {--inset:15px}
+  .instruction h1 {margin-bottom:10px}
+  .task-top {margin-bottom:6px}
+  .workbench {height:755px;max-height:max(660px,94svh)}
+  .modal:not(.confirm) {width:100vw;border-radius:14px}
+  .reader,.tasks-modal {border-radius:0!important}
+  .tasks-modal .modal-frame,.reader .modal-frame {height:100dvh;max-height:100dvh}
+  .reader .modal-head {padding:9px 10px;gap:4px}
+  .reading-main article {padding:20px 16px 45px}
+  .reading-main footer {padding:9px 10px;gap:5px}
+  .reading-main footer .btn,.reading-main footer .bare {font-size:13px}
+  .reading-main footer .btn {padding-inline:12px}
+  .reading-main footer .icon {width:28px}
+  .prose:not(.statement) {font-size:15px}
+  .prose :is(ol,ul) {padding-left:20px}
+  .snippet pre {font-size:13px;padding:12px}
+  .snippet>div {gap:8px;padding:5px 9px}
+  .task-filters {gap:8px;padding:12px}
+  .task-filters .track {gap:7px;font-size:12px}
+  .task-filters .track button {font-size:12px}
+  .task-list,.search-body {padding-inline:6px}
+  .reference-cards {grid-template-columns:1fr;gap:8px}
+  .reference-cards button {min-height:58px;padding:10px 13px}
+  .lesson-card {padding-inline:14px}
+  .lesson-part {gap:6px}
+  .lesson-part b,.lesson-part .bare {min-width:0}
+  .lesson-part .sub {margin-left:auto}
+  .lesson-part .link {flex-basis:100%;justify-content:flex-end;padding-block:5px}
+  .lesson-head {align-items:flex-start}
+  .module-body h2,.shelf h1 {font-size:23px}
+  .metrics {gap:6px}
+  .metrics>div.panel {font-size:12px;padding:11px 8px}
+  .metrics b {font-size:23px}
+  .metrics span,.metrics .sub {font-size:12px}
+  .metrics>div.panel>span:first-child {display:block;min-height:3.05em}
+  .resume {padding:13px;gap:10px}
+  .resume time {display:none}
+  .settings-body .setting {gap:7px}
+  .setting input[type=range] {width:72px}
+  .setting select {width:124px}
+  .choice {align-items:flex-start}
+  .status-card {flex-wrap:wrap}
+  .status-card .push {margin-left:0}
+  .confirm .modal-actions {padding-bottom:16px}
+}
+@media (max-width:365px) {
+  .top-nav button {padding:0;font-size:12px}
+  .modal-head {padding:10px}
+  .metrics {grid-template-columns:1fr}
+  .task-filters .meter {display:none}
+  .settings-body {padding:12px}
+  .settings-body label.setting {flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

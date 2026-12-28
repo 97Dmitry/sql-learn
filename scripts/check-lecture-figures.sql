@@ -1,0 +1,151 @@
+-- Сверка числовых утверждений лекций с фактическим содержимым учебной БД.
+--
+-- Зачем: лекции и выжимки называют конкретные числа ("18 товаров", "7 городов",
+-- "16 строк истории цен", "6 строк вместо 5 из-за WITH TIES"). Любое изменение
+-- db/init/*.sql делает часть из них неверными, и обнаруживает это обычно ученик
+-- на практике. Этот файл превращает расширение датасета из рискованной операции
+-- в механическую: сначала падают проверки, потом правятся тексты.
+--
+-- Каждая строка ниже — утверждение из конкретного файла лекции. При добавлении
+-- нового числового примера в лекцию добавляется строка сюда.
+--
+-- Запуск: scripts/check-course.sh
+
+\set ON_ERROR_STOP on
+SET search_path TO academy, public;
+
+DO $$
+DECLARE
+    checks text[][] := ARRAY[
+        -- урок 01.01
+        ['07-order-by: top-5 с WITH TIES дает 6 строк',
+         'SELECT count(*) FROM (SELECT product_id FROM products ORDER BY price DESC FETCH FIRST 5 ROWS WITH TIES) t', '6'],
+        ['07-order-by: уникальный tie-breaker вырождает WITH TIES в 5 строк',
+         'SELECT count(*) FROM (SELECT product_id FROM products ORDER BY price DESC, product_id FETCH FIRST 5 ROWS WITH TIES) t', '5'],
+        ['07-order-by: неуникальный ключ ничью не разрывает, снова 6 строк',
+         'SELECT count(*) FROM (SELECT product_id FROM products ORDER BY price DESC, is_archived FETCH FIRST 5 ROWS WITH TIES) t', '6'],
+        ['07-order-by: четыре товара с ценой 320.00',
+         'SELECT count(*) FROM products WHERE price = 320.00', '4'],
+        ['07-order-by / 02-distinct: три товара без рейтинга',
+         'SELECT count(*) FROM products WHERE rating IS NULL', '3'],
+        ['04-where-and-null: rating > 4',
+         'SELECT count(*) FROM products WHERE rating > 4', '12'],
+        ['04-where-and-null: NOT (rating > 4) дает 3, а не 6',
+         'SELECT count(*) FROM products WHERE NOT (rating > 4)', '3'],
+        ['04-where-and-null: rating <> 4.90',
+         'SELECT count(*) FROM products WHERE rating <> 4.90', '13'],
+        ['04-where-and-null: rating IS DISTINCT FROM 4.90',
+         'SELECT count(*) FROM products WHERE rating IS DISTINCT FROM 4.90', '16'],
+        ['04-where-and-null: OR-группа без скобок дает 5 строк',
+         'SELECT count(*) FROM users WHERE birth_date IS NULL OR loyalty_points = 0 AND is_active', '5'],
+        ['04-where-and-null: OR-группа в скобках дает 4 строки',
+         'SELECT count(*) FROM users WHERE (birth_date IS NULL OR loyalty_points = 0) AND is_active', '4'],
+
+        -- 06-ranges: порядок границ и NOT BETWEEN при NULL.
+        ['06-ranges: price BETWEEN 20 AND 320 — 13 товаров',
+         'SELECT count(*) FROM products WHERE price BETWEEN 20 AND 320', '13'],
+        ['06-ranges: перевернутые границы дают пустой результат без ошибки',
+         'SELECT count(*) FROM products WHERE price BETWEEN 320 AND 20', '0'],
+        ['06-ranges: SYMMETRIC восстанавливает те же 13 товаров',
+         'SELECT count(*) FROM products WHERE price BETWEEN SYMMETRIC 320 AND 20', '13'],
+        ['06-ranges: rating BETWEEN 4 AND 5 — 12 товаров',
+         'SELECT count(*) FROM products WHERE rating BETWEEN 4 AND 5', '12'],
+        ['06-ranges: NOT BETWEEN дает 3, а не 6 — NULL не дополняет выборку',
+         'SELECT count(*) FROM products WHERE rating NOT BETWEEN 4 AND 5', '3'],
+
+        -- 06-ranges: граница из date зависит от часового пояса сессии.
+        -- Границы записаны явными моментами, а не через DATE-литерал: проверка обязана
+        -- давать один и тот же ответ независимо от TimeZone того, кто ее запускает.
+        -- Первые две строки — это ровно те два числа, что стоят в таблице лекции.
+        ['06-ranges: март по границам UTC — 11 заказов',
+         'SELECT count(*) FROM orders WHERE created_at >= TIMESTAMPTZ ''2024-03-01 00:00:00+00'' AND created_at < TIMESTAMPTZ ''2024-04-01 00:00:00+00''', '11'],
+        ['06-ranges: март по границам -10 — 12 заказов',
+         'SELECT count(*) FROM orders WHERE created_at >= TIMESTAMPTZ ''2024-03-01 00:00:00-10'' AND created_at < TIMESTAMPTZ ''2024-04-01 00:00:00-10''', '12'],
+        ['06-ranges: заказ 14 стоит ровно на зазоре между зонами',
+         'SELECT count(*) FROM orders WHERE order_id = 14 AND created_at = TIMESTAMPTZ ''2024-04-01 07:20:00+00''', '1'],
+        ['06-ranges: в academy 21 колонка timestamptz',
+         'SELECT count(*) FROM information_schema.columns WHERE table_schema = ''academy'' AND data_type = ''timestamp with time zone''', '21'],
+        ['06-ranges: в academy 2 колонки date',
+         'SELECT count(*) FROM information_schema.columns WHERE table_schema = ''academy'' AND data_type = ''date''', '2'],
+        ['06-ranges: в academy нет timestamp без часового пояса',
+         'SELECT count(*) FROM information_schema.columns WHERE table_schema = ''academy'' AND data_type = ''timestamp without time zone''', '0'],
+        -- урок 01.02
+        ['01-duplicates / 02-distinct: в products 18 строк',
+         'SELECT count(*) FROM products', '18'],
+        ['01-duplicates: 17 уникальных product_name',
+         'SELECT count(*) FROM (SELECT DISTINCT product_name FROM products) t', '17'],
+        ['02-distinct: пара (product_name, price) дает 17 строк',
+         'SELECT count(*) FROM (SELECT DISTINCT product_name, price FROM products) t', '17'],
+        ['01-duplicates: в addresses 18 строк',
+         'SELECT count(*) FROM addresses', '18'],
+        ['01-duplicates / 02-distinct: 7 уникальных городов',
+         'SELECT count(*) FROM (SELECT DISTINCT city FROM addresses) t', '7'],
+        ['01-duplicates: пара (city, postal_code) не дедуплицирует ничего',
+         'SELECT count(*) FROM (SELECT DISTINCT city, postal_code FROM addresses) t', '18'],
+        ['02-distinct: 15 пользователей стенда',
+         'SELECT count(*) FROM users', '15'],
+        ['02-distinct: все email дают один домен после нормализации',
+         'SELECT count(*) FROM (SELECT DISTINCT lower(split_part(email, ''@'', 2)) FROM users) t', '1'],
+        ['02-distinct: CASE-бакеты сворачивают 18 товаров в 3 значения',
+         'SELECT count(*) FROM (SELECT DISTINCT CASE WHEN price >= 300 THEN ''premium'' WHEN price >= 80 THEN ''mid'' ELSE ''entry'' END FROM products) t', '3'],
+        ['02-distinct: 9 рейтингов плюс одна строка NULL',
+         'SELECT count(*) FROM (SELECT DISTINCT rating FROM products) t', '10'],
+        ['03-distinct-on: в price_history 16 строк',
+         'SELECT count(*) FROM price_history', '16'],
+        ['03-distinct-on: история цен ведется для 8 товаров',
+         'SELECT count(DISTINCT product_id) FROM price_history', '8'],
+        ['04-is-distinct-from: 8 категорий плюс NULL-группа',
+         'SELECT count(*) FROM (SELECT DISTINCT category_id FROM products) t', '9'],
+        ['04-is-distinct-from: <> 3 убирает и категорию 3, и NULL-группу',
+         'SELECT count(*) FROM (SELECT DISTINCT category_id FROM products WHERE category_id <> 3) t', '7'],
+        ['04-is-distinct-from: IS DISTINCT FROM 3 убирает только категорию 3',
+         'SELECT count(*) FROM (SELECT DISTINCT category_id FROM products WHERE category_id IS DISTINCT FROM 3) t', '8'],
+        ['04-is-distinct-from: NOT IN (1, 2) дает 7 значений',
+         'SELECT count(*) FROM (SELECT DISTINCT category_id FROM products WHERE category_id NOT IN (1, 2)) t', '7'],
+        ['04-is-distinct-from: NOT IN со скрытым NULL обнуляет результат',
+         'SELECT count(*) FROM (SELECT DISTINCT category_id FROM products WHERE category_id NOT IN (1, 2, NULL)) t', '0'],
+        -- Число 7 выше держится на том, что категории 1 в products нет: иначе
+        -- читатель посчитает 9 - 2 - NULL = 6 и решит, что ошибся он. Лекция это
+        -- оговаривает, а проверка следит, чтобы оговорка не разошлась с данными.
+        ['04-is-distinct-from: категории 1 в products нет — от этого зависит счет',
+         'SELECT count(*) FROM products WHERE category_id = 1', '0'],
+
+        -- Примеры, которые до сплошной сверки 2026-08-25 не были защищены ничем.
+        ['01-duplicates: пара (product_name, sku) не дедуплицирует ничего',
+         'SELECT count(*) FROM (SELECT DISTINCT product_name, sku FROM products) t', '18'],
+        ['01-duplicates: sku двух Orbit Mouse',
+         'SELECT string_agg(sku, '' / '' ORDER BY product_id) FROM products WHERE product_id IN (3, 4)', 'ACC-200 / ACC-201'],
+        ['01-duplicates: повтор колонки (city, city) кардинальность не меняет',
+         'SELECT count(*) FROM (SELECT DISTINCT city, city FROM addresses) t', '7'],
+        ['02-distinct: DISTINCT (city), postal_code дедуплицирует по паре — 18 строк',
+         'SELECT count(*) FROM (SELECT DISTINCT (city), postal_code FROM addresses) t', '18'],
+        ['02-distinct: метка city (country_code) дает 7 значений',
+         'SELECT count(*) FROM (SELECT DISTINCT city || '' ('' || country_code || '')'' FROM addresses) t', '7'],
+        ['03-distinct-on: ключ вне SELECT-списка — по-прежнему 8 строк',
+         'SELECT count(*) FROM (SELECT DISTINCT ON (product_id) valid_from, price FROM price_history ORDER BY product_id, valid_from DESC, price_history_id DESC) t', '8'],
+
+        -- Блоки выдачи в лекциях: не «сколько строк», а какие именно. Они врут
+        -- так же тихо, как числа, и до этой сверки не проверялись.
+        ['03-distinct-on: ничья price_history у товара 10 — записи 10 и 16',
+         'SELECT string_agg(price_history_id || '':'' || price, '' '' ORDER BY price_history_id) FROM price_history WHERE product_id = 10 AND valid_from = TIMESTAMPTZ ''2024-03-19 18:00:00+00''', '10:320.00 16:315.00'],
+        ['03-distinct-on: у пользователя 12 два неосновных адреса с равным created_at',
+         'SELECT count(DISTINCT created_at) || ''/'' || count(*) || ''/'' || count(*) FILTER (WHERE NOT is_primary) FROM addresses WHERE user_id = 12', '1/2/2'],
+        ['03-distinct-on: состав адресов пользователя 12',
+         'SELECT string_agg(address_id || '':'' || city, '' '' ORDER BY address_id) FROM addresses WHERE user_id = 12', '17:Omsk 18:Tyumen'],
+        ['03-distinct-on: две попытки оплаты заказа 11, у failed нет paid_at',
+         'SELECT string_agg(payment_id || '':'' || payment_status || '':'' || (paid_at IS NULL)::text, '' '' ORDER BY payment_id) FROM payments WHERE order_id = 11', '10:failed:true 11:captured:false'],
+        ['03-distinct-on: у одного Orbit Mouse рейтинга нет',
+         'SELECT string_agg(product_id || '':'' || coalesce(rating::text, ''—''), '' '' ORDER BY product_id) FROM products WHERE product_name = ''Orbit Mouse''', '3:4.10 4:—']
+    ];
+    i int;
+    got text;
+BEGIN
+    FOR i IN 1 .. array_length(checks, 1) LOOP
+        EXECUTE checks[i][2] INTO got;
+        IF got IS DISTINCT FROM checks[i][3] THEN
+            RAISE EXCEPTION 'Число в лекции разошлось с данными. %: ожидалось %, получено %',
+                checks[i][1], checks[i][3], got;
+        END IF;
+    END LOOP;
+    RAISE NOTICE 'Числовые примеры лекций: проверено % утверждений.', array_length(checks, 1);
+END $$;
