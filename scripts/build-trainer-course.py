@@ -87,7 +87,7 @@ def check_help(modules, docs):
                 if match := re.search(r"/lecture/(\d{2})-", path):
                     paths[lesson["id"] + "." + match[1]] = path
     seen = set()
-    for ref, terms in json.loads(read(TRAINER / "src/sqlHelp.json")):
+    for ref, terms in json.loads(read(TRAINER / "src/entities/database/model/sqlHelp.json")):
         if ref not in paths or not terms:
             raise ValueError(f"F1: неизвестная или пустая глава {ref}")
         body = docs[paths[ref]].split("[Оглавление]")[0].lower()

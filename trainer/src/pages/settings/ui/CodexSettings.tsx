@@ -1,0 +1,76 @@
+import {useEffect} from 'react'
+import {ExternalLink, LoaderCircle, LogIn, LogOut, RefreshCw} from 'lucide-react'
+import {useProgress, useStore} from '../../../entities/profile'
+import {choice, useReviews, useTutor} from '../../../features/tutor'
+import {CopyButton, cx, IconButton, useFeedback} from '../../../shared/ui'
+
+export function CodexSettings() {
+  const store = useStore()
+  const reviews = useTutor()
+  const {confirm} = useFeedback()
+  const {settings} = useProgress().profile
+  const {models = [], login, transient, status, busy, loading, authError} = useReviews()
+  const {model, levels, valid, effort} = choice(settings, models)
+  const idle = !loading && !busy
+  const ready = status === 'ready'
+  useEffect(() => {if (!reviews.state().busy) void reviews.refresh()}, [reviews])
+  useEffect(() => {
+    if (!login) return
+    const timer = window.setInterval(() => void reviews.refresh(), 3000)
+    return () => window.clearInterval(timer)
+  }, [reviews, login])
+  const labels = {
+    ready: 'Аккаунт ChatGPT подключён', login: 'Требуется вход в ChatGPT',
+    missing: 'Codex CLI не найден', unavailable: 'Codex не отвечает',
+  }
+  const set = (model: string, effort: string) => store.change({settings: {...settings, model, effort}})
+  return <div className="settings-body scroll codex-settings">
+    <div className="status-card">
+      <span className={cx('dot', ready ? 'ok' : 'waiting')}/>
+      <div><b>{status ? labels[status] : 'Подключение к Codex…'}</b>
+        <p className="sub">{busy ? `Идёт проверка ${busy}` : transient ? 'Вход действует до остановки процесса Codex.' : 'Отдельный профиль SQL Learn'}</p>
+      </div>
+      <IconButton className={cx('push', !!loading && 'spin')} icon={RefreshCw} label="Обновить список моделей" disabled={!idle} onClick={() => reviews.refresh()}/>
+    </div>
+    {authError && <p role="alert" className="danger-text">{authError}</p>}
+    {status === 'missing' && <p>Установи <a href="https://developers.openai.com/codex/cli/" target="_blank" rel="noreferrer">Codex CLI</a>, затем перезапусти SQL Learn. Можно указать путь параметром <code>-codex</code>.</p>}
+    {status === 'unavailable' && !authError && <p>Проверь версию Codex CLI и доступ к сети. Попробуй обновить список моделей.</p>}
+    {login ? <div className="device-code">
+      <p>Открой страницу входа, авторизуйся в ChatGPT и введи код. Доступ по коду устройства включается в настройках безопасности ChatGPT.</p>
+      <div className="inline"><code>{login.userCode}</code><CopyButton text={login.userCode} label="Копировать код входа"/></div>
+      <p className="sub">Не передавай этот код другим. После подтверждения окно обновится автоматически.</p>
+      <div className="inline wrap">
+        <a href={login.verificationUrl} className="btn primary" target="_blank" rel="noreferrer">Перейти к входу<ExternalLink size={15}/></a>
+        <button className="btn outline" disabled={!idle} onClick={() => reviews.refresh('cancel')}>Отменить вход</button>
+      </div>
+    </div> : status === 'login' ? <button className="btn primary" disabled={!idle} onClick={() => reviews.refresh('login')}>
+      {loading ? <LoaderCircle className="spin" size={16}/> : <LogIn size={16}/>}Войти по коду устройства
+    </button> : ready && <button className="link" disabled={!idle} onClick={async () => {
+      if (await confirm({title: 'Выйти из Codex?', text: 'Выйдет только профиль SQL Learn. Прогресс и решения сохранятся.', accept: 'Выйти'})) void reviews.refresh('logout')
+    }}><LogOut size={15}/>Выйти из аккаунта</button>}
+    <hr/>
+    <h3>Модель проверки</h3>
+    {models.length ? <>
+      <label className="select-setting">Модель
+        <select value={settings.model} disabled={!idle || !!login} onChange={e => set(e.target.value, '')}>
+          <option value="">Автоматически · {(models.find(m => m.isDefault) ?? models[0]).displayName}</option>
+          {!model && <option value={settings.model} disabled>{settings.model} · недоступна</option>}
+          {models.map(m => <option key={m.model} value={m.model}>{m.displayName}</option>)}
+        </select>
+      </label>
+      {model && <div className="model-description">{model.model}{model.description && ` · ${model.description}`}</div>}
+      <label className="select-setting">Глубина рассуждения (effort)
+        <select value={settings.effort} disabled={!idle || !!login || !model || !levels.length} onChange={e => set(settings.model, e.target.value)}>
+          <option value="">По умолчанию{model?.defaultReasoningEffort && ` · ${model.defaultReasoningEffort}`}</option>
+          {settings.effort && !valid && <option value={settings.effort} disabled>{settings.effort} · недоступно</option>}
+          {levels.map(v => <option key={v.reasoningEffort} value={v.reasoningEffort}>{v.reasoningEffort}</option>)}
+        </select>
+      </label>
+      {valid && <div className="model-description">{levels.find(l => l.reasoningEffort === effort)?.description}</div>}
+      {!valid && <p className="warn-text">Выбранная комбинация недоступна. <button className="link" onClick={() => set('', '')}>Использовать настройки Codex</button></p>}
+    </> : <p className="sub">{loading ? 'Получаем каталог…' : 'Список моделей и уровней effort запрашивается у Codex CLI. После входа обнови список.'}</p>}
+    <p className="sub">Модель и effort сохраняются с профилем. Более глубокий разбор может занять больше времени и лимита. Доступность зависит от аккаунта.</p>
+    <hr/>
+    <p>Проверка запускается после подтверждения. В Codex уходят текст ответа, задание, критерии и схема учебной БД. Вывод SQL прикладывается по желанию. При создании урока передаётся тема, при пересдаче — условия и отзыв. Для отправки прошлых решений на пересдачу нужно отдельное согласие. Для каждого запроса создаётся временный диалог.</p>
+  </div>
+}

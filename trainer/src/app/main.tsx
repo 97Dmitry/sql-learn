@@ -1,0 +1,48 @@
+import {createRoot} from 'react-dom/client'
+import '@fontsource-variable/onest'
+import '@fontsource-variable/jetbrains-mono'
+import './styles/base.css'
+import './styles/workspace.css'
+import './styles/reading.css'
+import './styles/pages.css'
+import './styles/settings.css'
+import './styles/adaptive.css'
+import {Course, type Bundle} from '../entities/course'
+import {Database, DatabaseProvider} from '../entities/database'
+import {Progress, ProgressProvider, type Snapshot} from '../entities/profile'
+import {Reviews, TutorProvider} from '../features/tutor'
+import {api, captureLaunchKey, message} from '../shared/api'
+import {App} from './App'
+import {Feedback} from './Feedback'
+
+captureLaunchKey()
+const root = createRoot(document.getElementById('root')!)
+
+async function start() {
+  root.render(<main className="boot"><img src="/logo.svg" alt=""/><h1>SQL Learn</h1><p>Открываем курс…</p></main>)
+  try {
+    const [response, state] = await Promise.all([
+      fetch('/bundle/course.json'), api<Snapshot>('state'),
+    ])
+    if (!response.ok) throw new Error('В сборке нет материалов курса.')
+    const course = new Course(await response.json() as Bundle)
+    const store = new Progress(state)
+    const db = new Database()
+    const reviews = new Reviews(store)
+    root.render(
+      <ProgressProvider value={store}>
+        <DatabaseProvider value={db}>
+          <TutorProvider value={reviews}>
+            <Feedback><App course={course}/></Feedback>
+          </TutorProvider>
+        </DatabaseProvider>
+      </ProgressProvider>,
+    )
+  } catch (e) {
+    root.render(<main className="boot"><img src="/logo.svg" alt=""/><h1>Не удалось открыть тренажёр</h1>
+      <p>{message(e)}</p><p>Проверь, что сервер SQL Learn работает. Открой ссылку из текущего окна сервера.</p>
+      <button className="btn primary" onClick={start}>Повторить</button></main>)
+  }
+}
+
+void start()

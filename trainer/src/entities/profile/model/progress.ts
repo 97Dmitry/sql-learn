@@ -1,0 +1,117 @@
+import {api, message} from '../../../shared/api'
+import {blank, type Assessment, type Profile, type Version, type Work} from './profile'
+
+export type Snapshot = {profile: Profile; revision: number}
+type Change = Partial<Pick<Profile, 'current'|'settings'|'read'>> & {
+  tasks?: Record<string, Work|null>; practices?: Record<string, Assessment[]|null>
+}
+
+function patchMap<T>(old: Record<string, T>, diff: Record<string, T|null> = {}) {
+  const result = {...old}
+  for (const [k, v] of Object.entries(diff)) {
+    if (v === null || v === false) delete result[k]
+    else result[k] = v
+  }
+  return result
+}
+
+function merge(a: Change, b: Change): Change {
+  return {...a, ...b, read: {...a.read, ...b.read}, tasks: {...a.tasks, ...b.tasks},
+    practices: {...a.practices, ...b.practices}}
+}
+
+// Acknowledged revisions are assigned just before sending. Keystrokes arriving
+// during an in-flight request go in the next batch, even across task switches.
+export class Progress {
+  private listeners = new Set<() => void>()
+  private revision: number
+  private pending?: Change
+  private active?: Promise<void>
+  private timer?: number
+  private snapshot: {profile: Profile; dirty: boolean; error: string}
+  private replacing = false
+
+  constructor(data: Snapshot) {
+    this.revision = data.revision
+    this.snapshot = {profile: data.profile, dirty: false, error: ''}
+  }
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => {this.listeners.delete(listener)}
+  }
+  state = () => this.snapshot
+  get value() { return this.snapshot.profile }
+  get savedRevision() { return this.revision }
+  get(id: string) { return this.value.tasks[id] ?? blank(id) }
+
+  private publish(profile: Profile, dirty: boolean, error = '') {
+    this.snapshot = {profile, dirty, error}
+    this.listeners.forEach(f => f())
+  }
+
+  change(diff: Change, delay = 0) {
+    if (this.replacing) return
+    const p = this.value
+    this.pending = merge(this.pending ?? {}, diff)
+    this.publish({...p, current: diff.current ?? p.current, settings: diff.settings ?? p.settings,
+      tasks: diff.tasks ? patchMap(p.tasks, diff.tasks) : p.tasks,
+      read: diff.read ? patchMap(p.read, diff.read) : p.read,
+      practices: diff.practices ? patchMap(p.practices, diff.practices) : p.practices,
+    }, true, this.snapshot.error)
+    clearTimeout(this.timer)
+    this.timer = setTimeout(() => void this.flush(), delay)
+  }
+
+  update(id: string, fields: Partial<Work>, delay = 0) {
+    const w = {...this.get(id), ...fields, updated: Date.now()}
+    this.change({tasks: {[id]: w}}, delay)
+  }
+
+  edit(id: string, code: string) {
+    if (this.get(id).code !== code) this.update(id, {code, done: false}, 400)
+  }
+
+  record(id: string, version: Omit<Version, 'at'>, fields: Partial<Work> = {}) {
+    const prev = this.get(id).history
+    const v = {at: Date.now(), ...version}
+    const same = v.kind !== 'review' && v.kind === prev[0]?.kind && v.code === prev[0].code
+    this.update(id, {...fields, history: [v, ...prev.slice(same ? 1 : 0)].slice(0, 20)})
+  }
+
+  private async drain() {
+    while (this.pending) {
+      const batch = this.pending
+      this.pending = undefined
+      try {
+        const ack = await api<{revision: number}>('save', {revision: this.revision, ...batch})
+        this.revision = ack.revision
+      } catch (e) {
+        this.pending = merge(batch, this.pending ?? {})
+        this.publish(this.value, true, message(e))
+        return
+      }
+    }
+    this.publish(this.value, false)
+  }
+
+  flush() {
+    if (!this.active && this.pending) {
+      this.active = this.drain().finally(() => {this.active = undefined})
+    }
+    return this.active ?? Promise.resolve()
+  }
+
+  async replace(profile: Profile) {
+    if (this.replacing) throw new Error('Сохранение уже выполняется.')
+    this.replacing = true
+    try {
+      await this.flush()
+      if (this.snapshot.dirty) throw new Error(this.snapshot.error || 'Остались несохранённые изменения.')
+      // Validate the import server-side before using it anywhere in the UI.
+      const canonical = await api<Snapshot>('save', {revision: this.revision, replace: profile})
+      this.revision = canonical.revision
+      this.publish(canonical.profile, false)
+    } finally { this.replacing = false }
+  }
+}

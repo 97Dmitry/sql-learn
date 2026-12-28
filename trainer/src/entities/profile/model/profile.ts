@@ -1,0 +1,27 @@
+import {example, type Unit} from '../../course/@x/profile'
+
+export type Settings = {
+  theme: 'light' | 'dark' | 'system'; fontSize: number; wrap: boolean; suggest: boolean; indent: 2 | 4
+  model: string; effort: string
+}
+export type Verdict = {
+  model?: string; effort?: string
+  feedback: string; next: string; blockers: string[]; scores: number[]
+  items: {id: string; status: 'ok' | 'revise' | 'unclear'; note: string}[]
+}
+export type Version = {
+  at: number; code: string; kind: 'save'|'run'|'error'|'review'|'restore'|'reset'|'match'|'mismatch'
+  summary?: string; review?: Verdict
+}
+export type Assessment = {at: number; review: Verdict; answers: Record<string, string>}
+export type Work = {code: string; star: boolean; done: boolean; updated: number; history: Version[]}
+export type Profile = {
+  format: 1; current: string; settings: Settings; read: Record<string, boolean>
+  tasks: Record<string, Work>; practices: Record<string, Assessment[]>
+  units?: Unit[]
+}
+
+export const score = (v: Verdict) => v.scores.reduce((s, n) => s + n, 0)
+export const passed = (v: Verdict) => score(v) >= 70 && !v.blockers.length && !v.items.some(i => i.status === 'unclear')
+export const initial = (id: string) => id === 'warmup' ? example : ''
+export const blank = (id: string): Work => ({code: initial(id), star: false, done: false, updated: 0, history: []})

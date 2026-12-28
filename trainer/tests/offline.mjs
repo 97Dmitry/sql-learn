@@ -1,7 +1,7 @@
 // Synthetic examples only. Keep approved answers out of the repository.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {discrepancy} from '../src/offline.ts'
+import {discrepancy} from '../src/entities/course/model/offline.ts'
 
 const fingerprint = data => createHash('sha256').update(JSON.stringify(data)).digest('hex')
 const bag = rows => fingerprint(rows.map(r => JSON.stringify(r)).sort())
