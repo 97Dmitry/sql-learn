@@ -25,13 +25,27 @@ func checkPracticeContext(t *testing.T, bundle []byte) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	research, ok := c.ForTask("01.02.02.16")
+	if !ok || !strings.Contains(research.Intro, "Что будет проверяться") {
+		t.Fatal("missing practice criteria in 01.02")
+	}
+	for _, task := range research.Tasks {
+		instruction := research.BlockIntros[task.Block]
+		required := task.Number >= 15 && task.Number <= 17
+		if strings.Contains(instruction, "ссылка на конкретный раздел документации") != required {
+			t.Errorf("wrong documentation requirement for %s", task.ID)
+		}
+	}
 	// These numbers belong to the independent input in 15.08, not to academy.
 	// The generator contract is referenced from multiple later modules.
 	for id, required := range map[string][]string{
 		"08.01.01.01": {"CREATE TABLE sandbox.arrivals"},
 		"08.07.01.01": {"`account_id` | `integer`"},
 		"14.06.01.09": {"`account_id` | `integer`"},
-		"15.08.01.07": {"22 901 partially_refunded", "`account_id` | `integer`"},
+		"15.08.01.07": {
+			"22 901 partially_refunded", "`account_id` | `integer`",
+			"2024-03-31 20:00-04", "## Границы повтора",
+		},
 	} {
 		practice, ok := c.ForTask(id)
 		if !ok {
@@ -64,13 +78,21 @@ func TestPackagedExecutable(t *testing.T) {
 
 	original := launch(t, first, tmp)
 	original.state(t, 0, "")
-	original.call(t, "/api/save", `{"revision":0,"current":"01.01.01.01","tasks":{"01.01.01.01":{"code":"-- черновик","history":[]}}}`, 200)
+	original.call(t, "/api/save", `{
+		"revision":0, "current":"15.08.01.02",
+		"tasks":{
+			"01.01.01.01":{"code":"-- черновик","history":[]},
+			"15.08.01.02":{"code":"-- проект","star":true,"updated":2,
+				"history":[{"code":"-- первая запись","kind":"save","at":1}]}
+		}
+	}`, 200)
 	original.stop(t)
 
 	upgraded := launch(t, binary, tmp)
 	before := upgraded.state(t, 1, original.token)
 	upgraded.checkAssets(t)
-	if before.Current != task || before.Tasks[task].Code != "-- черновик" {
+	before.checkProject(t)
+	if before.Tasks[task].Code != "-- черновик" {
 		t.Fatal("lost draft on upgrade")
 	}
 	upgraded.call(t, "/api/save", `{"revision":0,"current":"warmup"}`, 409)
@@ -79,7 +101,8 @@ func TestPackagedExecutable(t *testing.T) {
 
 	restarted := launch(t, binary, tmp)
 	after := restarted.state(t, 2, upgraded.token)
-	if after.Current != task || after.Tasks[task].Code != "-- вторая версия" || !after.Tasks[task].Star {
+	after.checkProject(t)
+	if after.Tasks[task].Code != "-- вторая версия" || !after.Tasks[task].Star {
 		t.Fatal("lost changes on restart")
 	}
 	restarted.stop(t)
@@ -91,9 +114,30 @@ type publicProfile struct {
 	Format  int    `json:"format"`
 	Current string `json:"current"`
 	Tasks   map[string]struct {
-		Code string `json:"code"`
-		Star bool   `json:"star"`
+		Code    string `json:"code"`
+		Star    bool   `json:"star"`
+		History []struct {
+			Code string `json:"code"`
+			Kind string `json:"kind"`
+			At   int64  `json:"at"`
+		} `json:"history"`
 	} `json:"tasks"`
+}
+
+func (p publicProfile) checkProject(t *testing.T) {
+	t.Helper()
+	const id = "15.08.01.02"
+	project := p.Tasks[id]
+	if p.Current != id || project.Code != "-- проект" || !project.Star {
+		t.Fatal("lost project selection, draft or bookmark")
+	}
+	if len(project.History) != 1 {
+		t.Fatalf("expected one saved project version, got %d", len(project.History))
+	}
+	v := project.History[0]
+	if v.Kind != "save" || v.At != 1 || v.Code != "-- первая запись" {
+		t.Fatal("changed saved project version")
+	}
 }
 
 type runningApp struct {

@@ -66,6 +66,7 @@ export function ExercisePanel({item, tab, setTab, target, tables, insert}: {
         </div>
         <h1>{warm ? 'Выборка товаров' : block}</h1>
         {!!task.targets?.length && <p className="sub">Повторение по заданиям: {task.targets.join(', ')}</p>}
+        {practice.blockIntros?.[task.block] && <Prose text={practice.blockIntros[task.block]} path={practice.path}/>}
         <Prose text={task.text} path={practice.path} className="statement"/>
         {!warm && <div className="requirements">
           {context && <details><summary><ListChecks size={16}/>Контекст практики<ChevronDown size={15}/></summary>

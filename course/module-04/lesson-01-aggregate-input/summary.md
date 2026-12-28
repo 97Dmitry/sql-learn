@@ -1,6 +1,6 @@
 # 04.01. Что измеряет агрегат
 
-- [Пустой вход и известные значения](lecture/01-null-input.md) — `count(*)` считает строки, `count(x)` — непустые аргументы. `sum`, `min`, `max`, `avg` при отсутствии известных значений дают `NULL`.
+- [Пустой вход и известные значения](lecture/01-null-input.md) — `count(*)` считает строки, `count(x)` — известные значения, `count(DISTINCT x)` — разные известные значения. `sum`, `min`, `max`, `avg` при отсутствии известных значений дают `NULL`.
 - [Единицы, тип результата и веса](lecture/02-measures.md) — В PostgreSQL `sum(integer)` возвращает `bigint`, `sum(bigint)` и `avg(integer)` — `numeric`, `count` — `bigint`.
 
 - [Округление](lecture/02-measures.md#на-каком-шаге-округлять) — `sum(round(x,2))` и `round(sum(x),2)` могут расходиться даже на точных десятичных данных. Для `double precision` существенен и порядок сложения.

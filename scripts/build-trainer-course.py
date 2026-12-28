@@ -39,8 +39,9 @@ def package_lab(init_files):
     archive = OUT / "sql-learn-lab.zip"
     check_target(archive)
     guide = read(COURSE / "labs/README.md").split("\n[Программа]")[0]
-    guide = guide.replace("../../infra/lab.compose.yml", "infra/lab.compose.yml")
     extras = ["infra/lab.compose.yml", "scripts/lab-session.sh", "scripts/check-lab-data.sql"]
+    for path in extras:
+        guide = guide.replace("../../" + path, path)
     entries = {"README.md": guide, **{path: read(ROOT / path) for path in extras},
                **{key(p): read(p) for p in init_files}}
     with zipfile.ZipFile(archive, "w") as out:
@@ -103,38 +104,63 @@ def check_help(modules, docs):
     print(f"F1: проверено терминов: {len(seen)}.")
 
 
-def add_offline_checks(modules, init):
+def validate_rule(k, rule, *, part=False):
+    columns, keys = rule["columns"], rule.get("keys")
+    expected = {"columns", "bags", "count"} | ({"keys", "order"} if keys else set())
+    if part:
+        expected.add("label")
+    hashes = [*rule["bags"], *([rule["order"]] if keys else [])]
+    if (set(rule) != expected or not columns or not rule["bags"] or not 0 <= rule["count"] <= 500
+            or not all(re.fullmatch("[a-z][a-z0-9_]*", col) for col in columns)
+            or not all(re.fullmatch("[a-f0-9]{64}", value) for value in hashes)
+            or any(type(i) is not int or i < 0 or i >= len(columns) for i in keys or [])):
+        raise ValueError(f"Локальная сверка: неверный контракт {k}")
+
+
+def add_offline_checks(modules, init, policy):
     """Tie approved result fingerprints to the exact exercises and dataset."""
     manifest = json.loads(read(TRAINER / "offline.json"))
     rules = manifest["checks"]
-    tasks = {t["id"]: t for m in modules for l in m["lessons"]
+    tasks = {t["id"]: (p, t) for m in modules for l in m["lessons"]
              for p in l["practices"] for t in p["tasks"]}
     digest = lambda text: hashlib.sha256(text.encode("utf-8")).hexdigest()
-    texts = [[k, tasks[k]["text"]] for k in sorted(rules)]
+    def context(k):
+        practice, task = tasks[k]
+        block = task["block"]
+        return [k, practice["intro"], block, practice["blockIntros"].get(block, ""), task["text"]]
+
+    texts = [context(k) for k in sorted(rules)]
     if (not rules or manifest["init"] != digest(init) or
             manifest["tasks"] != digest(json.dumps(texts, ensure_ascii=False, separators=(",", ":")))):
         raise ValueError("Изменилось условие или набор данных. Перепроверьте контрольные результаты offline.json.")
+    # A task with several independent outputs must never run the full draft as
+    # a single answer. Bind each label (including its cutoff) to the policy.
+    parts = manifest["parts"]
+    if not parts or set(parts) & set(rules) or not set(parts) <= set(tasks):
+        raise ValueError("Проверьте привязку выдач в offline.json.")
+    project = []
+    for k, group in sorted(parts.items()):
+        labels = [rule["label"] for rule in group]
+        if not labels or not all(label.strip() for label in labels) or len(set(labels)) != len(labels):
+            raise ValueError(f"Проверьте названия выдач {k} в offline.json.")
+        for rule in group:
+            validate_rule(k, rule, part=True)
+        project.append([*context(k), labels])
+    if manifest["policy"] != digest(json.dumps([policy, project], ensure_ascii=False, separators=(",", ":"))):
+        raise ValueError("Изменились правила итоговой работы или выдачи. Перепроверьте offline.json.")
     for k, rule in rules.items():
-        columns, keys = rule["columns"], rule.get("keys")
-        expected = {"columns", "bags", "count"} | ({"keys", "order"} if keys else set())
-        hashes = [*rule["bags"], *([rule["order"]] if keys else [])]
-        if (set(rule) != expected or not columns or not rule["bags"] or not 0 <= rule["count"] <= 500
-                or not all(re.fullmatch("[a-z][a-z0-9_]*", col) for col in columns)
-                or not all(re.fullmatch("[a-f0-9]{64}", value) for value in hashes)
-                or any(i < 0 or i >= len(columns) for i in keys or [])):
-            raise ValueError(f"Локальная сверка: неверный контракт {k}")
-        tasks[k]["check"] = rule
-    print(f"Локальная сверка: {len(rules)} заданий.")
+        validate_rule(k, rule)
+        tasks[k][1]["check"] = rule
+    for k, group in parts.items():
+        tasks[k][1]["parts"] = group
+    print(f"Локальная сверка: {len(rules)} заданий и {sum(map(len, parts.values()))} выдач проекта.")
 
 
 def practice(path: Path, lesson: str) -> dict:
-    md = read(path)
-    data = parse(md)
-    parts = [("Контекст", section(md, "Контекст")),
-             ("Правила сдачи", section(md, "Правила сдачи")),
-             ("Контракт результата", section(md, "Контракт результата")),
-             ("Оценка", section(md, "Оценка") or section(md, "Оценивание"))]
-    intro = "\n\n".join(f"## {k}\n\n{v}" for k, v in parts if v)
+    source = read(path)
+    if re.search(r"(?m)^\s*-\s+\[[xX]\]", source):
+        raise ValueError(f"в практике есть личные отметки: {key(path)}")
+    data = parse(source)
     prefix = f"{lesson}.{path.stem[-2:]}"
     block = ""
     tasks = []
@@ -145,7 +171,8 @@ def practice(path: Path, lesson: str) -> dict:
             number, text = value
             tasks.append({"id": f"{prefix}.{int(number):02}", "number": int(number),
                           "block": block, "text": text})
-    return {"id": prefix, "path": key(path), "intro": intro, "tasks": tasks}
+    return {"id": prefix, "path": key(path), "intro": data["intro"],
+            "blockIntros": data["blockIntros"], "tasks": tasks}
 
 
 def bundle():
@@ -204,7 +231,7 @@ def bundle():
     if sorted((ROOT / "db/init").glob("*.sql")) != files:
         raise ValueError("Изменился состав db/init: проверьте сценарии и обновите INIT_FILES.")
     init = "\n\n".join(read(p) for p in files) + "\n"
-    add_offline_checks(modules, init)
+    add_offline_checks(modules, init, docs["course/module-15/lesson-08-capstone/lecture/01-policy.md"])
     for p in [*files, ROOT / "infra/verify.compose.yml", ROOT / "infra/lab.compose.yml", ROOT / "docker-compose.yml",
               ROOT / "scripts/lab-session.sh", ROOT / "scripts/lecture-examples.sha256"]:
         document(p, f"# {key(p)}\n\n```{p.suffix[1:]}\n{read(p)}\n```")

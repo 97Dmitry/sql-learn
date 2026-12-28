@@ -3,8 +3,12 @@ import {tableName, type Table} from '../../../shared/sql'
 import type {ResultRule} from './offline'
 import {warmup} from './warmup'
 
-export type Task = {id: string; number: number; block: string; text: string; tables?: string[]; targets?: number[]; check?: ResultRule}
-export type Practice = {id: string; path: string; intro: string; tasks: Task[]}
+export type Task = {
+  id: string; number: number; block: string; text: string; tables?: string[]; targets?: number[]
+  check?: ResultRule
+  parts?: (ResultRule & {label: string})[]
+}
+export type Practice = {id: string; path: string; intro: string; blockIntros?: Record<string, string>; tasks: Task[]}
 export type Lesson = {id: string; title: string; path: string; chapters: string[]; practices: Practice[]}
 export type Module = {id: string; title: string; path: string; goals?: string; lessons: Lesson[]}
 export type Bundle = {
@@ -82,7 +86,7 @@ export class Course {
             this.exercises.push(item)
             this.byID.set(task.id, item)
             this.search.push({id: task.id, title: clean(task.text), detail: `Задание ${task.id}`,
-              text: `${task.id} ${task.text} ${lesson.title}`.toLowerCase()})
+              text: `${task.id} ${task.text} ${practice.blockIntros?.[task.block] ?? ''} ${lesson.title}`.toLowerCase()})
           }
         }
       }

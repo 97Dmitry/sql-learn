@@ -16,6 +16,7 @@
 - PostgreSQL 18: [`SELECT`](https://www.postgresql.org/docs/18/sql-select.html), [`LIMIT`, `FETCH` и `WITH TIES`](https://www.postgresql.org/docs/18/sql-select.html#SQL-LIMIT).
 - PostgreSQL 18: [табличные выражения](https://www.postgresql.org/docs/18/queries-table-expressions.html).
 - PostgreSQL 18: [функции и операторы](https://www.postgresql.org/docs/18/functions.html), [текст](https://www.postgresql.org/docs/18/functions-string.html), [шаблоны](https://www.postgresql.org/docs/18/functions-matching.html).
+- PostgreSQL 18: [стили вывода дат](https://www.postgresql.org/docs/18/datatype-datetime.html#DATETIME-OUTPUT), [параметры сеанса](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-ADMIN-SET).
 - PostgreSQL 18: [предикаты `BETWEEN`, `BETWEEN SYMMETRIC`, `IS DISTINCT FROM`](https://www.postgresql.org/docs/18/functions-comparison.html).
 
 ## Self-Study Prompts

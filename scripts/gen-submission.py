@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-import textwrap
 from pathlib import Path
 
 WIDTH = 100
@@ -26,34 +25,31 @@ RE_H1 = re.compile(r"^#\s+(.*\S)\s*$")
 RE_H2 = re.compile(r"^##\s+(.*\S)\s*$")
 RE_BLOCK = re.compile(r"^##\s+(Блок\s+.*\S)\s*$")
 RE_TASK = re.compile(r"^-\s+\[[ xX]\]\s+(\d+)\.\s+(.*\S)\s*$")
-RE_BULLET = re.compile(r"^-\s+(.*\S)\s*$")
-
-# Разделы markdown, которые переносятся в шапку шаблона.
-CARRIED_SECTIONS = ("Правила сдачи", "Контракт результата")
 
 
 class ParseError(RuntimeError):
     pass
 
 
-def comment(text: str, prefix: str = PREFIX) -> list[str]:
-    """Обернуть текст в SQL-комментарии, не разрывая строку посреди слова.
-
-    Продолжения выравниваются ровно под началом текста первой строки, а не на два
-    символа глубже: иначе условие задачи в шаблоне читается лесенкой, а строки
-    вылезают за WIDTH.
-    """
-    body = textwrap.wrap(text, width=WIDTH - len(prefix), break_long_words=False) or [""]
-    head, *rest = body
-    cont = "--" + " " * (len(prefix) - 2)
-    return [f"{prefix}{head}"] + [f"{cont}{line}" for line in rest]
+def comment(text: str) -> list[str]:
+    """Переносить между словами, сохраняя SQL и пробелы внутри `…`."""
+    lines = []
+    start = 0
+    # В практиках используется однострочный код в одиночных обратных кавычках.
+    # Токен длиннее WIDTH безопаснее оставить целым, чем разбить литерал.
+    for word in re.finditer(r"(?:`[^`]*`|[^\s`]+|`)+", text):
+        if word.end() - start > WIDTH - len(PREFIX) and text[start:word.start()].strip():
+            lines.append(PREFIX + text[start:word.start()].rstrip())
+            start = word.start()
+    return lines + [PREFIX + text[start:]]
 
 
 def parse(md: str) -> dict:
     title = None
-    sections: dict[str, list[str]] = {name: [] for name in CARRIED_SECTIONS}
+    intro: list[str] = []
+    instructions: dict[str, list[str]] = {}
     items: list[tuple[str, str | tuple[str, str]]] = []
-    current_section = None
+    block = None
     seen_numbers: list[int] = []
 
     # Индекс последнего добавленного задания: пока он не None, отступенные строки
@@ -65,6 +61,9 @@ def parse(md: str) -> dict:
     for raw in md.splitlines():
         line = raw.rstrip()
 
+        if re.match(r"^\s+-\s+\[[ xX]\]", line):
+            raise ParseError("чекбокс задания должен начинаться с первой позиции строки")
+
         if open_task is not None:
             if not line.strip():
                 open_task = None
@@ -74,12 +73,16 @@ def parse(md: str) -> dict:
                 continue
 
         m = RE_H1.match(line)
-        if m and title is None:
+        if m:
+            if title is not None or intro or items:
+                raise ParseError("у практики должен быть один заголовок первого уровня в начале файла")
             title = m.group(1)
             continue
 
         m = RE_TASK.match(line)
         if m:
+            if not block:
+                raise ParseError(f"задание {m.group(1)} вне раздела «## Блок …»")
             number = int(m.group(1))
             seen_numbers.append(number)
             items.append(("task", (m.group(1), m.group(2))))
@@ -89,38 +92,37 @@ def parse(md: str) -> dict:
         if re.match(r"^\s*-\s+\[[ xX]\]", line):
             raise ParseError(f"не удалось прочитать условие задания: {line[:80]}")
 
-        # Неотступленная строка сразу за заданием — ленивое продолжение списка.
-        # Markdown его допускает, но однозначно отличить от новой конструкции
-        # нельзя, поэтому генератор останавливается и требует отступ. Отказ лучше
-        # тихого усечения: ошибку видно сразу, а не на проверке решения.
-        if open_task is not None and line.strip() and not line.startswith(("#", "-", ">", "|", "```")):
-            number, _ = items[open_task][1]
-            raise ParseError(
-                f"задание {number}: строка продолжения без отступа — {line.strip()[:60]!r}. "
-                "Отступи ее хотя бы двумя пробелами, иначе условие попадет в .sql обрезанным"
-            )
         open_task = None
 
-        m = RE_BLOCK.match(line)
-        if m:
-            current_section = None
-            items.append(("block", m.group(1)))
+        if RE_H2.match(line):
+            if block and items[-1][0] == "block":
+                raise ParseError(f"{block}: нет заданий")
+            m = RE_BLOCK.match(line)
+            block = m.group(1) if m else None
+            if block:
+                if block in instructions:
+                    raise ParseError(f"повтор заголовка: {block}")
+                instructions[block] = []
+                items.append(("block", block))
+            else:
+                intro.append(line)
             continue
 
-        m = RE_H2.match(line)
-        if m:
-            current_section = m.group(1) if m.group(1) in sections else None
-            continue
-
-        if current_section:
-            m = RE_BULLET.match(line)
-            if m:
-                sections[current_section].append(m.group(1))
+        if not block:
+            if title or line:
+                intro.append(line)
+        elif items[-1][0] == "block":
+            instructions[block].append(line)
+        elif line:
+            # «Ленивое» продолжение Markdown нельзя отличить от отдельного правила.
+            raise ParseError(f"{block}: помести указания перед первым заданием, продолжение задачи — с отступом: {line[:60]}")
 
     if title is None:
         raise ParseError("не найден заголовок первого уровня (# ...)")
     if not seen_numbers:
         raise ParseError("не найдено ни одного задания вида `- [ ] N. текст`")
+    if items[-1][0] == "block":
+        raise ParseError(f"{block}: нет заданий")
 
     expected = list(range(1, len(seen_numbers) + 1))
     if seen_numbers != expected:
@@ -128,12 +130,18 @@ def parse(md: str) -> dict:
             f"нумерация заданий не сплошная: {seen_numbers} вместо 1..{len(seen_numbers)}"
         )
 
-    return {"title": title, "sections": sections, "items": items, "count": len(seen_numbers)}
+    # Заголовки и общие требования не зависят от перечня разделов в конкретном уроке.
+    return {"title": title, "intro": "\n".join(intro).strip(),
+            "blockIntros": {k: "\n".join(v).strip() for k, v in instructions.items() if any(v)},
+            "items": items, "count": len(seen_numbers)}
 
 
-def render(parsed: dict, md_path: Path, sql_path: Path, repo_root: Path) -> str:
+def instructions(text: str) -> list[str]:
+    return [part for line in text.splitlines() for part in (comment(line) if line else ["--"])]
+
+
+def render(parsed: dict, md_path: Path, repo_root: Path) -> str:
     md_rel = md_path.resolve().relative_to(repo_root).as_posix()
-    sql_rel = sql_path.resolve().relative_to(repo_root).as_posix()
 
     out: list[str] = []
     out.append(f"-- {parsed['title']}")
@@ -142,24 +150,14 @@ def render(parsed: dict, md_path: Path, sql_path: Path, repo_root: Path) -> str:
     out.append("-- Условия заданий продублированы комментариями; источник истины — markdown.")
     out.append("--")
 
-    for name in CARRIED_SECTIONS:
-        bullets = parsed["sections"][name]
-        if not bullets:
-            continue
-        out.append(f"-- {name}:")
-        for bullet in bullets:
-            out.extend(comment(bullet, PREFIX + "* "))
-        out.append("--")
+    out.extend(instructions(parsed["intro"]))
+    out.append("--")
 
     if re.search(r"/module-(?:0[89]|1[0-5])/", md_rel):
         out.append("-- Лаборатория: выполняй только согласованные шаги по отдельности.")
         out.append("-- Явно указывай схему. Сценарии разных сессий и ожидаемые ошибки разделяй.")
     else:
-        out.append("-- Прогон целиком:")
-        out.append(
-            "--   docker exec -i sql-learn-postgres psql -v ON_ERROR_STOP=1 "
-            f"-U sql_student -d sql_learn < {sql_rel}"
-        )
+        out.append("-- Выполняй запросы по одному под sql_student, ожидаемые ошибки проверяй отдельно.")
         out.append("")
         out.append("SET search_path TO academy, public;")
 
@@ -170,6 +168,7 @@ def render(parsed: dict, md_path: Path, sql_path: Path, repo_root: Path) -> str:
             out.append("-- " + "=" * (WIDTH - 3))
             out.append(f"-- {payload}")
             out.append("-- " + "=" * (WIDTH - 3))
+            out.extend(instructions(parsed["blockIntros"].get(payload, "")))
         else:
             number, text = payload
             out.append("")
@@ -221,7 +220,7 @@ def main() -> int:
         print(f"ошибка разбора {md_path}: {exc}", file=sys.stderr)
         return 2
 
-    rendered = render(parsed, md_path, sql_path, repo_root)
+    rendered = render(parsed, md_path, repo_root)
 
     if args.stdout:
         sys.stdout.write(rendered)

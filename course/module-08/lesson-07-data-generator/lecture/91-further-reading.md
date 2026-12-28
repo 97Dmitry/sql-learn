@@ -12,6 +12,8 @@
 - [PostgreSQL 18 · `sql-analyze`](https://www.postgresql.org/docs/18/sql-analyze.html)
 - [PostgreSQL 18 · `app-psql`](https://www.postgresql.org/docs/18/app-psql.html)
 - [PostgreSQL 18 · `sql-insert`](https://www.postgresql.org/docs/18/sql-insert.html)
+- PostgreSQL 18 · метаданные: [`pg_class`](https://www.postgresql.org/docs/18/catalog-pg-class.html), [`pg_inherits`](https://www.postgresql.org/docs/18/catalog-pg-inherits.html), [`pg_attribute`](https://www.postgresql.org/docs/18/catalog-pg-attribute.html), [`pg_constraint`](https://www.postgresql.org/docs/18/catalog-pg-constraint.html), [`pg_index`](https://www.postgresql.org/docs/18/catalog-pg-index.html).
+- PostgreSQL 18 · [проверка ограничений при изменении таблицы](https://www.postgresql.org/docs/18/sql-altertable.html), [сравнение множеств и мультимножеств](https://www.postgresql.org/docs/18/sql-select.html).
 
 ## Self-Study Prompts
 

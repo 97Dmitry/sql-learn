@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 COURSE = ROOT / "course"
 GEN = runpy.run_path(str(ROOT / "scripts/gen-submission.py"))
+BUILD = runpy.run_path(str(ROOT / "scripts/build-trainer-course.py"))
 TOPICS = ("Prerequisites", "Covered Now", "Adjacent Concepts", "Explicitly Deferred",
           "Persistent Risk Areas", "Ready For Next")
 
@@ -48,6 +49,58 @@ def check_publication() -> None:
         r"|^trainer/.*\.(?:syso|exe)$", re.I)
     if any(forbidden.search(path.decode("utf-8", "surrogateescape")) for path in paths.split(b"\0")):
         raise ValueError("В индексе Git есть личные данные или производные файлы. Проверь git ls-files.")
+
+
+def check_practice(md: Path, body: str, lesson_id: str) -> int:
+    """Сверяем содержимое двух представлений с исходником независимо от parse()."""
+    parsed = GEN["parse"](body)
+    sql = GEN["render"](parsed, md, ROOT)
+    app = BUILD["practice"](md, lesson_id)
+    key = md.relative_to(COURSE)
+    prefix = f"{lesson_id}.{md.stem[-2:]}"
+    general, blocks, tasks = [], {}, []
+    # Границы разделов и чекбоксов берём из исходного Markdown. Не используем
+    # parsed для ожидаемых текстов: иначе оба потребителя теряют одно и то же.
+    for part in re.split(r"(?m)(?=^## )", body.split("\n", 1)[1]):
+        if not part.startswith("## Блок "):
+            general.append(part)
+            continue
+        title, content = part[3:].split("\n", 1)
+        parts = re.split(r"(?m)^- \[ \] (\d+)\. ", content)
+        if parts[0].strip():
+            blocks[title] = parts[0].strip()
+        for n, text in zip(parts[1::2], parts[2::2]):
+            statement = " ".join(line.strip() for line in text.strip().splitlines())
+            tasks.append({"id": f"{prefix}.{int(n):02}", "number": int(n),
+                          "block": title, "text": statement})
+    intro = "".join(general).strip()
+    headings = re.findall(r"(?m)^## (.+)$", intro)
+    for section in ("Контекст", "Правила сдачи", "Контракт результата", "Оценка|Оценивание"):
+        if sum(bool(re.fullmatch(section, h)) for h in headings) != 1:
+            raise ValueError(f"{key}: нужен один раздел «{section}»")
+    for part in general:
+        if part.startswith("## ") and not part.partition("\n")[2].strip():
+            raise ValueError(f"{key}: пустой раздел «{part[3:].strip()}»")
+    if app["intro"] != intro or app["blockIntros"] != blocks:
+        raise ValueError(f"{key}: в тренажёре изменились общие условия или указания блока")
+    if app["id"] != prefix or app["tasks"] != tasks:
+        raise ValueError(f"{key}: в тренажёре изменился номер, блок или текст задания")
+
+    # В шаблоне допускается перенос строк. Проверяем и место каждой инструкции.
+    expected = [intro]
+    last = None
+    for task in tasks:
+        if task["block"] != last:
+            last = task["block"]
+            expected.extend([last, blocks.get(last, "")])
+        expected.extend([f"task {task['number']:02}", task["text"]])
+    actual = [line[3:] for line in sql.splitlines() if line.startswith(("--   ", "-- Блок ", "-- task "))]
+    if " ".join(actual).split() != " ".join(expected).split():
+        raise ValueError(f"{key}: условия и задания шаблона .sql расходятся с Markdown")
+    code = re.compile(r"`[^`\n]*`")
+    if code.findall("\n".join(actual)) != code.findall("\n".join(expected)):
+        raise ValueError(f"{key}: изменился или разорван фрагмент кода в шаблоне .sql")
+    return len(tasks)
 
 
 def check(pristine: bool) -> None:
@@ -101,16 +154,11 @@ def check(pristine: bool) -> None:
             for md in attempts:
                 if md not in contents:
                     raise ValueError(f"{key}: нет ссылки на {md.name} в модуле")
-                sql = lesson / "submissions" / (md.stem + ".sql")
                 body = text(md)
                 if re.search(r"^\s*-\s+\[[xX]\]|^> \*\*Статус.*закрыта|(?:submissions|reviews)/", body, re.M):
                     raise ValueError(f"{key}: удали личные отметки и ссылки на работы из {md.name}")
-                parsed = GEN["parse"](body)
                 practices += 1
-                tasks += parsed["count"]
-                expected = GEN["render"](parsed, md, sql, ROOT)
-                if len(re.findall(r"^-- task \d+$", expected, re.M)) != parsed["count"]:
-                    raise ValueError(f"{key}: при подготовке {sql.name} потеряны условия")
+                tasks += check_practice(md, body, f"{module.name[-2:]}.{lesson.name[7:9]}")
     print(f"Модули: {len(modules)}, уроки: {lessons}, темы: {topics}, практики: {practices}, задания: {tasks}.")
 
 

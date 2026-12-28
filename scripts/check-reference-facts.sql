@@ -10,6 +10,17 @@
 \set ON_ERROR_STOP on
 SET search_path TO academy, public;
 
+DO $$
+BEGIN
+    SET LOCAL DateStyle = 'ISO, MDY';
+    IF concat_ws(', ', 'D', NULL, 'E') IS DISTINCT FROM 'D, E'
+       OR concat_ws(', ', 'D', '', 'E') IS DISTINCT FROM 'D, , E'
+       OR current_setting('DateStyle') IS DISTINCT FROM 'ISO, MDY'
+       OR DATE '2024-11-30'::text IS DISTINCT FROM '2024-11-30' THEN
+        RAISE EXCEPTION 'query-shape.md#подпись-в-результате: разделители, пропуски или формат даты';
+    END IF;
+END $$;
+
 -- Разные уровни округления, рамка накопления и открытый конец периода.
 DO $$
 BEGIN

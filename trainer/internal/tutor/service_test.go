@@ -37,6 +37,23 @@ func setup(t *testing.T) (*tutor.Service, *profile.Store, *recorder) {
 
 const taskID = "01.01.01.01"
 
+func checkPracticeInstructions(t *testing.T, request llm.Request) {
+	t.Helper()
+	var payload struct {
+		Practice course.Practice `json:"practice"`
+	}
+	if err := json.Unmarshal(request.Payload, &payload); err != nil {
+		t.Fatal(err)
+	}
+	p := payload.Practice
+	if p.Intro != "Условия" || len(p.Tasks) != 2 ||
+		p.BlockIntros[p.Tasks[0].Block] != "Проверь границу" ||
+		p.BlockIntros[p.Tasks[1].Block] != "Укажи объём по 08.07" ||
+		len(p.Notes) != 1 || p.Notes[0] != "Контрольный объём" {
+		t.Fatal("missing or misplaced practice instructions or referenced material")
+	}
+}
+
 func TestValidationBeforeDisclosure(t *testing.T) {
 	service, store, model := setup(t)
 	rev, err := store.Save(profile.Patch{Current: taskID})
@@ -81,6 +98,7 @@ func TestReviewUsesCourseAndOnlySelectedAnswers(t *testing.T) {
 		t.Fatalf("review: %+v, %v", got, err)
 	}
 	request := model.requests[0]
+	checkPracticeInstructions(t, request)
 	if !json.Valid(request.Schema) || !bytes.Contains(request.Payload, []byte("Проверка вывода")) ||
 		!bytes.Contains(request.Payload, []byte("SELECT 12")) || bytes.Contains(request.Payload, []byte("unrelated-draft")) {
 		t.Fatal("wrong context or disclosure of another draft")
@@ -109,6 +127,7 @@ func TestWholePracticeUsesRubric(t *testing.T) {
 	if _, err := service.Review(t.Context(), s); err != nil {
 		t.Fatal(err)
 	}
+	checkPracticeInstructions(t, model.requests[0])
 	model.text = strings.Replace(model.text, "[45,", "[46,", 1)
 	if _, err := service.Review(t.Context(), s); err != tutor.ErrReviewResult {
 		t.Fatalf("invalid score: %v", err)

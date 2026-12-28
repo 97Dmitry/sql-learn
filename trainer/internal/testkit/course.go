@@ -12,9 +12,13 @@ import (
 
 func Catalog(t *testing.T) *course.Catalog {
 	t.Helper()
-	raw := `{"docs":{"lesson.md":"https://www.postgresql.org/docs/18/sql-select.html https://www.postgresql.org/docs/18/queries-order.html"},"tables":[{"name":"products"}],"modules":[{"lessons":[
-		{"title":"Тест","practices":[{"id":"01.01.01","intro":"Условия","tasks":[
-		{"id":"01.01.01.01","number":1,"text":"Проверка вывода"},{"id":"01.01.01.02","number":2,"text":"Вторая задача"}]}]}]}]}`
+	raw := `{"docs":{"lesson.md":"https://www.postgresql.org/docs/18/sql-select.html https://www.postgresql.org/docs/18/queries-order.html",
+		"course/module-08/lesson-07-data-generator/lecture/03-contract.md":"Контрольный объём"},
+		"tables":[{"name":"products"}],"modules":[{"lessons":[
+		{"title":"Тест","practices":[{"id":"01.01.01","intro":"Условия",
+		"blockIntros":{"Блок A":"Проверь границу","Блок B":"Укажи объём по 08.07"},"tasks":[
+		{"id":"01.01.01.01","number":1,"block":"Блок A","text":"Проверка вывода"},
+		{"id":"01.01.01.02","number":2,"block":"Блок B","text":"Вторая задача"}]}]}]}]}`
 	c, err := course.Load(fstest.MapFS{"bundle/course.json": {Data: []byte(raw)}})
 	if err != nil {
 		t.Fatal(err)

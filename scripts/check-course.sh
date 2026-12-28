@@ -50,10 +50,12 @@ echo "[2/$steps] Структура лекций"
 
 echo
 echo "[3/$steps] Каталог и условия практик"
+python3 "$SCRIPT_DIR/test-practice.py" -q || FAILED=1
 python3 "$SCRIPT_DIR/check-catalog.py" "${catalog_args[@]}" || FAILED=1
 echo
 echo "[4/$steps] Контрольные выборки и отпечатки лекционных опытов"
 python3 "$SCRIPT_DIR/check-lecture-examples.py" "${example_args[@]}" || FAILED=1
+python3 "$SCRIPT_DIR/test-lecture-labs.py" -q || FAILED=1
 python3 "$SCRIPT_DIR/check-lecture-labs.py" --static || FAILED=1
 if [ "$steps" -eq 7 ]; then
     echo

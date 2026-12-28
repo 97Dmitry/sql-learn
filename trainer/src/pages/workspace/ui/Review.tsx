@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {ArrowRight, Check, CheckCheck, CheckCircle2, Circle, CircleAlert, CloudUpload, History, LoaderCircle, RotateCcw, Square, Undo2} from 'lucide-react'
-import {firstTask, taskText, useCourse, type Exercise} from '../../../entities/course'
+import {discrepancy, firstTask, taskText, useCourse, type Exercise} from '../../../entities/course'
 import {useDatabase, useDatabaseStatus} from '../../../entities/database'
 import {credits, passed, score, useProgress, useStore, type Assessment, type Verdict, type Version} from '../../../entities/profile'
 import {SQLText} from '../../../features/reading'
@@ -80,6 +80,46 @@ function LocalReview({id, check}: {id: string; check: () => void}) {
   </div>
 }
 
+// The draft may include several queries and comments. Compare the result the
+// student actually ran; never replay SQL or mark the whole task as matched.
+function ProjectCheck({parts, run}: {parts: NonNullable<Exercise['task']['parts']>; run?: Run}) {
+  const db = useDatabase()
+  const {phase} = useDatabaseStatus()
+  const {panel} = useNavigation()
+  const {notify} = useFeedback()
+  const [part, setPart] = useState(parts[0])
+  const [result, setResult] = useState<{run: Run; label: string; issue: string}>()
+  const answer = run?.answer
+  const grid = !db.sandbox && !run?.sandbox && !answer?.error && answer?.grids.length === 1
+    ? answer.grids[0] : undefined
+  const current = grid && result?.run === run && result?.label === part.label ? result : undefined
+
+  async function compare() {
+    if (!run || !grid || phase !== 'ready') return
+    try {
+      const issue = await discrepancy(part, grid)
+      setResult({run, label: part.label, issue})
+    } catch {
+      notify('В этом браузере недоступна локальная сверка.')
+    }
+  }
+  return <div className="local-check">
+    <strong>Локальная сверка проекта</strong>
+    {parts.length > 1 ? <select aria-label="Выдача проекта" value={part.label}
+      onChange={e => {setPart(parts[e.target.selectedIndex]); setResult(undefined)}}>
+      {parts.map(p => <option key={p.label}>{p.label}</option>)}
+    </select> : <span>{part.label}</span>}
+    {db.sandbox ? <button className="link" onClick={() => panel('database')}>К режиму чтения</button> :
+      <button className="link" disabled={!grid || phase !== 'ready'} onClick={compare}>
+        <CheckCheck size={15}/>Сверить последний результат</button>}
+    {current && <p role="status" className={current.issue ? 'warn-text' : 'success-text'}>
+      {current.label}: {current.issue || 'результат совпал.'}</p>}
+    <p className="sub">{grid
+      ? `Сравнивается ${run?.partial ? 'результат выделения' : 'результат запроса'} без повторного запуска.`
+      : 'Выполни одну выборку в режиме чтения. Если запросов несколько, выдели нужный.'} Сверка одной выдачи не даёт зачёт.</p>
+  </div>
+}
+
 function AssessmentCard({id, attempt, expanded}: {id: string; attempt: Assessment; expanded: boolean}) {
   const store = useStore()
   const course = useCourse()
@@ -156,6 +196,7 @@ export function ReviewPane({item, run, check, attemptAt, resetAttempt}: {
       <AssessmentCard id={practice.id} attempt={chosen} expanded/>
     </>}
     {task.check && <LocalReview id={task.id} check={check}/>}
+    {task.parts && <ProjectCheck parts={task.parts} run={run?.code === work.code ? run : undefined}/>}
     {recent?.review && <section>
       <div className="kicker">Codex · {when(recent.at)}{recent.code !== work.code && ' · До изменений'}</div>
       <Report value={recent.review}/>
