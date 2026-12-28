@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "course": "python3 ../scripts/build-trainer-course.py",
-    "build": "npm run course && tsc --noEmit && vite build && python3 ../scripts/stage-trainer.py",
-    "test": "go test ./...",
+    "build": "npm run test:architecture && npm run course && tsc --noEmit && vite build && python3 ../scripts/stage-trainer.py",
+    "test": "npm run test:architecture && npm run test:sql && npm run test:offline && go test ./...",
+    "test:architecture": "node tests/architecture.mjs",
+    "test:sql": "node --experimental-strip-types tests/sql.mjs",
     "test:ui": "node tests/ui.mjs",
     "test:codex": "node tests/codex.mjs",
     "test:offline": "node --experimental-strip-types tests/offline.mjs",
