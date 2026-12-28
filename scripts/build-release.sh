@@ -16,5 +16,6 @@ for target in linux windows; do
 done
 cp cmd/sql-learn/web/dist/bundle/sql-learn-lab.zip bin/
 cd bin
-sha256sum sql-learn sql-learn.exe sql-learn-lab.zip > SHA256SUMS
+# Use the same mode marker on Linux and Git Bash for Windows.
+sha256sum --binary sql-learn sql-learn.exe sql-learn-lab.zip > SHA256SUMS
 sha256sum --check SHA256SUMS

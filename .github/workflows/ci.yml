@@ -140,7 +140,7 @@ jobs:
       - name: Match the Linux build checksums
         working-directory: trainer/bin
         shell: bash
-        run: sha256sum sql-learn sql-learn.exe sql-learn-lab.zip | diff -u SHA256SUMS -
+        run: sha256sum --binary sql-learn sql-learn.exe sql-learn-lab.zip | diff -u SHA256SUMS -
       - name: Run the tested build on Windows
         working-directory: trainer
         env:
@@ -180,7 +180,7 @@ jobs:
           tag="v$VERSION"
           repo="repos/$GITHUB_REPOSITORY"
           files=(sql-learn sql-learn.exe sql-learn-lab.zip)
-          sha256sum "${files[@]}" | diff -u SHA256SUMS -
+          sha256sum --binary "${files[@]}" | diff -u SHA256SUMS -
           files+=(SHA256SUMS)
           latest=$(gh api "$repo/releases/latest" --jq .tag_name)
           existing=$(gh api "$repo/git/matching-refs/tags/$tag" |
