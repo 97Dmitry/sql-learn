@@ -50,7 +50,7 @@ export async function launch(test, {fake = false, labFolder} = {}) {
   }
   try {
     if (!existsSync(binary)) throw Error(`Сначала собери тренажёр: ${binary}`)
-    if (fake) execFileSync('go', ['test', '-c', '-o', codex, '.'], {stdio: 'inherit'})
+    if (fake) execFileSync('go', ['test', '-c', '-o', codex, './internal/codex'], {stdio: 'inherit'})
     const url = await start()
     browser = await chromium.launch({executablePath: chromiumPath, headless: true})
     const context = await browser.newContext({viewport: {width: 1440, height: 940}, locale: 'ru-RU'})

@@ -215,7 +215,7 @@ def bundle():
         raise ValueError("в учебный набор попала ссылка на личный материал")
     check_target(OUT / "course.json")
     check_target(OUT / "init.sql")
-    dist = TRAINER / "web/dist"
+    dist = TRAINER / "cmd/sql-learn/web/dist"
     if dist.resolve() != dist:
         raise ValueError(f"небезопасное место сборки Vite: {dist}")
     OUT.mkdir(parents=True, exist_ok=True)

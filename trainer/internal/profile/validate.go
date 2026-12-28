@@ -1,0 +1,105 @@
+package profile
+
+import (
+	"slices"
+
+	"sqllearn/trainer/internal/course"
+	"sqllearn/trainer/internal/llm"
+)
+
+const (
+	historyLimit   = 20
+	recentAttempts = 5
+)
+
+func (p Progress) valid(c *course.Catalog) bool {
+	if p.Format != 1 || !p.Settings.valid() || !c.HasTask(p.Current) ||
+		p.Tasks == nil || p.Read == nil || p.Practices == nil {
+		return false
+	}
+	for key := range p.Read {
+		if !c.HasDocument(key) {
+			return false
+		}
+	}
+	for id, w := range p.Tasks {
+		if !c.HasTask(id) || !w.valid(id) {
+			return false
+		}
+	}
+	return p.validAttempts(c)
+}
+
+func (o Options) valid() bool {
+	return (o.Theme == "light" || o.Theme == "dark" || o.Theme == "system") &&
+		llm.ValidChoice(o.Model, o.Effort) && o.FontSize >= 12 && o.FontSize <= 22 &&
+		(o.Indent == 2 || o.Indent == 4)
+}
+
+func (w Work) valid(id string) bool {
+	if w.History == nil || len(w.History) > historyLimit ||
+		len(w.Code) > course.AnswerLimit || !course.ValidTime(w.Updated) {
+		return false
+	}
+	for _, v := range w.History {
+		if !course.ValidTime(v.At) || len(v.Code) > course.AnswerLimit || len(v.Summary) > 2048 {
+			return false
+		}
+		switch v.Kind {
+		case "review":
+			if v.Review == nil || !v.Review.Valid([]string{id}, false) {
+				return false
+			}
+		case "run", "error", "save", "restore", "reset", "match", "mismatch":
+			if v.Review != nil {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// Only the five most recent attempts and the exact sources of retakes may be
+// retained. Consume a link once, and fail if any link lacks its source grade.
+func (p Progress) validAttempts(c *course.Catalog) bool {
+	type source struct {
+		id string
+		at int64
+	}
+	linked := make(map[source]course.Unit)
+	for _, u := range p.Units {
+		if u.Kind == "retake" {
+			k := source{u.From, u.AttemptAt}
+			if _, exists := linked[k]; exists {
+				return false
+			}
+			linked[k] = u
+		}
+	}
+	for id, list := range p.Practices {
+		pr, ok := c.Practice(id)
+		if !ok || list == nil || len(list) > recentAttempts+len(linked) {
+			return false
+		}
+		ids := pr.IDs()
+		for i, a := range list {
+			if !course.ValidTime(a.At) || a.At == 0 || (i > 0 && list[i-1].At <= a.At) ||
+				!a.Review.Valid(ids, true) || course.ValidateAnswers(ids, a.Answers) != nil {
+				return false
+			}
+			k := source{id, a.At}
+			if u, ok := linked[k]; ok {
+				score, focus, passed := a.Review.Remediation(pr)
+				if passed || score != u.Score || !slices.Equal(focus, u.Focus) {
+					return false
+				}
+				delete(linked, k)
+			} else if i >= recentAttempts {
+				return false
+			}
+		}
+	}
+	return len(linked) == 0
+}

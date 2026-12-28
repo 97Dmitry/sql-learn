@@ -1,0 +1,212 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"sqllearn/trainer/internal/course"
+)
+
+func checkPracticeContext(t *testing.T, bundle []byte) {
+	t.Helper()
+	c, err := course.Load(fstest.MapFS{"bundle/course.json": {Data: bundle}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// These numbers belong to the independent input in 15.08, not to academy.
+	// The generator contract is referenced from multiple later modules.
+	for id, required := range map[string][]string{
+		"08.01.01.01": {"CREATE TABLE sandbox.arrivals"},
+		"08.07.01.01": {"`account_id` | `integer`"},
+		"14.06.01.09": {"`account_id` | `integer`"},
+		"15.08.01.07": {"22 901 partially_refunded", "`account_id` | `integer`"},
+	} {
+		practice, ok := c.ForTask(id)
+		if !ok {
+			t.Fatalf("no practice for %s", id)
+		}
+		notes := strings.Join(practice.Notes, "\n")
+		for _, fragment := range required {
+			if strings.Count(notes, fragment) != 1 {
+				t.Errorf("missing or duplicated lesson input in %s: %s", id, fragment)
+			}
+		}
+	}
+}
+
+// Run against the actual release, from an empty directory, on its target OS.
+// This test never uses the installed Codex client or the user's data directory.
+func TestPackagedExecutable(t *testing.T) {
+	binary := os.Getenv("SQLLEARN_TEST_BINARY")
+	if binary == "" {
+		t.Skip("optional release smoke test")
+	}
+	// Optionally let the last published build create the profile. Run the
+	// candidate twice: a successful read alone doesn't prove it can save it.
+	first := os.Getenv("SQLLEARN_PREVIOUS_BINARY")
+	if first == "" {
+		first = binary
+	}
+	tmp := t.TempDir()
+	const task = "01.01.01.01"
+
+	original := launch(t, first, tmp)
+	original.state(t, 0, "")
+	original.call(t, "/api/save", `{"revision":0,"current":"01.01.01.01","tasks":{"01.01.01.01":{"code":"-- черновик","history":[]}}}`, 200)
+	original.stop(t)
+
+	upgraded := launch(t, binary, tmp)
+	before := upgraded.state(t, 1, original.token)
+	upgraded.checkAssets(t)
+	if before.Current != task || before.Tasks[task].Code != "-- черновик" {
+		t.Fatal("lost draft on upgrade")
+	}
+	upgraded.call(t, "/api/save", `{"revision":0,"current":"warmup"}`, 409)
+	upgraded.call(t, "/api/save", `{"revision":1,"tasks":{"01.01.01.01":{"code":"-- вторая версия","star":true,"history":[]}}}`, 200)
+	upgraded.stop(t)
+
+	restarted := launch(t, binary, tmp)
+	after := restarted.state(t, 2, upgraded.token)
+	if after.Current != task || after.Tasks[task].Code != "-- вторая версия" || !after.Tasks[task].Star {
+		t.Fatal("lost changes on restart")
+	}
+	restarted.stop(t)
+}
+
+// Decode the public JSON independently of the Go types that produced it.
+// A simultaneous tag rename in the writer and reader must break this test.
+type publicProfile struct {
+	Format  int    `json:"format"`
+	Current string `json:"current"`
+	Tasks   map[string]struct {
+		Code string `json:"code"`
+		Star bool   `json:"star"`
+	} `json:"tasks"`
+}
+
+type runningApp struct {
+	cmd   *exec.Cmd
+	ctx   context.Context
+	url   string
+	token string
+}
+
+func launch(t *testing.T, path, dir string) *runningApp {
+	t.Helper()
+	binary, err := filepath.Abs(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 25*time.Second)
+	t.Cleanup(cancel)
+	cmd := exec.CommandContext(ctx, binary, "-no-browser", "-data", filepath.Join(dir, "Учебный профиль"),
+		"-codex", filepath.Join(dir, "missing"))
+	cmd.Dir = dir
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if cmd.ProcessState == nil {
+			cancel()
+			_ = cmd.Wait()
+		}
+	})
+	pattern := regexp.MustCompile(`^(http://127\.0\.0\.1:\d+)/#key=([0-9a-f]{64})$`)
+	lines := bufio.NewScanner(stdout)
+	for lines.Scan() {
+		if match := pattern.FindStringSubmatch(lines.Text()); match != nil {
+			return &runningApp{cmd: cmd, ctx: ctx, url: match[1], token: match[2]}
+		}
+	}
+	t.Fatal("missing private launch URL")
+	return nil
+}
+
+func (a *runningApp) stop(t *testing.T) {
+	t.Helper()
+	a.call(t, "/api/shutdown", "{}", 200)
+	if err := a.cmd.Wait(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func (a *runningApp) call(t *testing.T, path, body string, want int) []byte {
+	t.Helper()
+	method := "GET"
+	if body != "" {
+		method = "POST"
+	}
+	req, err := http.NewRequestWithContext(a.ctx, method, a.url+path, strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if strings.HasPrefix(path, "/api/") && a.token != "" {
+		req.Header.Set("Authorization", "Bearer "+a.token)
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	b, err := io.ReadAll(res.Body)
+	if err != nil || res.StatusCode != want || len(b) == 0 {
+		t.Fatalf("%s: HTTP %d, want %d, %d bytes, %v", path, res.StatusCode, want, len(b), err)
+	}
+	return b
+}
+
+func (a *runningApp) state(t *testing.T, revision uint64, previous string) publicProfile {
+	t.Helper()
+	if a.token == previous {
+		t.Fatal("launch token reused")
+	}
+	outsider := runningApp{url: a.url, ctx: a.ctx, token: previous}
+	outsider.call(t, "/api/state", "", 401)
+	var s struct {
+		Revision uint64        `json:"revision"`
+		Profile  publicProfile `json:"profile"`
+	}
+	if err := json.Unmarshal(a.call(t, "/api/state", "", 200), &s); err != nil || s.Revision != revision || s.Profile.Format != 1 {
+		t.Fatalf("expected profile format 1 and revision %d, got format %d and revision %d: %v", revision, s.Profile.Format, s.Revision, err)
+	}
+	return s.Profile
+}
+
+func (a *runningApp) checkAssets(t *testing.T) {
+	t.Helper()
+	js := regexp.MustCompile(`src="(/assets/index-[\w-]+\.js)"`).FindSubmatch(a.call(t, "/", "", 200))
+	if js == nil {
+		t.Fatal("missing bundled script")
+	}
+	a.call(t, string(js[1]), "", 200)
+	a.call(t, "/third-party.txt", "", 200)
+	a.call(t, "/bundle/init.sql", "", 200)
+	if !bytes.HasPrefix(a.call(t, "/bundle/sql-learn-lab.zip", "", 200), []byte("PK")) {
+		t.Fatal("missing standalone laboratory")
+	}
+	bundle := a.call(t, "/bundle/course.json", "", 200)
+	if !bytes.Contains(bundle, []byte("15.08.01.13")) {
+		t.Fatal("missing final assignment")
+	}
+	checkPracticeContext(t, bundle)
+	if !bytes.Contains(a.call(t, "/api/codex", "", 200), []byte(`"missing"`)) {
+		t.Fatal("unexpected Codex client")
+	}
+}

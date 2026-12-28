@@ -9,7 +9,7 @@ import subprocess
 
 TRAINER = Path(__file__).resolve().parents[1] / "trainer"
 PUBLIC = TRAINER / "public"
-WEB = TRAINER / "web"
+WEB = TRAINER / "cmd/sql-learn/web"
 DIST = WEB / "dist"
 FILES = {"logo.svg", "bundle/course.json", "bundle/init.sql", "bundle/sql-learn-lab.zip"}
 ASSET = re.compile(r"assets/[\w.-]+-[\w-]{8}\.(js|css|woff2|wasm|data)", re.ASCII)
@@ -47,8 +47,8 @@ def notices():
 
 
 def verify():
-    if WEB.is_symlink() or {p.name for p in WEB.iterdir()} != {"dist", "README.txt"}:
-        raise ValueError("в trainer/web обнаружены посторонние файлы; публикация остановлена")
+    if WEB.resolve() != WEB or {p.name for p in WEB.iterdir()} != {"dist", "README.txt"}:
+        raise ValueError(f"проверь путь и содержимое {WEB}: публикация остановлена")
     allowed = FILES | {"index.html", "third-party.txt"}
     for path in WEB.rglob("*"):
         if path.is_symlink() or (path.is_file() and path.stat().st_nlink != 1):
