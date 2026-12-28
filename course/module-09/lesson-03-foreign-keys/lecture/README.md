@@ -8,8 +8,9 @@
 2. [На что ссылается строка](01-target.md)
 3. [Действие на стороне родителя](02-actions.md)
 4. [Что значит отложить проверку](03-timing.md)
-5. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
-6. [Чтение и источники](91-further-reading.md#long-read)
+5. [Почему ссылка на родителя допускает цикл](04-parent.md)
+6. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
+7. [Чтение и источники](91-further-reading.md#long-read)
 
 Проверяемые выборки даны для PostgreSQL 18, `sql_student`, `search_path = pg_catalog, academy`, `TimeZone = UTC`. Под ними — вывод в порядке столбцов: `│` разделяет поля, `∅` означает SQL-`NULL`, `t` / `f` — логические значения.
 

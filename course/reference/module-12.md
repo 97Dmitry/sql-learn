@@ -17,6 +17,9 @@
 - [Пути доступа и места фильтрации](../module-12/lesson-03-operators/lecture/01-scans.md) — `Index Cond` управляет поиском по индексу, `Filter` отбрасывает уже найденных кандидатов; `Recheck Cond` описывает условие перепроверки.
 - [Как исполнитель соединяет потоки](../module-12/lesson-03-operators/lecture/02-joins.md) — `Nested Loop` повторяет поиск по внутреннему входу, `Hash Join` строит хеш-таблицу, `Merge Join` сопоставляет упорядоченные ключи.
 - [Сортировка, группировка и окна](../module-12/lesson-03-operators/lecture/03-order.md) — `GroupAggregate` опирается на порядок групп, `HashAggregate` — на хеширование, `WindowAgg` сохраняет строки входа окна.
+- [Как планировщик выбирает порядок соединений](../module-12/lesson-03-operators/lecture/04-join-order.md) — `join_collapse_limit = 1` сохраняет вложенность явных `JOIN`, алгоритм остаётся на выбор планировщика.
+- [Подзапрос в дереве выполнения](../module-12/lesson-03-operators/lecture/05-subplans.md) — `InitPlan` даёт параметр, `SubPlan` проверяй по `loops`; `Semi Join` сохраняет прошедшую строку один раз, `Anti Join` — строку без совпадений.
+- [Повторы, множества и рабочая таблица](../module-12/lesson-03-operators/lecture/06-set-plans.md) — `Unique` убирает соседние повторы, `HashSetOp` учитывает стороны входа, `WorkTable Scan` читает текущую порцию рекурсии.
 
 ## Урок 04
 

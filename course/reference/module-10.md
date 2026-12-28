@@ -16,11 +16,13 @@
 
 - [Границы чтения](../module-10/lesson-03-isolation/lecture/01-snapshots.md) — `READ UNCOMMITTED` в PostgreSQL работает как `READ COMMITTED`; в `REPEATABLE READ` нет фантомных чтений, но возможен перекос записи.
 - [Перекос записи и потерянное обновление](../module-10/lesson-03-isolation/lecture/02-decisions.md) — После `40001` начни новую транзакцию, повторив чтение, вычисления, решение и все связанные записи.
+- [После ожидания](../module-10/lesson-03-isolation/lecture/03-recheck.md) — в RC предикат `UPDATE` перепроверяется на изменившейся цели; конфликт вставки `MERGE` может дать `23505` вместо перехода к обновлению.
 
 ## Урок 04
 
 - [Что с чем несовместимо](../module-10/lesson-04-locking/lecture/01-conflicts.md) — `FOR KEY SHARE` конфликтует на строке только с `FOR UPDATE`; `FOR SHARE` также с `FOR NO KEY UPDATE`.
 - [Ожидание, пропуск и аренда](../module-10/lesson-04-locking/lecture/02-work.md) — `SKIP LOCKED` пропускает занятые строки, но не гарантирует полноту, справедливость или отсутствие табличного ожидания.
+- [Ожидания при проверке ограничений](../module-10/lesson-04-locking/lecture/03-constraints.md) — после ожидания и фиксации конкурента возможны `23503` для нарушения ссылки и `23P01` для запрещённого пересечения.
 
 ## Урок 05
 

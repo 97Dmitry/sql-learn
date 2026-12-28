@@ -6,6 +6,8 @@
 
 ## Sources
 
+- [PostgreSQL 18 · накопление аргументов в массив](https://www.postgresql.org/docs/18/functions-aggregate.html)
+
 - [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
 - [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
 - [PostgreSQL 18 · `functions-window`](https://www.postgresql.org/docs/18/functions-window.html)

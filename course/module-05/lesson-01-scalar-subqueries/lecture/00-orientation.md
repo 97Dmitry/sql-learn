@@ -19,6 +19,6 @@
 
 ## Explicitly Deferred
 
-Корреляция в проверке существования — 05.03; зависимый источник — 05.05; `InitPlan` и `SubPlan` — 12.
+Корреляция в проверке существования — 05.03; зависимый источник — 05.05; `InitPlan` и `SubPlan` — [12.03](../../../module-12/lesson-03-operators/lecture/05-subplans.md).
 
 [Оглавление](README.md) · [Правила урока](../../../reference/module-05.md#урок-01) · [Документация](91-further-reading.md#sources)

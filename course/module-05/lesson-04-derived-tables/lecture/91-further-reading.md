@@ -6,6 +6,8 @@
 
 ## Sources
 
+- [PostgreSQL 18 · Порядок внутри агрегата](https://www.postgresql.org/docs/18/sql-expressions.html#SYNTAX-AGGREGATES)
+
 - [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
 - [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
 - [PostgreSQL 18 · `queries-select-lists`](https://www.postgresql.org/docs/18/queries-select-lists.html)

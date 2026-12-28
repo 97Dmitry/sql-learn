@@ -15,7 +15,7 @@
 
 ## Explicitly Deferred
 
-Размещение зависимого источника в `FROM` — 05.05; физические `Semi Join` и `Anti Join` — 12.
+Размещение зависимого источника в `FROM` — 05.05; распознавание `Semi Join` и `Anti Join` — [12.03](../../module-12/lesson-03-operators/lecture/05-subplans.md#как-узнать-полусоединение-и-антисоединение).
 
 ## Persistent Risk Areas
 

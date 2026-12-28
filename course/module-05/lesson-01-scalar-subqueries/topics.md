@@ -15,7 +15,7 @@
 
 ## Explicitly Deferred
 
-Корреляция в проверке существования — 05.03; зависимый источник — 05.05; `InitPlan` и `SubPlan` — 12.
+Корреляция в проверке существования — 05.03; зависимый источник — 05.05; `InitPlan` и `SubPlan` — [12.03](../../module-12/lesson-03-operators/lecture/05-subplans.md).
 
 ## Persistent Risk Areas
 

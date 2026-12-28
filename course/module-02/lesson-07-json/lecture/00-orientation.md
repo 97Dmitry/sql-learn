@@ -20,6 +20,6 @@
 
 ## Explicitly Deferred
 
-Сборка многих строк агрегатами — 04; изменение пути в таблице и `jsonb_set` — 08; выбор класса операторов GIN — 11.
+Сборка многих строк агрегатами — 04; `UPDATE` с `jsonb_set` и обработка SQL-`NULL` — [08.02](../../../module-08/lesson-02-update/lecture/03-json-path.md); выбор класса операторов GIN — 11.
 
 [Оглавление](README.md) · [Правила урока](../../../reference/module-02.md#урок-07) · [Документация](91-further-reading.md#sources)

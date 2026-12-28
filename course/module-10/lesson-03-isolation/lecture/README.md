@@ -7,8 +7,9 @@
 1. [Цель и границы](00-orientation.md)
 2. [Границы чтения](01-snapshots.md)
 3. [Перекос записи и потерянное обновление](02-decisions.md)
-4. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
-5. [Чтение и источники](91-further-reading.md#long-read)
+4. [Что увидит запись после ожидания](03-recheck.md) · [версия и история](03-recheck.md#версия-строки-и-её-история) · [конфликт вставок](03-recheck.md#конфликт-на-ещё-не-видимом-ключе)
+5. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
+6. [Чтение и источники](91-further-reading.md#long-read)
 
 Проверяемые выборки даны для PostgreSQL 18, `sql_student`, `search_path = pg_catalog, academy`, `TimeZone = UTC`. Под ними — вывод в порядке столбцов: `│` разделяет поля, `∅` означает SQL-`NULL`, `t` / `f` — логические значения.
 

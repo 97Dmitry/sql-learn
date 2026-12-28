@@ -17,6 +17,23 @@ SET search_path TO academy, public;
 DO $$
 DECLARE
     checks text[][] := ARRAY[
+        -- 12.03: проверяем логические кратности. План и размер памяти могут меняться.
+        ['02-joins: два результата трёх зависимых поисков, три строки с внешней',
+         'SELECT ARRAY[count(t.order_id), count(*)] FROM users u LEFT JOIN LATERAL
+              (SELECT order_id FROM orders WHERE user_id=u.user_id ORDER BY created_at DESC, order_id DESC LIMIT 1) t
+              ON true WHERE u.user_id<=3', '{2,3}'],
+        ['03-order: заказы до свёртки и группы до фильтра по количеству',
+         'SELECT ARRAY[count(*), count(DISTINCT user_id)] FROM orders WHERE user_id<=5', '{14,4}'],
+        ['03-order: несколько уровней группировки',
+         'SELECT count(*) FROM (SELECT user_id FROM orders GROUP BY GROUPING SETS ((user_id), ())) t', '14'],
+        ['04-join-order: два возможных промежуточных потока и итог',
+         'SELECT ARRAY[(SELECT count(*) FROM orders JOIN users USING(user_id) WHERE user_id<=2),
+                       (SELECT count(*) FROM orders JOIN order_items USING(order_id)),
+                       (SELECT count(*) FROM orders JOIN order_items USING(order_id) JOIN users USING(user_id) WHERE user_id<=2)]',
+         '{10,40,12}'],
+        ['06-set-plans: число строк рекурсии и порядок результата',
+         'WITH RECURSIVE path(i) AS (VALUES (1) UNION ALL SELECT i+1 FROM path WHERE i<4)
+          SELECT array_agg(i ORDER BY i DESC) FROM path', '{4,3,2,1}'],
         -- урок 01.01
         ['07-order-by: top-5 с WITH TIES дает 6 строк',
          'SELECT count(*) FROM (SELECT product_id FROM products ORDER BY price DESC FETCH FIRST 5 ROWS WITH TIES) t', '6'],

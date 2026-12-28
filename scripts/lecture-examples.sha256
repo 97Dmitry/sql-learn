@@ -113,6 +113,8 @@ c0602c9e477702162a58efb43da25e558bfd716862fd146d2c5fa2193f1e0c8e  course/module-
 1769b2dba2d362c46650427810abd7c5b6173bb9212ef2a490d9c5bc56324705  course/module-04/lesson-01-aggregate-input/lecture/02-measures.md:1
 3bf9064d6a39ba655d438e077002e9d9dffa35eaecec822e3030ff85856c8d3a  course/module-04/lesson-01-aggregate-input/lecture/02-measures.md:2
 f582755283765bdb2e44930db21fe9cadeb0f4e900270be2e6bcd1c1267a60a3  course/module-04/lesson-01-aggregate-input/lecture/02-measures.md:3
+f9afd5a916bb588b49fda3d688947794fe919304d7fbb664786627e054c1b993  course/module-04/lesson-01-aggregate-input/lecture/02-measures.md:4
+8263d22c7807fd160698ece527730543c17596317d60b25fc9cc2b63ef39f5d9  course/module-04/lesson-01-aggregate-input/lecture/02-measures.md:5
 6d0210c4208904067773eef091acf1606b91e87b6276f0a0cc91ba0e817851cc  course/module-04/lesson-02-group-by/lecture/01-keys.md:1
 83d136a808ba1856897bc6c9e13f3c257f0159c41f4f9cc0b5e4f1be44959dfd  course/module-04/lesson-02-group-by/lecture/01-keys.md:2
 4e98d440edaaf3e3390a42c072dd49f3cf28cd719ed1565a6950ae5b774345ca  course/module-04/lesson-02-group-by/lecture/02-dependencies.md:1
@@ -136,6 +138,7 @@ d8529716ad62487066cbb885749b8ee0633cf35e2ba36df45e18b7bfe0ef7f4f  course/module-
 d20bc2f9236e4fb76897d23d5544f8816b49a938c751485f0ccdc6b2680e2692  course/module-04/lesson-06-collections/lecture/01-ordered-input.md:3
 e04b9e8ae2f007261e327ab8014ed2e4bbd9de9867e8c2b059e72f0b5831339a  course/module-04/lesson-06-collections/lecture/02-empty-list.md:1
 118fb1f4965c519c39adeba8a02b7a52579b56b624b0b857fe9912fefc67c214  course/module-04/lesson-06-collections/lecture/02-empty-list.md:2
+9ba657c6484fee5a7a468baa786ac4ec0970f838282af260510e25df8da95735  course/module-04/lesson-06-collections/lecture/03-coverage.md:1
 9a8636f675515f5777c368e2317a5ce45bee42efdab2e2042687634b5eb9723d  course/module-04/lesson-07-statistics/lecture/01-quantiles.md:1
 05d4c3d5bab17cf36e18f2d94b731d6e2171f974ea27a86dac24c3ec4ac7e14c  course/module-04/lesson-07-statistics/lecture/01-quantiles.md:2
 e7c22e0582c4e4f3a82fce5019f636f874cfa0b6423fa5152422fd2f55203fe0  course/module-04/lesson-07-statistics/lecture/01-quantiles.md:3
@@ -158,6 +161,7 @@ cb035475d708509c44c95b7ec8bc6e197c54e269f7b362f435fa1faed2e58abb  course/module-
 6f085f833f484aa0e1bba61fda4c75a90a05b3348e85c37c10d5cc9d9c47dc02  course/module-05/lesson-04-derived-tables/lecture/01-namespace.md:2
 e0d3d688d29ed1b903e52be7602d91fe1337b2190c35351e5590bbb53be29b0c  course/module-05/lesson-04-derived-tables/lecture/02-independent.md:1
 dc0719c8ea2b3a315ce4dbfb12556c69e18b0c63c902ecd86f794945a841bb39  course/module-05/lesson-04-derived-tables/lecture/02-independent.md:2
+8bdc8b94ad84de5fae65cc424646e790f3b2f64daa78670c65a5dd0d44922dcd  course/module-05/lesson-04-derived-tables/lecture/03-revisions.md:1
 d0501925a2cdd75ce61aeb0746b15b7d7a9c722d073aa6009858c6e346e84092  course/module-05/lesson-05-lateral/lecture/01-scope.md:1
 32eeac829ea134406172e3d004657d4529022ccd620340250239e6044d399661  course/module-05/lesson-05-lateral/lecture/01-scope.md:2
 b1f0e66639298844d03537795a382993eb1afda2628ac9699b4183f8d3a13af2  course/module-05/lesson-05-lateral/lecture/02-selection.md:1
@@ -208,11 +212,13 @@ f3a88c469ede956684b60cb942316cd172e6e8bb3e06441facea1d0d6ff72ded  course/module-
 a4c1d60eef07d12c78c88c701ff2516c8d8f9b2103ac7fd0b37699b171d9c35c  course/module-07/lesson-02-ranking/lecture/02-distribution.md:3
 c5339c817c391a3dee3c8752ac1b67aa46758323d6ea2e44d0993dccd27e67fe  course/module-07/lesson-03-frames/lecture/01-units.md:1
 53e1c4092a783c8f6d74827bb4e8c162524420d6467d6c3da9fec2810345712d  course/module-07/lesson-03-frames/lecture/01-units.md:2
-51f7b5481aa893e770b1f48acac5fa2ac7a56291bd7cf740b6455bc248fa58d9  course/module-07/lesson-03-frames/lecture/01-units.md:3
+0882d451dcf86af6afd30b9df2f0cc23495b20783b4f6530edeff81512f5a4ee  course/module-07/lesson-03-frames/lecture/01-units.md:3
+51f7b5481aa893e770b1f48acac5fa2ac7a56291bd7cf740b6455bc248fa58d9  course/module-07/lesson-03-frames/lecture/01-units.md:4
 290b40cb7bb50fc30934478ca3a2e48763b39e2cedb91afa2528aaa435ae9b95  course/module-07/lesson-03-frames/lecture/02-exclusions.md:1
 0366cdd8cbf15da0808f357d8fb4f1f94906dde41a35ed1daabd222f14668d4d  course/module-07/lesson-03-frames/lecture/02-exclusions.md:2
 91cbcf1ab2ec31b5578754d858f61c2155b72197b0ebe4289bf73f28f5c9b1cd  course/module-07/lesson-04-navigation/lecture/01-offsets.md:1
 f3b83759420efc246dcb1955e903092e0bd996e4c5635215f6e4d0d0185376a2  course/module-07/lesson-04-navigation/lecture/01-offsets.md:2
+89c054115caa4f6b0656d34b5d674d04b463d3e3a6a85801a37725401bf5afef  course/module-07/lesson-04-navigation/lecture/01-offsets.md:3
 10be60ec1f71263a69a1248257ceb2cb1ed28560d08cd78ed9464f39cd13450a  course/module-07/lesson-04-navigation/lecture/02-endpoints.md:1
 96cce72e19a645c1732d69edacba47b8f66aa853dbaf1e33742f6082cdfea32a  course/module-07/lesson-04-navigation/lecture/02-endpoints.md:2
 655dac6987b3fcbad5492c4d3aee55c04d0816540f080460ce2a0ae441f1b435  course/module-07/lesson-05-rolling-totals/lecture/01-running.md:1
@@ -233,6 +239,8 @@ b33c92c0f0ffbf285a2aae3185f9005ed9c27a28509cda31f83d76239de26871  course/module-
 4ced5004b68feed91b385fdd292a0ad1cbde1d2522bac36032c6ce56e6d3368c  course/module-08/lesson-01-insert/lecture/03-source.md:1
 84732c70daf216a47b523e7513e6f9d8295b82fcbb815d54630c1587f6469c43  course/module-08/lesson-02-update/lecture/01-set.md:1
 7581ba6e4c68fc4b015ea5542fbfe011f4eb6e8b20ce498c17f681fe03b26b41  course/module-08/lesson-02-update/lecture/02-source.md:1
+8ce03cf72c422e038ac951d390bd1df4b4e5af34fba23eb6cd33a72601543f20  course/module-08/lesson-02-update/lecture/03-json-path.md:1
+f3fdb0827c88079a907939bbae6342724bce05331c9cca59687521db0915b861  course/module-08/lesson-02-update/lecture/03-json-path.md:2
 65423baf7d223f2a5b9ac0cda124d1b0f17c1351da6754696f8a3df890899b42  course/module-08/lesson-03-delete/lecture/01-targets.md:1
 b0d98569c470e31580a9f31ece9bf0ed48bccd78fe13ba3be75682e722a49159  course/module-08/lesson-04-returning/lecture/01-versions.md:1
 a20cb0384e12dfe7ff50e39333ead4f7b641cf3d1a5c84ad8608ea9d26e74614  course/module-08/lesson-05-upsert/lecture/01-conflict.md:1
@@ -241,6 +249,7 @@ ffc688dec12367b671d14667c074d20e5d5d4f9db49406b33bb89e920d454845  course/module-
 2255855fad8865cfc2f17e14a4deaadc2468e7af145ce667685d3988394cc45a  course/module-08/lesson-07-data-generator/lecture/01-series.md:2
 d7a917d07f6a14d820ba91814c8e9527d54af38eae31abd65a40e2ae698c5b01  course/module-08/lesson-07-data-generator/lecture/01-series.md:3
 3a03a0b49c4bc1a3f0f56e44d73a3374403f15171a037953f5d17f0992c5e7cb  course/module-09/lesson-01-table-definition/lecture/01-definitions.md:1
+56018f180eed2dd3dd8d517fb370bf6cbe807ac549c33d835eb774f2308516e9  course/module-09/lesson-01-table-definition/lecture/01-definitions.md:2
 0cd5266aeed4d9aa6da85d85c76f13de1f7fb250bce57ae6be0b97fff0eb72f8  course/module-09/lesson-01-table-definition/lecture/03-generated.md:1
 a50e39761c6e5cd5dcd61eb8fba9385c6876065bcdad7e0aa46ea06d7a4dde66  course/module-09/lesson-02-constraints/lecture/01-checks.md:1
 6ee10e54a6e1fb8f62585b94d80764ba04edb4d1449462018a78acd7b6a6cbfa  course/module-09/lesson-02-constraints/lecture/01-checks.md:2
@@ -248,6 +257,7 @@ ebea2f84f0c6369476fb1b14ca4afcc32424b575442ac624fc28e2f2d7d19ce3  course/module-
 df319de25183db499098e3a67c47aeadc81622c5b6cfaa37dea4e821612d7339  course/module-09/lesson-02-constraints/lecture/02-keys.md:2
 3d19502550a3185abd5e1626b90fec50f77209e7193060863697f876bc97ea90  course/module-09/lesson-03-foreign-keys/lecture/01-target.md:1
 eacce0bf6c9756b6a9da2ed879afe0a4fafb640a3deb949a6d5d36ce1625af5f  course/module-09/lesson-03-foreign-keys/lecture/02-actions.md:1
+1e24b6f4bbca00d3f19b23af0946c39d759df18868a9eb39fae500cba4861796  course/module-09/lesson-03-foreign-keys/lecture/04-parent.md:1
 c307645a970527e5c6596b10ea71f9a1a59c6109007012a61e463ee287191e03  course/module-09/lesson-04-exclusion/lecture/01-invariants.md:1
 7b5bb0d03d2d6de887d2feba6d67ad637734c36de11a4f03a5e3faa7b5f28450  course/module-09/lesson-04-exclusion/lecture/01-invariants.md:2
 e10485bf9daed90d5e58331b5f80af032cbe2ccf16c7bceefb56f78bdf108198  course/module-09/lesson-04-exclusion/lecture/02-temporal.md:1
@@ -280,6 +290,7 @@ fcda39ace5484caea04af9aa582294fe7e34fcdab76bbeed1dc07b51b2215e70  course/module-
 6ab917348f16b7730b0bce496c5063574cb7c8d1887e20dda6af978ce1dfb421  course/module-11/lesson-02-btree-order/lecture/01-tree.md:1
 f67db3936fe520f7d3b2191d198ba33cf17de750644347fd60ed64cd2e6f3840  course/module-11/lesson-02-btree-order/lecture/02-covering.md:1
 a7aa165b752e61060ce08c2d3c61af221cb0c43e474eea382598552b52f75ef8  course/module-11/lesson-03-index-keys/lecture/01-prefix.md:1
+f95a683a352da40d9dd51fb90758f14e622f2b7e69c1f0d16db7c29ef6c4995e  course/module-11/lesson-03-index-keys/lecture/01-prefix.md:2
 2323281f0984e13a27a7ea030a9c3676c722904dc8bc87ed30c5fc2876c33518  course/module-11/lesson-03-index-keys/lecture/02-predicate.md:1
 9209b6789cea291bbf931da11b2383b4126238b461715f1874a9dd6e7c75f10d  course/module-11/lesson-03-index-keys/lecture/03-expression.md:1
 784e1cf83e42ea4cf144531f96df3cb680f63408806fe9be707e593f2411766f  course/module-11/lesson-03-index-keys/lecture/03-expression.md:2
@@ -305,6 +316,10 @@ d55b8392aec63f0832359502e01dbfbc852c01f20bd694b442da54497f78230c  course/module-
 2d0c275b3d1dab42599bbc865df4608ccb197e016b79184d20f50df9c69ca50c  course/module-12/lesson-03-operators/lecture/01-scans.md:1
 c7620c87f1e4b6c8802233dff404bb9014f31cabafead2ef475ba67285655fae  course/module-12/lesson-03-operators/lecture/02-joins.md:1
 58a15d0eff43e0f8863fe4e47e508d813141f469741b422ca6ecd69b126f60ec  course/module-12/lesson-03-operators/lecture/03-order.md:1
+952274cef9a8220b4558f9bf6b0d8769c0f09840fd8529c26623ec68b7f8f33d  course/module-12/lesson-03-operators/lecture/03-order.md:2
+5ef48ee415ff5bc491df0f907a0f4fdb5586bd73af4a16d1314a4779706e880c  course/module-12/lesson-03-operators/lecture/05-subplans.md:1
+3cc0c1879f19929925c11a10a8e49abe5e45823f44841731f1ce7b66617096e0  course/module-12/lesson-03-operators/lecture/05-subplans.md:2
+1f6c51d9a34618a7498085338e929452daa0e4205559eff4e3d8370a379c139f  course/module-12/lesson-03-operators/lecture/06-set-plans.md:1
 2e0fc2d99f8c8e166101a5f4a8bbfd118928c311ee3f95c4d902ce0a32bc3dc9  course/module-12/lesson-04-rewrites/lecture/01-equivalence.md:1
 d0a7adac23857aef51fc5b8c2ff14709d30e5618ba4024a5236bfa0e10c2f646  course/module-12/lesson-04-rewrites/lecture/01-equivalence.md:2
 441bafaa04face11b3b6ab499fb15162c77a7eba85505d1252673d1da222cd41  course/module-12/lesson-04-rewrites/lecture/02-access.md:1
@@ -337,6 +352,7 @@ ebb26b92e6fbe183c0920ba3b76a40811709ded40541869bd6950526560a8b7d  course/module-
 926a8849fbe651900d749b46aaa0ec03badaef330a6f9a094831a2520c57df4f  course/module-14/lesson-01-roles/lecture/02-object-rights.md:2
 46e5e2f316f1d800cec8faf719454d9107062db460c960dbe6f75322f8368857  course/module-14/lesson-02-connections/lecture/01-routing.md:1
 f4848ed7bc39183cfd6ebd3423f99e631f4da053390255a3327c3080a6403482  course/module-14/lesson-02-connections/lecture/02-client.md:1
+6a8094b430a3e6985ffebeb8fb5224006a781c950900e6b18ce2e305e6c53e9d  course/module-14/lesson-02-connections/lecture/03-transport.md:1
 2568366406d7a202647fc9c1810d1c17fe6519b4ca47959b5cbee684f033df47  course/module-14/lesson-03-row-security/lecture/01-policies.md:1
 67252089d1b2eb52e058951c84f20f2dbdf72389dff45df26d26a8509cc1cd49  course/module-14/lesson-03-row-security/lecture/02-owner.md:1
 35d6ef9e2e5521063e215870021180a403bb9517f7e9615fb16aac5233946220  course/module-14/lesson-04-configuration/lecture/01-source.md:1
@@ -351,6 +367,7 @@ c972a61b99846a9f3bab1bd80dc23f8e4b39f222e98f01a04f4308020bfea368  course/module-
 274c6cf2c2df24643a1135c273832e77f2cc9b654f00c38ea610bc2200824b46  course/module-15/lesson-01-wal-durability/lecture/01-ordering.md:1
 6ee1c875babcd6abeaab9e6513086809dfc7747bf430f3d0d0066319a83c6c9a  course/module-15/lesson-01-wal-durability/lecture/02-guarantees.md:1
 ae79a1b80cb9dd979b30c5a2d6dafe4d92834efc6fdf79f5041e6f4421bafda0  course/module-15/lesson-02-backups/lecture/01-logical.md:1
+ce7915cf338c1f0e42fc93e42bb7e500222a2a2cdc2dd4a949ad2d74ababf0de  course/module-15/lesson-02-backups/lecture/01-logical.md:2
 cafda0aaea2361f6629f238da0418eeb9945af887b532c4ba621044bbf4dd365  course/module-15/lesson-02-backups/lecture/02-physical.md:1
 02067651a12ebcd57955d06ca33422d6748857ee35b7006dbb9dcc3acf01179d  course/module-15/lesson-03-replication/lecture/01-streaming.md:1
 789e8daffc730d62e08129229d547537eb3dcad3b54c9adf52b94fcc0f4b6689  course/module-15/lesson-03-replication/lecture/02-retention.md:1
@@ -362,5 +379,6 @@ d3bf3a441cd79f253e0a5dbc96b09c541de3a87693c36933df06cff64919a788  course/module-
 bd91c0e140bb61849428ea209d1f98c7f27782ef6ef52bf3281d4a234bae28aa  course/module-15/lesson-06-extensions/lecture/02-foreign.md:1
 de750f0d7d621784a89c5341f3a0d47ef73d1f0fe890dde9f5281fff17446de4  course/module-15/lesson-07-upgrades/lecture/01-versions.md:1
 a12b61315254ca904895cd364e99113cb8515140e7c02a6afc0445ec3843116a  course/module-15/lesson-07-upgrades/lecture/01-versions.md:2
+21c291f8ea78eab025bbc3ce338eb29d45b71a8e8c6cb75d961e261b8ab75e62  course/module-15/lesson-07-upgrades/lecture/03-validate.md:1
 d1c09be187adab584bb7f55c13b4e72ce981051c06acb29df66a2b354e36990e  course/module-15/lesson-08-capstone/lecture/02-evidence.md:1
 27c14635a2d31c1933367b457871b970e1239aa9ffa1fe783c2bf2d511163ef7  course/module-15/lesson-08-capstone/lecture/03-delivery.md:1

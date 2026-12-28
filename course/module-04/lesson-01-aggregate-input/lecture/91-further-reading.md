@@ -6,6 +6,8 @@
 
 ## Sources
 
+- [PostgreSQL 18 · точные и приближённые числа](https://www.postgresql.org/docs/18/datatype-numeric.html)
+
 - [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
 - [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
 - [PostgreSQL 18 · `tutorial-agg`](https://www.postgresql.org/docs/18/tutorial-agg.html)

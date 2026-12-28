@@ -11,6 +11,7 @@
 
 - [От сокета до первой записи](../module-14/lesson-02-connections/lecture/01-routing.md) — Срабатывает первое совпавшее правило `pg_hba.conf`; отказ аутентификации не переводит соединение к следующему.
 - [Профиль клиента и емкость пула](../module-14/lesson-02-connections/lecture/02-client.md) — У libpq `sslmode=verify-full` для TLS проверяет доверие к сертификату и имя хоста; `require` само по себе не требует совпадения имени.
+- [Какой участок соединения видит сервер](../module-14/lesson-02-connections/lecture/03-transport.md) — `pg_stat_ssl.ssl = false` → на наблюдаемом соединении нет TLS; нет строки → по этому PID вывода о TLS нет.
 
 ## Урок 03
 

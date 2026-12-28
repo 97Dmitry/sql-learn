@@ -8,6 +8,8 @@
 
 - [PostgreSQL 18 · `indexes-multicolumn`](https://www.postgresql.org/docs/18/indexes-multicolumn.html)
 - [PostgreSQL 18 · `indexes-ordering`](https://www.postgresql.org/docs/18/indexes-ordering.html)
+- [PostgreSQL 18 · Столбцы `INCLUDE`](https://www.postgresql.org/docs/18/indexes-index-only-scans.html)
+- [PostgreSQL 18 · Источники `LATERAL`](https://www.postgresql.org/docs/18/queries-table-expressions.html#QUERIES-LATERAL)
 - [PostgreSQL 18 · `indexes-partial`](https://www.postgresql.org/docs/18/indexes-partial.html)
 - [PostgreSQL 18 · `indexes-expressional`](https://www.postgresql.org/docs/18/indexes-expressional.html)
 - [PostgreSQL 18 · `sql-prepare`](https://www.postgresql.org/docs/18/sql-prepare.html)

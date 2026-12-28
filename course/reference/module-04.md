@@ -8,6 +8,7 @@
 
 - [Пустой вход и известные значения](../module-04/lesson-01-aggregate-input/lecture/01-null-input.md) — `count(*)` считает строки, `count(x)` — непустые аргументы. `sum`, `min`, `max`, `avg` при отсутствии известных значений дают `NULL`.
 - [Единицы, тип результата и веса](../module-04/lesson-01-aggregate-input/lecture/02-measures.md) — В PostgreSQL `sum(integer)` возвращает `bigint`, `sum(bigint)` и `avg(integer)` — `numeric`, `count` — `bigint`.
+- [Округление](../module-04/lesson-01-aggregate-input/lecture/02-measures.md#на-каком-шаге-округлять) — `sum(round(x,s))` округляет слагаемые; `round(sum(x),s)` округляет один итог.
 
 ## Урок 02
 
@@ -35,6 +36,7 @@
 
 - [Порядок аргументов и разделители](../module-04/lesson-06-collections/lecture/01-ordered-input.md) — `string_agg(x, разделитель ORDER BY ключи)` пропускает `NULL` в `x`; `array_agg(x ORDER BY ключи)` сохраняет его.
 - [Формат документа и пустой список](../module-04/lesson-06-collections/lecture/02-empty-list.md) — После `LEFT JOIN` фильтруй по факту наличия дочерней строки. Отсутствие входа дает `NULL`, типизированную пустую коллекцию нужно запросить явно.
+- [Покрытие по группам](../module-04/lesson-06-collections/lecture/03-coverage.md) — Для `range_agg` по `int4range`: только `NULL` → SQL-`NULL`; только `empty` → `'{}'::int4multirange`. [Операции с диапазонами](module-02.md#урок-06).
 
 ## Урок 07
 

@@ -6,6 +6,11 @@
 
 ## Sources
 
+- [PostgreSQL 18 · Преобразование при записи](https://www.postgresql.org/docs/18/typeconv-query.html)
+- [PostgreSQL 18 · Символьные типы](https://www.postgresql.org/docs/18/datatype-character.html)
+- [PostgreSQL 18 · Числовые типы](https://www.postgresql.org/docs/18/datatype-numeric.html)
+- [PostgreSQL 18 · Коды ошибок](https://www.postgresql.org/docs/18/errcodes-appendix.html)
+
 - [PostgreSQL 18 · `sql-insert`](https://www.postgresql.org/docs/18/sql-insert.html)
 - [PostgreSQL 18 · `ddl-default`](https://www.postgresql.org/docs/18/ddl-default.html)
 - [PostgreSQL 18 · `ddl-identity-columns`](https://www.postgresql.org/docs/18/ddl-identity-columns.html)

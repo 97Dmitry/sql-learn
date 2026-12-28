@@ -20,6 +20,6 @@
 
 ## Explicitly Deferred
 
-Зависимости правой части от левой (`LATERAL`) — 05; физическое переупорядочение, `join_collapse_limit` и планы — 12.
+Зависимости правой части от левой (`LATERAL`) — 05; физическое переупорядочение и `join_collapse_limit` — [12.03](../../../module-12/lesson-03-operators/lecture/04-join-order.md).
 
 [Оглавление](README.md) · [Правила урока](../../../reference/module-03.md#урок-06) · [Документация](91-further-reading.md#sources)

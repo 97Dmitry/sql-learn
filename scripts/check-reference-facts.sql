@@ -10,6 +10,114 @@
 \set ON_ERROR_STOP on
 SET search_path TO academy, public;
 
+-- Разные уровни округления, рамка накопления и открытый конец периода.
+DO $$
+BEGIN
+    IF NOT (SELECT sum(round(x,2)) = 0.02 AND round(sum(x),2) = 0.01
+            FROM (VALUES (0.005::numeric),(0.005)) AS v(x)) THEN
+        RAISE EXCEPTION 'module-04.md#урок-01: округление строк и итога';
+    END IF;
+    IF (SELECT h FROM (SELECT n, array_agg(x) OVER (ORDER BY n ROWS UNBOUNDED PRECEDING) h
+                       FROM (VALUES (1,2),(2,NULL),(3,2)) v(n,x)) t WHERE n=2)
+           IS DISTINCT FROM ARRAY[2,NULL] THEN
+        RAISE EXCEPTION 'module-07.md#урок-03: префикс с NULL';
+    END IF;
+    BEGIN
+        PERFORM array_agg(i ORDER BY i) OVER () FROM (VALUES (1)) v(i);
+        RAISE EXCEPTION 'module-07.md#урок-03: ожидался отказ от ORDER BY внутри оконного агрегата';
+    EXCEPTION WHEN feature_not_supported THEN NULL;
+    END;
+    IF NOT (SELECT bool_and((r @> 3) = (lo = 3) AND upper_inf(r) = (lo = 3))
+            FROM (SELECT lo, int4range(lo,lead(lo) OVER (ORDER BY lo),'[)') r
+                  FROM (VALUES (1),(3)) v(lo)) t) THEN
+        RAISE EXCEPTION 'module-07.md#урок-04: граница принадлежит только следующему периоду';
+    END IF;
+END $$;
+
+-- 04.06, 05.04, 08.02: разные причины отсутствия значения и момент выбора строки.
+DO $$
+BEGIN
+    IF (SELECT range_agg(NULL::int4range)) IS NOT NULL
+       OR (SELECT range_agg('empty'::int4range)) IS DISTINCT FROM '{}'::int4multirange THEN
+        RAISE EXCEPTION 'module-04.md#урок-06: неизвестное и пустое покрытие';
+    END IF;
+    IF NOT (WITH r(k,rev,pos) AS (VALUES (1,1,5),(1,2,50)),
+                 early AS (SELECT DISTINCT ON (k) k FROM r WHERE pos<10 ORDER BY k,rev DESC),
+                 latest AS (SELECT DISTINCT ON (k) k,pos FROM r ORDER BY k,rev DESC)
+            SELECT EXISTS(SELECT FROM early) AND NOT EXISTS(SELECT FROM latest WHERE pos<10)) THEN
+        RAISE EXCEPTION 'module-05.md#урок-04: отбор кандидатов и фильтр выбранной версии';
+    END IF;
+    IF jsonb_set_lax('{}','{k}',NULL) IS DISTINCT FROM '{"k":null}'::jsonb
+       OR jsonb_set_lax('{"k":0}','{k}',NULL,true,'delete_key') IS DISTINCT FROM '{}'::jsonb
+       OR jsonb_set_lax('{}','{k}','0'::jsonb,true,'delete_key') IS DISTINCT FROM '{"k":0}'::jsonb
+       OR jsonb_set_lax('{}','{k}','null'::jsonb,true,'delete_key') IS DISTINCT FROM '{"k":null}'::jsonb
+       OR jsonb_set_lax('{"k":0}','{k}',NULL,true,'return_target') IS DISTINCT FROM '{"k":0}'::jsonb THEN
+        RAISE EXCEPTION 'module-08.md#урок-02: обработка SQL-NULL при записи JSON';
+    END IF;
+END $$;
+
+-- 08.01, 09.01: присвоение проверяется отдельно в check-lecture-labs.py.
+DO $$
+BEGIN
+    IF 'дома'::varchar(3) <> 'дом' OR (-0.004)::numeric(4,2) <> 0
+       OR NOT ('NaN'::numeric(4,2) >= 0) OR 'NaN'::numeric(4,2) BETWEEN 0 AND 99.99 THEN
+        RAISE EXCEPTION '08.01, 09.01: приведение, округление и верхняя граница';
+    END IF;
+    BEGIN
+        PERFORM 99.995::numeric(4,2);
+        RAISE EXCEPTION '08.01: ожидалось переполнение после округления';
+    EXCEPTION WHEN numeric_value_out_of_range THEN NULL;
+    END;
+END $$;
+
+-- 11.03: направление обоих ключей меняется совместно. План от размера таблицы не фиксируем.
+DO $$
+BEGIN
+    IF (SELECT array_agg(order_id ORDER BY created_at DESC, order_id DESC)
+        FROM orders WHERE user_id=8 AND created_at < timestamptz '2024-04-01 00:00+00')
+        [1:2] IS DISTINCT FROM ARRAY[28,27]::bigint[] THEN
+        RAISE EXCEPTION '11.03: две последние строки на границе выбора';
+    END IF;
+END $$;
+
+-- 12.03: различаем неизвестность из-за каждой из сторон и пустой вход.
+DO $$
+BEGIN
+    IF (3 NOT IN (1,2,NULL)) IS NOT NULL
+       OR (3 NOT IN (1,2)) IS NOT TRUE
+       OR (NULL::int NOT IN (1,2)) IS NOT NULL
+       OR (NULL::int NOT IN (SELECT 1 WHERE false)) IS NOT TRUE THEN
+        RAISE EXCEPTION '12.03: NOT IN при NULL слева, справа или пустом подзапросе';
+    END IF;
+END $$;
+
+-- 15.02, 15.07: никаких обращений к nextval и зависимости от конкретных OID.
+DO $$
+BEGIN
+    IF pg_get_serial_sequence('academy.products','product_id') IS NULL
+       OR pg_get_serial_sequence('academy.products','rating') IS NOT NULL THEN
+        RAISE EXCEPTION '15.02: связь столбца с последовательностью';
+    END IF;
+    IF NOT (SELECT count(*) = 2 AND count(DISTINCT atttypid) = 1 AND count(DISTINCT atttypmod) = 2
+            FROM pg_attribute WHERE attrelid = 'academy.products'::regclass
+            AND NOT attisdropped AND attname IN ('price','rating')) THEN
+        RAISE EXCEPTION '15.07: один тип с разными модификаторами';
+    END IF;
+END $$;
+
+-- 14.02: не закрепляем способ подключения разработчика к серверу.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT FROM pg_catalog.pg_stat_ssl
+        WHERE pid = pg_backend_pid()
+          AND ((ssl IS FALSE AND version IS NULL AND cipher IS NULL)
+            OR (ssl IS TRUE AND version IS NOT NULL AND cipher IS NOT NULL))
+    ) THEN
+        RAISE EXCEPTION 'module-14.md#урок-02: не виден собственный сеанс или расходятся сведения TLS';
+    END IF;
+END $$;
+
 -- ---------------------------------------------------------------------------
 -- ordering.md :: Порядок значений внутри типа
 -- ---------------------------------------------------------------------------

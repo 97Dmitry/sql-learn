@@ -10,6 +10,8 @@
 - [PostgreSQL 18 · `auth-password`](https://www.postgresql.org/docs/18/auth-password.html)
 - [PostgreSQL 18 · `auth-peer`](https://www.postgresql.org/docs/18/auth-peer.html)
 - [PostgreSQL 18 · `ssl-tcp`](https://www.postgresql.org/docs/18/ssl-tcp.html)
+- [PostgreSQL 18 · `pg_stat_ssl` и видимость статистики](https://www.postgresql.org/docs/18/monitoring-stats.html#MONITORING-PG-STAT-SSL-VIEW)
+- [PostgreSQL 18 · определения системных представлений](https://github.com/postgres/postgres/blob/REL_18_STABLE/src/backend/catalog/system_views.sql)
 - [PostgreSQL 18 · `libpq-ssl`](https://www.postgresql.org/docs/18/libpq-ssl.html)
 - [PostgreSQL 18 · `libpq-pgservice`](https://www.postgresql.org/docs/18/libpq-pgservice.html)
 - [PostgreSQL 18 · `libpq-pgpass`](https://www.postgresql.org/docs/18/libpq-pgpass.html)

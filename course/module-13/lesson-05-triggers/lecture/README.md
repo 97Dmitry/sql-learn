@@ -7,8 +7,10 @@
 1. [Цель и границы](00-orientation.md)
 2. [Когда и сколько раз срабатывает триггер](01-events.md)
 3. [Согласованный журнал двух образов](02-history.md)
-4. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
-5. [Чтение и источники](91-further-reading.md#long-read)
+4. [Как отклонить цикл при записи](03-forest.md)
+5. [Событие в таблице и уведомление из триггера](04-signal.md)
+6. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
+7. [Чтение и источники](91-further-reading.md#long-read)
 
 Проверяемые выборки даны для PostgreSQL 18, `sql_student`, `search_path = pg_catalog, academy`, `TimeZone = UTC`. Под ними — вывод в порядке столбцов: `│` разделяет поля, `∅` означает SQL-`NULL`, `t` / `f` — логические значения.
 

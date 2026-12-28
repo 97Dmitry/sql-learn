@@ -7,7 +7,7 @@
 1. [Цель и границы](00-orientation.md)
 2. [Что меняет номер версии](01-versions.md)
 3. [Сравнение путей перехода](02-paths.md)
-4. [Что проверять после переноса](03-validate.md)
+4. [Что проверять после переноса](03-validate.md) · [договор между типом и клиентом](03-validate.md#договор-между-типом-и-клиентом)
 5. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
 6. [Чтение и источники](91-further-reading.md#long-read)
 

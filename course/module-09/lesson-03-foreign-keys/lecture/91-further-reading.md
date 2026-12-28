@@ -7,6 +7,7 @@
 ## Sources
 
 - [PostgreSQL 18 · `ddl-constraints`](https://www.postgresql.org/docs/18/ddl-constraints.html)
+- [PostgreSQL 18 · Рекурсивный запрос и обнаружение циклов](https://www.postgresql.org/docs/18/queries-with.html#QUERIES-WITH-CYCLE)
 - [PostgreSQL 18 · `sql-createtable`](https://www.postgresql.org/docs/18/sql-createtable.html)
 - [PostgreSQL 18 · `sql-set-constraints`](https://www.postgresql.org/docs/18/sql-set-constraints.html)
 - [PostgreSQL 18 · `catalog-pg-constraint`](https://www.postgresql.org/docs/18/catalog-pg-constraint.html)

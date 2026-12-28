@@ -445,6 +445,11 @@ DECLARE
         ['09', 'преобразование к целому теряет различия в двух парах строк', '2',
          $q$SELECT count(*) FROM (SELECT code::int FROM (VALUES ('07'),('7'),('01'),('1')) v(code)
            GROUP BY code::int HAVING count(DISTINCT code)>1) t$q$],
+        ['09', '09.06: совпадение цены и расхождения обоих знаков в позициях заказов', '2',
+         'SELECT least(count(*) FILTER (WHERE unit_price=price),
+                       count(*) FILTER (WHERE unit_price>price),
+                       count(*) FILTER (WHERE unit_price<price))
+          FROM order_items JOIN products USING (product_id)'],
         ['09', 'контроль 09.06: разница между продажей и каталогом обоих знаков', '2',
          'SELECT count(DISTINCT sign((sold-now_price)*qty))
           FROM (VALUES (1,7,2,15,10),(2,8,3,8,10),(3,7,1,10,10)) v(id,product,qty,sold,now_price)

@@ -9,14 +9,19 @@
 Сравни версии, требования и происхождение. `superuser` и `trusted` в описании версии читаются вместе: доверенное расширение может устанавливать обычная роль с нужными правами, включая `CREATE` в базе. Это не гарантия безопасности любого поставщика или схемы. Смотри `requires`, `relocatable`, `schema` и отдельные требования библиотек.
 
 ```sql
-SELECT a.name, a.default_version, a.installed_version, v.trusted, v.requires
+SELECT a.name, a.default_version, a.installed_version, v.superuser, v.trusted, v.requires,
+       has_database_privilege(current_database(), 'CREATE') AS can_create_in_db
 FROM pg_available_extensions a JOIN pg_available_extension_versions v
   ON v.name=a.name AND v.version=a.default_version
-WHERE a.name IN ('plpgsql','postgres_fdw','pg_trgm','pg_stat_statements')
+WHERE a.name IN ('plpgsql','postgres_fdw','btree_gist','pg_trgm','pg_stat_statements')
 ORDER BY a.name;
 ```
 
 ## Core Examples
+
+На чистом серверном стенде PostgreSQL 18.7 для `btree_gist` и `pg_trgm` нашлись описания версий с `superuser = true` и `trusted = true`; у обоих `installed_version` был `NULL`. У `sql_student` нет `CREATE` в базе. Возможность создавать таблицы в `sandbox` даёт право на действия в конкретной схеме, но не даёт этого права в базе. Приложенные пакеты и вывод каталога в другой сборке, в том числе в PGlite, могут отличаться.
+
+Вернись к [ограничению непересечения](../../../module-09/lesson-04-exclusion/lecture/README.md). Для одного диапазона GiST уже поддерживает `&&`. Для пары «целочисленный номер зала равен **и** интервалы пересекаются» тому же индексу нужен класс операторов GiST для равенства целых. Его предоставляет `btree_gist`. Проверь регистрацию в целевой базе и доступность требуемого класса до применения DDL. Та же развилка возникает у [поиска по триграммам](../../../module-11/lesson-05-full-text/lecture/README.md): наличие GIN в ядре само по себе не предоставляет `gin_trgm_ops`.
 
 <!-- check:read -->
 ```sql
@@ -36,6 +41,7 @@ plpgsql │ pg_catalog │ f
 | --- | --- | --- |
 | Накопительные метрики запросов | `pg_stat_statements` | предварительная загрузка, история сбросов и права |
 | Подстрока и похожий текст | `pg_trgm` | качество зависит от извлекаемых триграмм и запроса |
+| Равенство целых и пересечение диапазонов в одном `EXCLUDE USING gist` | `btree_gist` | требуется поддержка каждого оператора выбранным классом |
 | Скалярный ключ вместе с инвертированным поиском | `btree_gin` | не обеспечивает уникальность, не дает обычного упорядоченного прохода B-tree |
 | Обработка криптографических данных | `pgcrypto` | границы доверия сервера и канал передачи проверяются отдельно |
 | Специальные варианты UUID | `uuid-ossp` | для случайного v4 и упорядоченного по времени v7 в PG18 есть функции ядра |

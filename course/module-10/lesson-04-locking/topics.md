@@ -8,6 +8,7 @@
 
 - [Что с чем несовместимо](lecture/01-conflicts.md)
 - [Ожидание, пропуск и аренда](lecture/02-work.md)
+- [Ожидания при проверке ограничений](lecture/03-constraints.md): ссылка и удаление, пересечение броней
 
 ## Adjacent Concepts
 

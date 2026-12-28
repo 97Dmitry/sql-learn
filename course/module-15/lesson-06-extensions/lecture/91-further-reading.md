@@ -15,6 +15,7 @@
 - [PostgreSQL 18 · `sql-createforeigntable`](https://www.postgresql.org/docs/18/sql-createforeigntable.html)
 - [PostgreSQL 18 · `pgtrgm`](https://www.postgresql.org/docs/18/pgtrgm.html)
 - [PostgreSQL 18 · `btree-gin`](https://www.postgresql.org/docs/18/btree-gin.html)
+- [PostgreSQL 18 · `btree_gist`](https://www.postgresql.org/docs/18/btree-gist.html)
 - [PostgreSQL 18 · `pgcrypto`](https://www.postgresql.org/docs/18/pgcrypto.html)
 - [PostgreSQL 18 · `uuid-ossp`](https://www.postgresql.org/docs/18/uuid-ossp.html)
 - [PostgreSQL 18 · `functions-uuid`](https://www.postgresql.org/docs/18/functions-uuid.html)

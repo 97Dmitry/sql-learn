@@ -27,6 +27,8 @@
 
 - [Когда и сколько раз срабатывает триггер](../module-13/lesson-05-triggers/lecture/01-events.md) — `FOR EACH STATEMENT` срабатывает и при нуле затронутых строк; у `FOR EACH ROW` тогда нет вызовов.
 - [Согласованный журнал двух образов](../module-13/lesson-05-triggers/lecture/02-history.md) — `AFTER UPDATE … WHEN (OLD.x IS DISTINCT FROM NEW.x)` различает обе смены между известным и неизвестным значениями.
+- [Как отклонить цикл при записи](../module-13/lesson-05-triggers/lecture/03-forest.md) — `40001`: повторить всю транзакцию; `23514` с `acyclic_parent` в этом опыте: предложенное ребро замыкает цикл.
+- [Событие в таблице и уведомление из триггера](../module-13/lesson-05-triggers/lecture/04-signal.md) — `COMMIT` подписки → первое чтение → повторное чтение по сигналу и после переподключения.
 
 ## Урок 06
 

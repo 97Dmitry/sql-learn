@@ -7,8 +7,9 @@
 1. [Цель и границы](00-orientation.md)
 2. [Порядок аргументов и разделители](01-ordered-input.md)
 3. [Формат документа и пустой список](02-empty-list.md)
-4. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
-5. [Чтение и источники](91-further-reading.md#long-read)
+4. [Покрытие по группам и разрывы](03-coverage.md#logical-model)
+5. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
+6. [Чтение и источники](91-further-reading.md#long-read)
 
 Проверяемые выборки даны для PostgreSQL 18, `sql_student`, `search_path = pg_catalog, academy`, `TimeZone = UTC`. Под ними — вывод в порядке столбцов: `│` разделяет поля, `∅` означает SQL-`NULL`, `t` / `f` — логические значения.
 

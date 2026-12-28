@@ -8,6 +8,7 @@
 
 - [От сокета до первой записи](lecture/01-routing.md)
 - [Профиль клиента и емкость пула](lecture/02-client.md)
+- [Какой участок соединения видит сервер](lecture/03-transport.md)
 
 ## Adjacent Concepts
 

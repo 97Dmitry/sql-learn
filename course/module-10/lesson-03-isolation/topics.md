@@ -8,6 +8,7 @@
 
 - [Границы чтения](lecture/01-snapshots.md)
 - [Перекос записи и потерянное обновление](lecture/02-decisions.md)
+- [Что увидит запись после ожидания](lecture/03-recheck.md): ревизия, история, `ON CONFLICT` и `MERGE`
 
 ## Adjacent Concepts
 

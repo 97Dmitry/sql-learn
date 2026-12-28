@@ -16,7 +16,7 @@
 
 ## Explicitly Deferred
 
-Соединение по времени — 03.04; объединение многих строк агрегатом `range_agg` — 04; запрет перекрытия через `EXCLUDE` — 09; GiST — 11.
+Соединение по времени — 03.04; `range_agg` по группам и проверка непрерывного покрытия — [04.06](../../module-04/lesson-06-collections/lecture/03-coverage.md); запрет перекрытия через `EXCLUDE` — 09; GiST — 11.
 
 ## Persistent Risk Areas
 

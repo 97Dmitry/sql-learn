@@ -11,6 +11,7 @@
 ## Урок 02
 
 - [Логическое восстановление и зависимости](../module-15/lesson-02-backups/lecture/01-logical.md) — `pg_dump` работает с одной базой; роли и табличные пространства относятся к глобальным объектам кластера.
+- [Первое значение после переноса](../module-15/lesson-02-backups/lecture/01-logical.md#состояние-последовательности-после-переноса) — Без конкуренции, кэша сверх единицы и выхода за границы: `is_called = false` → `last_value`, `true` → `last_value + increment_by`.
 - [Базовая копия и непрерывность журнала](../module-15/lesson-02-backups/lecture/02-physical.md) — Физическая копия относится ко всему кластеру; воспроизведение требует непрерывного WAL нужной истории от требуемой позиции базовой копии до цели.
 - [Выбор точки и проверка возврата](../module-15/lesson-02-backups/lecture/03-recovery.md) — `recovery_target_inclusive` управляет включением пограничной транзакции для цели по времени, идентификатору транзакции или LSN.
 
@@ -35,6 +36,7 @@
 ## Урок 06
 
 - [Что именно установлено](../module-15/lesson-06-extensions/lecture/01-lifecycle.md) — `pg_available_extensions` показывает найденные описания, `pg_extension` — зарегистрированные расширения текущей базы.
+- [Полномочия для установки](../module-15/lesson-06-extensions/lecture/01-lifecycle.md#core-examples) — Для доверенного расширения вроде `btree_gist` обычной роли требуется `CREATE` в базе; `CREATE` в схеме этого права не даёт.
 - [Удаленное чтение и согласованность](../module-15/lesson-06-extensions/lecture/02-foreign.md) — `postgres_fdw` при локальном `READ COMMITTED` использует удаленный `REPEATABLE READ`; общий снимок для разных серверов этим не создается.
 - [География и временные ряды](../module-15/lesson-06-extensions/lecture/03-specialized.md) — Для `ST_DWithin` расстояние `geography` измеряется в метрах, `geometry` — в единицах системы координат.
 
@@ -43,6 +45,7 @@
 - [Что меняет номер версии](../module-15/lesson-07-upgrades/lecture/01-versions.md) — Начиная с PostgreSQL 10 основная версия — первая часть номера; для ветви 18 диапазон `server_version_num` от `180000` до `189999`.
 - [Сравнение путей перехода](../module-15/lesson-07-upgrades/lecture/02-paths.md) — `pg_upgrade --check` проверяет известные условия перехода; результаты прикладных запросов, время переноса и готовность отката проверяют репетицией.
 - [Что проверять после переноса](../module-15/lesson-07-upgrades/lecture/03-validate.md) — В PostgreSQL 18 `pg_upgrade` переносит большую часть статистики планировщика; недостающие сведения и расширенную статистику надо проверить отдельно.
+- [Описание составного типа](../module-15/lesson-07-upgrades/lecture/03-validate.md#договор-между-типом-и-клиентом) — В `pg_attribute` оставь `attnum > 0 AND NOT attisdropped`, порядок по `attnum`, тип с модификатором через `format_type(atttypid,atttypmod)`.
 
 ## Урок 08
 

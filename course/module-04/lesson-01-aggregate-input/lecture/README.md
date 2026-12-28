@@ -6,7 +6,7 @@
 
 1. [Цель и границы](00-orientation.md)
 2. [Пустой вход и известные значения](01-null-input.md)
-3. [Единицы, тип результата и веса](02-measures.md)
+3. [Единицы, тип результата и веса](02-measures.md) · [на каком шаге округлять](02-measures.md#на-каком-шаге-округлять)
 4. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
 5. [Чтение и источники](91-further-reading.md#long-read)
 

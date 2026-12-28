@@ -8,6 +8,7 @@
 
 - [Интерфейс вложенной выборки](lecture/01-namespace.md)
 - [Независимые факты и сохранение ключа](lecture/02-independent.md)
+- [Одна версия события перед сборкой списка](lecture/03-revisions.md)
 
 ## Adjacent Concepts
 

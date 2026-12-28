@@ -159,6 +159,7 @@
 
 - [04.01 · Пустой вход и известные значения](module-04/lesson-01-aggregate-input/lecture/01-null-input.md) — `count`, `sum`, `avg`, `min`, `max`, `bool_and`, `every`, `bool_or`
 - [04.01 · Единицы, тип результата и веса](module-04/lesson-01-aggregate-input/lecture/02-measures.md) — `numeric`, `avg`
+- [04.01 · Округление строк и итога](module-04/lesson-01-aggregate-input/lecture/02-measures.md#на-каком-шаге-округлять) — `sum`, `round`, `double precision`
 - [04.02 · Эквивалентность строк и вычисляемые ключи](module-04/lesson-02-group-by/lecture/01-keys.md) — `GROUP BY`
 - [04.02 · Функциональная зависимость и детальность](module-04/lesson-02-group-by/lecture/02-dependencies.md) — `PRIMARY KEY`
 - [04.03 · Состав наблюдений и допуск группы](module-04/lesson-03-having/lecture/01-population.md) — `WHERE`, `HAVING`
@@ -169,6 +170,7 @@
 - [04.05 · Маска уровня и реальные пропуски](module-04/lesson-05-grouping-sets/lecture/02-masks.md) — `GROUPING`
 - [04.06 · Порядок аргументов и разделители](module-04/lesson-06-collections/lecture/01-ordered-input.md) — `array_agg`, `string_agg`, `ORDER BY`, `json_agg`, `json_object_agg`, `jsonb_object_agg`, `jsonb_object_agg_unique`
 - [04.06 · Формат документа и пустой список](module-04/lesson-06-collections/lecture/02-empty-list.md) — `jsonb_agg`, `FILTER`
+- [04.06 · Покрытие по группам и разрывы](module-04/lesson-06-collections/lecture/03-coverage.md) — `range_agg`, `range_intersect_agg`, `@>`, `empty`
 - [04.07 · Порядковые статистики и интерполяция](module-04/lesson-07-statistics/lecture/01-quantiles.md) — `percentile_cont`, `percentile_disc`, `mode`
 - [04.07 · Разброс, ковариация и корреляция](module-04/lesson-07-statistics/lecture/02-dispersion.md) — `stddev`, `var_pop`, `var_samp`, `corr`, `covar_pop`, `covar_samp`, `regr_count`
 
@@ -182,6 +184,7 @@
 - [05.03 · Все участники и отсутствие нарушений](module-05/lesson-03-exists/lecture/02-universality.md) — `NOT EXISTS`
 - [05.04 · Интерфейс вложенной выборки](module-05/lesson-04-derived-tables/lecture/01-namespace.md) — `FROM`, `AS`
 - [05.04 · Независимые факты и сохранение ключа](module-05/lesson-04-derived-tables/lecture/02-independent.md) — `JOIN`, `GROUP BY`
+- [05.04 · Одна версия события перед сборкой списка](module-05/lesson-04-derived-tables/lecture/03-revisions.md) — `DISTINCT ON`, `array_agg`, фильтр до и после выбора версии
 - [05.05 · Видимость и мощность зависимого источника](module-05/lesson-05-lateral/lecture/01-scope.md) — `LATERAL`, `LEFT JOIN`
 - [05.05 · Чей предел и чьи ничьи](module-05/lesson-05-lateral/lecture/02-selection.md) — `LIMIT`, `FETCH WITH TIES`
 - [05.06 · Арифметика кратностей](module-05/lesson-06-set-operations/lecture/01-counts.md) — `UNION`, `INTERSECT`, `EXCEPT`, `ALL`
@@ -209,8 +212,10 @@
 - [07.02 · Ровно столько строк или все победители](module-07/lesson-02-ranking/lecture/01-peers.md) — `row_number`, `rank`, `dense_rank`
 - [07.02 · Позиция в распределении и корзины](module-07/lesson-02-ranking/lecture/02-distribution.md) — `ntile`, `percent_rank`, `cume_dist`
 - [07.03 · Три единицы отсчета](module-07/lesson-03-frames/lecture/01-units.md) — `ROWS`, `GROUPS`, `RANGE`
+- [07.03 · Накопление списка](module-07/lesson-03-frames/lecture/01-units.md#список-с-начала-истории) — `array_agg` и `OVER`
 - [07.03 · Кого исключить после выбора границ](module-07/lesson-03-frames/lecture/02-exclusions.md) — `EXCLUDE`
 - [07.04 · Смещение относительно текущей позиции](module-07/lesson-04-navigation/lecture/01-offsets.md) — `lag`, `lead`
+- [07.04 · Из версий в периоды действия](module-07/lesson-04-navigation/lecture/01-offsets.md#из-версий-в-периоды-действия) — `lead`, `daterange`, `DISTINCT ON`
 - [07.04 · Край рамки и край всей истории](module-07/lesson-04-navigation/lecture/02-endpoints.md) — `first_value`, `last_value`, `nth_value`
 - [07.05 · Пошаговый итог и доля](module-07/lesson-05-rolling-totals/lecture/01-running.md) — `sum OVER`
 - [07.05 · Окно наблюдений и календарное окно](module-07/lesson-05-rolling-totals/lecture/02-calendar.md) — `interval`, `RANGE`
@@ -224,9 +229,11 @@
 
 - [08.01 · Песочница и граница отката](module-08/lesson-01-insert/lecture/01-scope.md) — `BEGIN`, `SAVEPOINT`, `ROLLBACK`
 - [08.01 · Пропуск столбца и явное значение](module-08/lesson-01-insert/lecture/02-values.md) — `INSERT`, `DEFAULT`, `IDENTITY`
+- [08.01 · Присвоение и явное приведение](module-08/lesson-01-insert/lecture/02-values.md#присвоение-и-явное-приведение) — `varchar(n)`, `numeric(p,s)`, `22001`, `22003`, `42804`
 - [08.01 · Поток строк и владение номером](module-08/lesson-01-insert/lecture/03-source.md) — `INSERT SELECT`
 - [08.02 · Одновременное присваивание](module-08/lesson-02-update/lecture/01-set.md) — `UPDATE SET`
 - [08.02 · Одна цель и несколько событий](module-08/lesson-02-update/lecture/02-source.md) — `UPDATE FROM`
+- [08.02 · Запись по пути в документе](module-08/lesson-02-update/lecture/03-json-path.md) — `UPDATE`, `jsonb_set`, `jsonb_set_lax`, `#>`, `IS DISTINCT FROM`
 - [08.03 · Множество удаляемых ключей](module-08/lesson-03-delete/lecture/01-targets.md) — `DELETE USING`
 - [08.03 · Выбор действия и граница таблицы](module-08/lesson-03-delete/lecture/02-truncate.md) — `TRUNCATE`, `CASCADE`
 - [08.04 · Старое и новое состояние](module-08/lesson-04-returning/lecture/01-versions.md) — `RETURNING`, `OLD`, `NEW`
@@ -242,6 +249,7 @@
 ## 09. Схема и проектирование
 
 - [09.01 · Происхождение значения](module-09/lesson-01-table-definition/lecture/01-definitions.md) — `CREATE TABLE`, `DEFAULT`
+- [09.01 · Ограничения денежной суммы](module-09/lesson-01-table-definition/lecture/01-definitions.md#ограничения-денежной-суммы) — `numeric`, `NaN`, `CHECK`, потеря точности
 - [09.01 · Номер, последовательность и ключ](module-09/lesson-01-table-definition/lecture/02-identity.md) — `IDENTITY`, `serial`
 - [09.01 · Хранимое и виртуальное вычисление](module-09/lesson-01-table-definition/lecture/03-generated.md) — `GENERATED`, `STORED`, `VIRTUAL`
 - [09.02 · Предикат для одной строки](module-09/lesson-02-constraints/lecture/01-checks.md) — `NOT NULL`, `CHECK`
@@ -249,6 +257,7 @@
 - [09.03 · На что ссылается строка](module-09/lesson-03-foreign-keys/lecture/01-target.md) — `FOREIGN KEY`, `REFERENCES`
 - [09.03 · Действие на стороне родителя](module-09/lesson-03-foreign-keys/lecture/02-actions.md) — `ON DELETE`, `ON UPDATE`
 - [09.03 · Что значит отложить проверку](module-09/lesson-03-foreign-keys/lecture/03-timing.md) — `DEFERRABLE`, `INITIALLY DEFERRED`
+- [09.03 · Почему ссылка на родителя допускает цикл](module-09/lesson-03-foreign-keys/lecture/04-parent.md) — самоссылка, достижимость, `WITH RECURSIVE`, `UNION`
 - [09.04 · Что значит конфликт](module-09/lesson-04-exclusion/lecture/01-invariants.md) — `EXCLUDE`, `GiST`
 - [09.04 · Ресурс и покрытие во времени](module-09/lesson-04-exclusion/lecture/02-temporal.md) — `WITHOUT OVERLAPS`, `PERIOD`
 - [09.05 · Три разных цены изменения](module-09/lesson-05-schema-evolution/lecture/01-defaults.md) — `ALTER TABLE`, `DEFAULT`
@@ -272,8 +281,10 @@
 - [10.02 · Опыт с двумя снимками](module-10/lesson-02-mvcc/lecture/02-snapshot.md) — `snapshot`
 - [10.03 · Границы чтения](module-10/lesson-03-isolation/lecture/01-snapshots.md) — `READ UNCOMMITTED`, `READ COMMITTED`, `REPEATABLE READ`
 - [10.03 · Перекос записи и потерянное обновление](module-10/lesson-03-isolation/lecture/02-decisions.md) — `SERIALIZABLE`, `SSI`, `40001`
+- [10.03 · Что увидит запись после ожидания](module-10/lesson-03-isolation/lecture/03-recheck.md) — проверка версии, история, `ON CONFLICT`, `MERGE`, `23505`
 - [10.04 · Что с чем несовместимо](module-10/lesson-04-locking/lecture/01-conflicts.md) — `FOR UPDATE`, `FOR SHARE`, `LOCK`
 - [10.04 · Ожидание, пропуск и аренда](module-10/lesson-04-locking/lecture/02-work.md) — `NOWAIT`, `SKIP LOCKED`
+- [10.04 · Ожидания при проверке ограничений](module-10/lesson-04-locking/lecture/03-constraints.md) — `FOREIGN KEY`, `EXCLUDE`, `23503`, `23P01`
 - [10.05 · Почему ожидание не заканчивается](module-10/lesson-05-deadlocks/lecture/01-cycle.md) — `deadlock`, `40P01`
 - [10.05 · Четыре разных ограничения времени](module-10/lesson-05-deadlocks/lecture/02-limits.md) — `lock_timeout`, `statement_timeout`
 - [10.06 · Возраст и состояние](module-10/lesson-06-observation/lecture/01-activity.md) — `pg_stat_activity`
@@ -290,6 +301,7 @@
 - [11.02 · Путь к упорядоченному диапазону](module-11/lesson-02-btree-order/lecture/01-tree.md) — `B-tree`, `ASC`, `DESC`
 - [11.02 · Ключ, полезная нагрузка и видимость](module-11/lesson-02-btree-order/lecture/02-covering.md) — `INCLUDE`, `Index Only Scan`
 - [11.03 · Порядок ключей и повторный поиск](module-11/lesson-03-index-keys/lecture/01-prefix.md) — `skip scan`
+- [11.03 · Поиск последней строки для каждого ключа](module-11/lesson-03-index-keys/lecture/01-prefix.md#поиск-последней-строки-для-каждого-ключа) — `LATERAL`, `ORDER BY`, `LIMIT`, `INCLUDE`
 - [11.03 · Когда достаточно части строк](module-11/lesson-03-index-keys/lecture/02-predicate.md) — `partial index`
 - [11.03 · По какому значению сравнивать](module-11/lesson-03-index-keys/lecture/03-expression.md) — `expression index`, `lower`
 - [11.04 · Обратное отображение элементов](module-11/lesson-04-access-methods/lecture/01-inverted.md) — `GIN`, `jsonb`
@@ -308,8 +320,11 @@
 - [12.02 · Как читать родителя и повторный вызов](module-12/lesson-02-explain/lecture/01-tree.md) — `EXPLAIN ANALYZE`, `loops`
 - [12.02 · Какие расходы попадают в измерение](module-12/lesson-02-explain/lecture/02-measurements.md) — `BUFFERS`, `TIMING`, `SERIALIZE`
 - [12.03 · Пути доступа и места фильтрации](module-12/lesson-03-operators/lecture/01-scans.md) — `Seq Scan`, `Bitmap Heap Scan`
-- [12.03 · Как исполнитель соединяет потоки](module-12/lesson-03-operators/lecture/02-joins.md) — `Nested Loop`, `Hash Join`, `Merge Join`, `Memoize`
-- [12.03 · Сортировка, группировка и окна](module-12/lesson-03-operators/lecture/03-order.md) — `Sort`, `HashAggregate`, `WindowAgg`
+- [12.03 · Как исполнитель соединяет потоки](module-12/lesson-03-operators/lecture/02-joins.md) — `Nested Loop`, `Hash Join`, `Merge Join`, `Memoize`, [параметр `LATERAL`](module-12/lesson-03-operators/lecture/02-joins.md#параметр-внутреннего-поиска)
+- [12.03 · Сортировка, группировка и окна](module-12/lesson-03-operators/lecture/03-order.md) — `Sort`, `HashAggregate`, `GroupAggregate`, `MixedAggregate`, `HAVING`, `WindowAgg`
+- [12.03 · Как планировщик выбирает порядок соединений](module-12/lesson-03-operators/lecture/04-join-order.md) — `join_collapse_limit`, `from_collapse_limit`
+- [12.03 · Подзапрос в дереве выполнения](module-12/lesson-03-operators/lecture/05-subplans.md) — `InitPlan`, `SubPlan`, `hashed SubPlan`, `Semi Join`, `Anti Join`
+- [12.03 · Повторы, множества и рабочая таблица](module-12/lesson-03-operators/lecture/06-set-plans.md) — `Unique`, `Append`, `HashSetOp`, `Recursive Union`, `WorkTable Scan`
 - [12.04 · Когда разбиение условия меняет ответ](module-12/lesson-04-rewrites/lecture/01-equivalence.md) — `OR`, `UNION ALL`
 - [12.04 · Сравнимые выражения и известность значения](module-12/lesson-04-rewrites/lecture/02-access.md) — `PREPARE`, `GENERIC_PLAN`
 - [12.05 · Зависимые условия в одной таблице](module-12/lesson-05-tuning/lecture/01-multivariate.md) — `CREATE STATISTICS`
@@ -332,6 +347,8 @@
 - [13.04 · Право завершить транзакцию](module-13/lesson-04-procedures/lecture/02-boundaries.md) — `COMMIT`, `ROLLBACK`
 - [13.05 · Когда и сколько раз срабатывает триггер](module-13/lesson-05-triggers/lecture/01-events.md) — `CREATE TRIGGER`, `BEFORE`, `AFTER`, `INSTEAD OF`
 - [13.05 · Согласованный журнал двух образов](module-13/lesson-05-triggers/lecture/02-history.md) — `OLD`, `NEW`
+- [13.05 · Как отклонить цикл при записи](module-13/lesson-05-triggers/lecture/03-forest.md) — `AFTER STATEMENT`, `SERIALIZABLE`, `40001`, `23514`
+- [13.05 · Событие в таблице и уведомление из триггера](module-13/lesson-05-triggers/lecture/04-signal.md) — `PERFORM pg_notify`, `LISTEN`, `UNLISTEN`, фиксация и повторное чтение
 - [13.06 · Позиция и время жизни курсора](module-13/lesson-06-cursors/lecture/01-portal.md) — `CURSOR`, `FETCH`, `MOVE`
 - [13.06 · Обработка на стороне сервера](module-13/lesson-06-cursors/lecture/02-loops.md) — `FOR`, `refcursor`
 - [13.07 · Значения, имена и фрагменты синтаксиса](module-13/lesson-07-safe-functions/lecture/01-names.md) — `EXECUTE`, `format`, `USING`
@@ -343,6 +360,7 @@
 - [14.01 · Цепочка разрешений и права по умолчанию](module-14/lesson-01-roles/lecture/02-object-rights.md) — `GRANT`, `REVOKE`, `ALTER DEFAULT PRIVILEGES`
 - [14.02 · От сокета до первой записи](module-14/lesson-02-connections/lecture/01-routing.md) — `pg_hba.conf`, `SCRAM`
 - [14.02 · Профиль клиента и емкость пула](module-14/lesson-02-connections/lecture/02-client.md) — `TLS`, `sslmode`, `pg_service`
+- [14.02 · Какой участок соединения видит сервер](module-14/lesson-02-connections/lecture/03-transport.md) — `pg_stat_ssl`, `pg_stat_gssapi`, PID и видимость соединения
 - [14.03 · Две проверки одной строки](module-14/lesson-03-row-security/lecture/01-policies.md) — `RLS`, `CREATE POLICY`, `WITH CHECK`
 - [14.03 · Проверка от лица обычного исполнителя](module-14/lesson-03-row-security/lecture/02-owner.md) — `FORCE ROW LEVEL SECURITY`, `BYPASSRLS`
 - [14.04 · Уровни, применение и возврат](module-14/lesson-04-configuration/lecture/01-source.md) — `pg_settings`, `reload`, `current_setting`, `pg_size_bytes`
@@ -362,6 +380,7 @@
 - [15.01 · Где именно ждет фиксация](module-15/lesson-01-wal-durability/lecture/02-guarantees.md) — `synchronous_commit`
 - [15.01 · Контрольные точки и объем журнала](module-15/lesson-01-wal-durability/lecture/03-checkpoints.md) — `checkpoint`
 - [15.02 · Логическое восстановление и зависимости](module-15/lesson-02-backups/lecture/01-logical.md) — `pg_dump`, `pg_restore`
+- [15.02 · Состояние последовательности после переноса](module-15/lesson-02-backups/lecture/01-logical.md#состояние-последовательности-после-переноса) — `pg_get_serial_sequence`, `pg_sequences`, `last_value`, `is_called`, `CACHE`
 - [15.02 · Базовая копия и непрерывность журнала](module-15/lesson-02-backups/lecture/02-physical.md) — `pg_basebackup`, `pg_verifybackup`
 - [15.02 · Выбор точки и проверка возврата](module-15/lesson-02-backups/lecture/03-recovery.md) — `PITR`, `restore_command`
 - [15.03 · Поток и воспроизведение](module-15/lesson-03-replication/lecture/01-streaming.md) — `streaming replication`
@@ -373,12 +392,13 @@
 - [15.05 · Ключ и граница секции](module-15/lesson-05-partitioning/lecture/01-routing.md) — `PARTITION BY`, `RANGE`, `LIST`, `HASH`
 - [15.05 · Пропуск секций и поиск внутри них](module-15/lesson-05-partitioning/lecture/02-pruning.md) — `partition pruning`
 - [15.05 · Присоединение и вывод из эксплуатации](module-15/lesson-05-partitioning/lecture/03-lifecycle.md) — `ATTACH PARTITION`, `DETACH PARTITION`
-- [15.06 · Что именно установлено](module-15/lesson-06-extensions/lecture/01-lifecycle.md) — `CREATE EXTENSION`
+- [15.06 · Что именно установлено](module-15/lesson-06-extensions/lecture/01-lifecycle.md) — `CREATE EXTENSION`, `trusted`, `btree_gist`, `pg_trgm`
 - [15.06 · Удаленное чтение и согласованность](module-15/lesson-06-extensions/lecture/02-foreign.md) — `postgres_fdw`
 - [15.06 · География и временные ряды](module-15/lesson-06-extensions/lecture/03-specialized.md) — `PostGIS`, `TimescaleDB`
 - [15.07 · Что меняет номер версии](module-15/lesson-07-upgrades/lecture/01-versions.md) — `minor`, `major`
 - [15.07 · Сравнение путей перехода](module-15/lesson-07-upgrades/lecture/02-paths.md) — `pg_upgrade`
 - [15.07 · Что проверять после переноса](module-15/lesson-07-upgrades/lecture/03-validate.md) — `vacuumdb`
+- [15.07 · Договор между типом и клиентом](module-15/lesson-07-upgrades/lecture/03-validate.md#договор-между-типом-и-клиентом) — `pg_attribute`, `pg_enum`, `format_type`, `RowDescription`, `PQftype`, `PQfmod`
 - [15.08 · Контракт финансового отчета](module-15/lesson-08-capstone/lecture/01-policy.md) — `academy`
 - [15.08 · Доказательство на независимых входах](module-15/lesson-08-capstone/lecture/02-evidence.md) — `SQL`
 - [15.08 · Воспроизводимость выпуска](module-15/lesson-08-capstone/lecture/03-delivery.md) — `RPO`, `RTO`

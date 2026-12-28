@@ -7,6 +7,7 @@
 ## Covered Now
 
 - [Три единицы отсчета](lecture/01-units.md)
+- [Оконный `array_agg` и состав накопленного списка](lecture/01-units.md#список-с-начала-истории)
 - [Кого исключить после выбора границ](lecture/02-exclusions.md)
 
 ## Adjacent Concepts

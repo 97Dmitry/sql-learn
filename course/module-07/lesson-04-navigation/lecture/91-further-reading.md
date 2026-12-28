@@ -6,6 +6,9 @@
 
 ## Sources
 
+- [PostgreSQL 18 · конструкторы и неограниченные границы](https://www.postgresql.org/docs/18/rangetypes.html)
+- [PostgreSQL 18 · обработка окон](https://www.postgresql.org/docs/18/queries-table-expressions.html#QUERIES-WINDOW)
+
 - [PostgreSQL 18 · `functions-window`](https://www.postgresql.org/docs/18/functions-window.html)
 - [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
 - [PostgreSQL 18 · `functions-datetime`](https://www.postgresql.org/docs/18/functions-datetime.html)

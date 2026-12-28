@@ -5,6 +5,7 @@
 ## Урок 01
 
 - [Происхождение значения](../module-09/lesson-01-table-definition/lecture/01-definitions.md) — `DEFAULT` действует при пропуске или явном `DEFAULT`; присвоение `NULL` передает конкретный маркер.
+- [Граница суммы](../module-09/lesson-01-table-definition/lecture/01-definitions.md#ограничения-денежной-суммы) — `CHECK` проверяет результат приведения; у `numeric` значение `NaN` проходит нижнюю границу `>= 0`.
 - [Номер, последовательность и ключ](../module-09/lesson-01-table-definition/lecture/02-identity.md) — `IDENTITY` подразумевает `NOT NULL`, но уникальность задается отдельно; `nextval` не возвращается в пул при обычном откате.
 - [Хранимое и виртуальное вычисление](../module-09/lesson-01-table-definition/lecture/03-generated.md) — В PostgreSQL 18 `VIRTUAL` по умолчанию вычисляется при чтении; `STORED` сохраняет результат при записи.
 
@@ -18,6 +19,7 @@
 - [На что ссылается строка](../module-09/lesson-03-foreign-keys/lecture/01-target.md) — Для обычной ссылки нужен подходящий неоткладываемый уникальный ключ цели; `MATCH SIMPLE` освобождает от поиска при любом пустом компоненте.
 - [Действие на стороне родителя](../module-09/lesson-03-foreign-keys/lecture/02-actions.md) — `NO ACTION` допускает отложенную проверку у `DEFERRABLE` FK; действие `RESTRICT` проверяется сразу, `CASCADE` меняет зависимые строки.
 - [Что значит отложить проверку](../module-09/lesson-03-foreign-keys/lecture/03-timing.md) — `SET CONSTRAINTS … IMMEDIATE` проверяет накопленные изменения при переключении; отложенная проверка не откладывает каскадное действие.
+- [Почему ссылка на родителя допускает цикл](../module-09/lesson-03-foreign-keys/lecture/04-parent.md) — FK проверяет наличие цели, `CHECK (parent_id <> id)` исключает петлю длины 1; длину цепочки они не ограничивают. [Запрет записи](../module-13/lesson-05-triggers/lecture/03-forest.md).
 
 ## Урок 04
 
