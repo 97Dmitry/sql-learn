@@ -88,32 +88,34 @@ go mod download
 npm ci --ignore-scripts
 npm run build
 mkdir -p bin
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o bin/sql-learn .
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o bin/sql-learn ./cmd/sql-learn
 bash ../scripts/windows-resources.sh
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o bin/sql-learn.exe .
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o bin/sql-learn.exe ./cmd/sql-learn
 ```
 
-`npm run build` собирает каталог из Markdown и SQL, сверяет контрольные данные, проверяет TypeScript и создаёт интерфейс в `web/dist` вместе с архивом лаборатории и лицензиями. Go встраивает эти файлы в исполняемый файл. Повторяй обе стадии после изменения учебных материалов или интерфейса. Идентификаторы упражнений должны оставаться стабильными между выпусками. Лицензии зависимостей открываются в настройках.
+`npm run build` собирает каталог из Markdown и SQL, сверяет контрольные данные, проверяет TypeScript и создаёт интерфейс в `cmd/sql-learn/web/dist` вместе с архивом лаборатории и лицензиями. Go встраивает эти файлы в исполняемый файл. Повторяй обе стадии после изменения учебных материалов или интерфейса. Идентификаторы упражнений должны оставаться стабильными между выпусками. Лицензии зависимостей открываются в настройках.
 
-Для значка и сведений о версии Windows нужны `rsvg-convert`, `magick` (ImageMagick 7) и MinGW-w64 с `x86_64-w64-mingw32-windres` и препроцессором GCC. Скрипт берёт [логотип](public/logo.svg) и версию из `package.json`, создаёт 10 размеров значка от 16 до 256 пикселей и файл `resource_windows_amd64.syso`. Go включает его только в сборку Windows x64. При сборке для Linux этот шаг можно пропустить.
+Для значка и сведений о версии Windows нужны `rsvg-convert`, `magick` (ImageMagick 7) и MinGW-w64 с `x86_64-w64-mingw32-windres` и препроцессором GCC. Скрипт берёт [логотип](public/logo.svg) и версию из `package.json`, создаёт 10 размеров значка от 16 до 256 пикселей и файл `cmd/sql-learn/resource_windows_amd64.syso`. Go включает его только в сборку Windows x64. При сборке для Linux этот шаг можно пропустить.
 
 ### Проверка сборки
 
 ```bash
 go vet ./...
 go test -race ./...
-SQLLEARN_TEST_BINARY="$PWD/bin/sql-learn" go test -count=1 -run TestPackagedExecutable .
+SQLLEARN_TEST_BINARY="$PWD/bin/sql-learn" go test -count=1 -run TestPackagedExecutable ./cmd/sql-learn
 npm run test:offline
 npm run test:ui
 npm run test:codex
 npm run test:examples
 ```
 
-Для трёх браузерных проверок нужен локальный Chromium. Можно передать путь через `CHROMIUM` и переопределить исполняемый файл через `TRAINER_BIN`. Тесты создают временные профили; `test:codex` использует подменный процесс для входа, проверки, пересдачи и личных уроков. `test:examples` сравнивает вывод разрешённых выборок с лекциями. Дополнительная проверка `SQLLEARN_TEST_CODEX=1 go test -count=1 -run TestInstalledCodex .` запускает установленный CLI с отдельным пустым профилем и читает каталог до входа, без отправки работ.
+`go test -race ./...` можно запускать до сборки интерфейса. Чтобы проверить обновление, дополнительно передай `SQLLEARN_PREVIOUS_BINARY` с путём к старому исполняемому файлу. `TestPackagedExecutable` создаст временный профиль старой версией и дважды откроет его новой, проверяя сохранение черновика и отклонение устаревших правок.
 
-Для интеграционной проверки Docker задай `SQLLEARN_TEST_DOCKER=1 go test -count=1 -run TestDockerLab .`. Она создаёт лабораторию в новом профиле, сверяет три сеанса, сохранение кластера при перезапуске, отказ и успешную замену тома. По окончании удаляются только созданные для теста ресурсы.
+Для трёх браузерных проверок нужен локальный Chromium. Можно передать путь через `CHROMIUM` и переопределить исполняемый файл через `TRAINER_BIN`. Тесты создают временные профили; `test:codex` использует подменный процесс для входа, проверки, пересдачи и личных уроков. `test:examples` сравнивает вывод разрешённых выборок с лекциями. Дополнительная проверка `SQLLEARN_TEST_CODEX=1 go test -count=1 -run TestInstalledCodex ./internal/codex` запускает установленный CLI с отдельным пустым профилем и читает каталог до входа, без отправки работ.
 
-Тот же путь через интерфейс, включая отказ от административного запуска, проверяется командой `SQLLEARN_TEST_DOCKER_UI=1 go test -count=1 -run TestDockerBrowser .`. Нужны собранный тренажёр, Chromium и локальный Docker. Оба теста работают с собственными временными профилями.
+Для интеграционной проверки Docker после `npm run build` задай `SQLLEARN_TEST_DOCKER=1 go test -count=1 -run TestDockerLab ./internal/lab`. Она создаёт лабораторию в новом профиле, сверяет три сеанса, сохранение кластера при перезапуске, отказ и успешную замену тома. По окончании удаляются только созданные для теста ресурсы.
+
+Тот же путь через интерфейс, включая отказ от административного запуска, проверяется командой `SQLLEARN_TEST_DOCKER_UI=1 go test -count=1 -run TestDockerBrowser ./internal/lab`. Нужны собранный тренажёр, Chromium и локальный Docker. Оба теста работают с собственными временными профилями.
 
 Из корня репозитория для сверки с [одноразовым PostgreSQL](../infra/README.md):
 

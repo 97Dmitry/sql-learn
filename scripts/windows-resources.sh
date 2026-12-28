@@ -20,5 +20,5 @@ trap 'rm -rf -- "$work"' EXIT
     "$trainer/windows/app.rc" > app.rc
   x86_64-w64-mingw32-windres -F pe-x86-64 -O coff -i app.rc -o resource.syso
 )
-mv -- "$work/resource.syso" "$trainer/resource_windows_amd64.syso"
+mv -- "$work/resource.syso" "$trainer/cmd/sql-learn/resource_windows_amd64.syso"
 echo "SQL Learn $version: подготовлены ресурсы Windows x64."

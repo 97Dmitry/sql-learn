@@ -37,3 +37,25 @@ func TestPersonalValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestPersonalCatalogRequiresOrderedParents(t *testing.T) {
+	base := testkit.Catalog(t)
+	parent := course.NextUnit(nil, "import")
+	parent.Content = testkit.Lesson(nil)
+	child := course.Unit{
+		ID: "P02", Kind: "retake", From: "P01.01", Created: 100, AttemptAt: 99,
+		Focus: []int{2}, Content: testkit.Lesson([]int{2}),
+	}
+	active, err := base.Extend([]course.Unit{parent, child})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !active.HasTask("P02.01.01") || base.HasTask("P02.01.01") {
+		t.Fatal("catalogs must stay independent")
+	}
+	for _, units := range [][]course.Unit{{parent, parent}, {child}, {child, parent}} {
+		if _, err := base.Extend(units); err == nil {
+			t.Fatal("duplicate lesson or unresolved parent accepted")
+		}
+	}
+}

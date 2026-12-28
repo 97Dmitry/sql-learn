@@ -44,7 +44,8 @@ def check_publication() -> None:
         r"|(?:^|/)(?:\.env|profile\.json|profile\.lock|\.profile-.*\.tmp|"
         r"SQL-Learn-.*\.json|sql-learn\.csv|docker-lab\.json|github-support-request\.txt)$"
         r"|^(?:course/progress\.md|scripts/student-events\.sql)$"
-        r"|^trainer/(?:bin|web/dist|public/bundle)/", re.I)
+        r"|^trainer/(?:bin|(?:cmd/sql-learn/)?web/dist|public/bundle)/"
+        r"|^trainer/.*\.(?:syso|exe)$", re.I)
     if any(forbidden.search(path.decode("utf-8", "surrogateescape")) for path in paths.split(b"\0")):
         raise ValueError("В индексе Git есть личные данные или производные файлы. Проверь git ls-files.")
 

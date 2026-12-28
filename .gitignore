@@ -19,9 +19,11 @@ sql-learn.csv
 __pycache__/
 /trainer/node_modules/
 /trainer/web/dist/
+/trainer/cmd/sql-learn/web/dist/
 /trainer/public/bundle/
 /trainer/bin/
 /trainer/*.exe
 /trainer/*_windows_amd64.syso
+/trainer/cmd/sql-learn/*_windows_amd64.syso
 /trainer/sql-learn
 /trainer/test-results/

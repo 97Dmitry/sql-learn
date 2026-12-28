@@ -1,4 +1,4 @@
-package main
+package httpapi
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 	"sqllearn/trainer/internal/strictjson"
 )
 
-func (s *server) labRoutes(mux *http.ServeMux) {
+func (api API) labRoutes(mux *http.ServeMux) {
 	for _, action := range []string{"status", "start", "stop", "reset", "cleanup"} {
 		pattern := "POST /api/lab/" + action
 		if action == "status" {
@@ -27,7 +27,7 @@ func (s *server) labRoutes(mux *http.ServeMux) {
 			}
 			ctx, cancel := context.WithTimeout(r.Context(), duration)
 			defer cancel()
-			state, err := s.lab.Manage(ctx, action, in)
+			state, err := api.Lab.Manage(ctx, action, in)
 			if err != nil {
 				if action == "status" {
 					reply(w, 200, lab.Status{State: "unavailable", Message: err.Error()})
@@ -39,11 +39,11 @@ func (s *server) labRoutes(mux *http.ServeMux) {
 			reply(w, 200, state)
 		})
 	}
-	mux.HandleFunc("POST /api/lab/query", s.query)
-	mux.HandleFunc("POST /api/lab/disconnect", s.disconnect)
+	mux.HandleFunc("POST /api/lab/query", api.query)
+	mux.HandleFunc("POST /api/lab/disconnect", api.disconnect)
 }
 
-func (s *server) disconnect(w http.ResponseWriter, r *http.Request) {
+func (api API) disconnect(w http.ResponseWriter, r *http.Request) {
 	var request struct {
 		Sessions []string `json:"sessions"`
 	}
@@ -52,12 +52,12 @@ func (s *server) disconnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, key := range request.Sessions {
-		s.lab.Disconnect(key)
+		api.Lab.Disconnect(key)
 	}
 	reply(w, 200, true)
 }
 
-func (s *server) query(w http.ResponseWriter, r *http.Request) {
+func (api API) query(w http.ResponseWriter, r *http.Request) {
 	var q lab.Query
 	if strictjson.Decode(http.MaxBytesReader(w, r.Body, 512<<10), &q) != nil {
 		problem(w, 400, lab.ErrInvalidQuery.Error())
@@ -65,7 +65,7 @@ func (s *server) query(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 75*time.Second)
 	defer cancel()
-	a, err := s.lab.Execute(ctx, q)
+	a, err := api.Lab.Execute(ctx, q)
 	if err == lab.ErrInvalidQuery {
 		problem(w, 400, err.Error())
 		return

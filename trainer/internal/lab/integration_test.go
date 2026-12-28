@@ -62,7 +62,7 @@ func TestDockerLab(t *testing.T) {
 	if os.Getenv("SQLLEARN_TEST_DOCKER") != "1" {
 		t.Skip("optional isolated Docker integration")
 	}
-	assets := os.DirFS("../../web/dist")
+	assets := os.DirFS("../../cmd/sql-learn/web/dist")
 	dir := testLabFolder(t)
 	if err := os.Mkdir(dir, 0700); err != nil {
 		t.Fatal(err)
@@ -71,7 +71,7 @@ func TestDockerLab(t *testing.T) {
 	t.Cleanup(func() { l.CloseSessions() })
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	defer cancel()
-	Manage := func(action string, cmd Command) Status {
+	manage := func(action string, cmd Command) Status {
 		t.Helper()
 		info, err := l.Manage(ctx, action, cmd)
 		if err != nil {
@@ -102,10 +102,10 @@ func TestDockerLab(t *testing.T) {
 		t.Fatal("missing system identifier")
 		return ""
 	}
-	if Manage("status", Command{}).State != "empty" {
+	if manage("status", Command{}).State != "empty" {
 		t.Fatal("non-empty test profile")
 	}
-	initial := Manage("start", Command{})
+	initial := manage("start", Command{})
 	if initial.State != "running" || initial.Pending != "" {
 		t.Fatal("startup incomplete")
 	}
@@ -148,12 +148,12 @@ func TestDockerLab(t *testing.T) {
 	if _, err := l.Manage(ctx, "reset", Command{Generation: initial.Generation, Confirm: "other"}); err == nil {
 		t.Fatal("invalid reset proof accepted")
 	}
-	stop := Manage("stop", Command{initial.Generation, initial.Name})
+	stop := manage("stop", Command{initial.Generation, initial.Name})
 	if stop.State != "stopped" || stop.Volume != initial.Volume {
 		t.Fatal("volume detached")
 	}
 	l = New(dir, assets)
-	restart := Manage("start", Command{Generation: initial.Generation})
+	restart := manage("start", Command{Generation: initial.Generation})
 	if restart.Volume != initial.Volume || clusterID() != before {
 		t.Fatal("cluster lost on restart")
 	}
@@ -162,7 +162,7 @@ func TestDockerLab(t *testing.T) {
 		t.Fatal("failed preparation damaged old cluster")
 	}
 	l.assets = assets
-	fresh := Manage("reset", Command{initial.Generation, initial.Volume})
+	fresh := manage("reset", Command{initial.Generation, initial.Volume})
 	if fresh.Generation == initial.Generation || fresh.Volume == initial.Volume || fresh.State != "running" || fresh.Pending != "" || clusterID() == before {
 		t.Fatal("reset incomplete")
 	}

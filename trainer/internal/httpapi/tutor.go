@@ -1,4 +1,4 @@
-package main
+package httpapi
 
 import (
 	"context"
@@ -14,44 +14,47 @@ import (
 
 const staleMaterial = "Профиль изменился в другой вкладке. Ничего не отправлено в Codex. Сохрани копию своих изменений и обнови страницу."
 
-func (s *server) preview(w http.ResponseWriter, r *http.Request) {
+func (api API) preview(w http.ResponseWriter, r *http.Request) {
 	var content course.Content
 	if strictjson.Decode(http.MaxBytesReader(w, r.Body, course.ContentLimit), &content) != nil {
 		problem(w, 400, "Нужен один JSON-объект урока до 192 КиБ, без полей профиля.")
 		return
 	}
-	unit, err := s.tutor.Preview(content)
-	if err != nil {
-		status, message := reviewError(err)
-		problem(w, status, message)
-		return
-	}
-	reply(w, 200, unit)
+	unit, err := api.Tutor.Preview(content)
+	respond(w, unit, err)
 }
 
-func (s *server) generateLesson(w http.ResponseWriter, r *http.Request) {
+func (api API) generateLesson(w http.ResponseWriter, r *http.Request) {
 	var q tutor.LessonRequest
 	if strictjson.Decode(http.MaxBytesReader(w, r.Body, 12<<10), &q) != nil {
 		problem(w, 400, "Проверь параметры урока.")
 		return
 	}
-	unit, err := s.tutor.GenerateLesson(r.Context(), q)
-	if err != nil {
-		status, message := reviewError(err)
-		problem(w, status, message)
-		return
-	}
-	reply(w, 200, unit)
+	unit, err := api.Tutor.GenerateLesson(r.Context(), q)
+	respond(w, unit, err)
 }
 
-func (s *server) review(w http.ResponseWriter, r *http.Request) {
+func (api API) review(w http.ResponseWriter, r *http.Request) {
 	var sub tutor.Submission
 	if strictjson.Decode(http.MaxBytesReader(w, r.Body, 512<<10), &sub) != nil {
 		problem(w, 400, "Проверьте формат и размер сдачи.")
 		return
 	}
 
-	result, err := s.tutor.Review(r.Context(), sub)
+	result, err := api.Tutor.Review(r.Context(), sub)
+	respond(w, result, err)
+}
+
+func (api API) account(action string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		state, err := api.Codex.Account(r.Context(), action)
+		respond(w, state, err)
+	}
+}
+
+// Only known domain and provider errors can supply a user-facing message.
+// Other errors can contain private paths, credentials or process output.
+func respond(w http.ResponseWriter, result any, err error) {
 	if err != nil {
 		status, message := reviewError(err)
 		problem(w, status, message)
