@@ -81,6 +81,8 @@
 
 ## Сборка из исходников
 
+[Архитектура и маршрут по коду](ARCHITECTURE.md) · [Точка входа](cmd/sql-learn/main.go) · [Проверка зависимостей пакетов](tests/architecture_test.go)
+
 Команды ниже выполняются в Linux или WSL в каталоге `trainer`. Нужны Go 1.25 или новее, Python 3.10+, Node.js с npm (проверено на Node 26). Пакеты фиксируются в `go.mod`, `go.sum` и `package-lock.json`. Для сборки не требуется запущенная БД.
 
 ```bash
@@ -101,7 +103,7 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldfl
 
 ```bash
 go vet ./...
-go test -race ./...
+go test -race -count=1 ./...
 SQLLEARN_TEST_BINARY="$PWD/bin/sql-learn" go test -count=1 -run TestPackagedExecutable ./cmd/sql-learn
 npm run test:offline
 npm run test:ui
@@ -109,7 +111,7 @@ npm run test:codex
 npm run test:examples
 ```
 
-`go test -race ./...` можно запускать до сборки интерфейса. Чтобы проверить обновление, дополнительно передай `SQLLEARN_PREVIOUS_BINARY` с путём к старому исполняемому файлу. `TestPackagedExecutable` создаст временный профиль старой версией и дважды откроет его новой, проверяя сохранение черновика и отклонение устаревших правок.
+Go-тесты можно запустить до сборки интерфейса. `-count=1` отключает кэш результатов, в том числе для проверки графа импортов. Для проверки обновления передай `SQLLEARN_PREVIOUS_BINARY` с путём к старому исполняемому файлу вместе с `SQLLEARN_TEST_BINARY`. `TestPackagedExecutable` создаст временный профиль старой версией и дважды откроет его новой, проверяя сохранение черновика, отклонение устаревших правок и смену ключа доступа.
 
 Для трёх браузерных проверок нужен локальный Chromium. Можно передать путь через `CHROMIUM` и переопределить исполняемый файл через `TRAINER_BIN`. Тесты создают временные профили; `test:codex` использует подменный процесс для входа, проверки, пересдачи и личных уроков. `test:examples` сравнивает вывод разрешённых выборок с лекциями. Дополнительная проверка `SQLLEARN_TEST_CODEX=1 go test -count=1 -run TestInstalledCodex ./internal/codex` запускает установленный CLI с отдельным пустым профилем и читает каталог до входа, без отправки работ.
 
