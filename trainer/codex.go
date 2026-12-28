@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/url"
 	"regexp"
+	"strings"
 	"sync"
 	"time"
 )
@@ -86,6 +87,8 @@ type codexState struct {
 
 var modelName = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_./:+-]{0,149}$`)
 var effortName = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,39}$`)
+
+func filled(s string, max int) bool { return len(s) <= max && strings.TrimSpace(s) != "" }
 
 func validChoice(model, effort string) bool {
 	return (model == "" || modelName.MatchString(model)) && (effort == "" || effortName.MatchString(effort))

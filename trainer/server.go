@@ -1,19 +1,20 @@
 package main
 
 import (
-	"sqllearn/trainer/internal/lab"
-	"sqllearn/trainer/internal/strictjson"
-
 	"context"
 	"encoding/json"
 	"io/fs"
 	"mime"
 	"net/http"
 	"strings"
+
+	"sqllearn/trainer/internal/lab"
+	"sqllearn/trainer/internal/profile"
+	"sqllearn/trainer/internal/strictjson"
 )
 
 type server struct {
-	store    *store
+	store    *profile.Store
 	reviewer *reviewer
 	lab      *lab.Manager
 	host     string
@@ -32,26 +33,26 @@ func problem(w http.ResponseWriter, status int, message string) {
 }
 
 func (s *server) save(w http.ResponseWriter, r *http.Request) {
-	var d patch
-	if strictjson.Decode(http.MaxBytesReader(w, r.Body, profileLimit+1024), &d) != nil {
+	var d profile.Patch
+	if strictjson.Decode(http.MaxBytesReader(w, r.Body, profile.SizeLimit+1024), &d) != nil {
 		problem(w, 400, "Неверный формат сохранения или превышен предел 48 МиБ.")
 		return
 	}
-	rev, err := s.store.save(d)
+	rev, err := s.store.Save(d)
 	switch err {
 	case nil:
 		if d.Replace != nil {
 			// Return precisely what this revision committed, even if another tab
 			// saves a newer revision before the caller processes our reply.
-			reply(w, 200, snapshot{rev, *d.Replace})
+			reply(w, 200, profile.Snapshot{Revision: rev, Profile: *d.Replace})
 		} else {
 			reply(w, 200, map[string]uint64{"revision": rev})
 		}
-	case errConflict:
+	case profile.ErrConflict:
 		problem(w, 409, "Другая вкладка уже сохранила изменения. Скачайте свою копию и обновите страницу.")
-	case errInvalid:
+	case profile.ErrInvalid:
 		problem(w, 422, "Профиль несовместим с этой версией курса.")
-	case errFull:
+	case profile.ErrFull:
 		problem(w, 413, "Профиль больше 48 МиБ. Выгрузите копию и очистите старые версии.")
 	default:
 		problem(w, 500, "Не удалось записать профиль. Проверьте свободное место и права на каталог.")
@@ -66,7 +67,7 @@ func (s *server) review(w http.ResponseWriter, r *http.Request) {
 		problem(w, 400, "Проверьте формат и размер сдачи.")
 		return
 	}
-	snap, c := s.store.material()
+	snap, c := s.store.Material()
 	if sub.Revision != snap.Revision {
 		problem(w, http.StatusConflict, staleMaterial)
 		return
@@ -86,7 +87,7 @@ func (s *server) handler(files fs.FS) http.Handler {
 		s.labRoutes(mux)
 	}
 	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, r *http.Request) {
-		reply(w, 200, s.store.read())
+		reply(w, 200, s.store.Read())
 	})
 	for _, action := range []string{"", "login", "cancel", "logout"} {
 		route := "GET /api/codex"
@@ -106,8 +107,8 @@ func (s *server) handler(files fs.FS) http.Handler {
 	mux.HandleFunc("POST /api/save", s.save)
 	mux.HandleFunc("POST /api/review", s.review)
 	mux.HandleFunc("GET /api/lesson/schema", func(w http.ResponseWriter, r *http.Request) {
-		c := s.store.catalog
-		reply(w, 200, params{"schema": json.RawMessage(lessonSchema), "sources": c.sources, "academy": c.schema, "instructions": author + " Для самостоятельного файла все targets пустые. Верни только объект урока, без обёртки."})
+		c := s.store.Base()
+		reply(w, 200, params{"schema": json.RawMessage(lessonSchema), "sources": c.Sources(), "academy": c.Schema(), "instructions": author + " Для самостоятельного файла все targets пустые. Верни только объект урока, без обёртки."})
 	})
 	mux.HandleFunc("POST /api/lesson", s.personalLesson)
 	mux.HandleFunc("POST /api/lesson/preview", s.personalLesson)

@@ -15,11 +15,13 @@ import (
 	"testing"
 	"testing/fstest"
 	"time"
+
+	"sqllearn/trainer/internal/course"
 )
 
 func checkPracticeContext(t *testing.T, bundle []byte) {
 	t.Helper()
-	c, err := loadCatalog(fstest.MapFS{"bundle/course.json": {Data: bundle}})
+	c, err := course.Load(fstest.MapFS{"bundle/course.json": {Data: bundle}})
 	if err != nil {
 		t.Fatal(err)
 	}

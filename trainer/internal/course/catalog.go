@@ -1,4 +1,5 @@
-package main
+// Package course owns the teaching material, assessment rules and personal lesson format.
+package course
 
 import (
 	"encoding/json"
@@ -9,8 +10,7 @@ import (
 	"strings"
 )
 
-// Only the public course bundle is embedded. Never walk the user's checkout at runtime.
-type task struct {
+type Task struct {
 	ID      string   `json:"id"`
 	Number  int      `json:"number"`
 	Block   string   `json:"block"`
@@ -19,17 +19,19 @@ type task struct {
 	Targets []int    `json:"targets,omitempty"`
 }
 
-type practice struct {
+type Practice struct {
 	ID     string   `json:"id"`
 	Intro  string   `json:"intro"`
-	Tasks  []task   `json:"tasks"`
+	Tasks  []Task   `json:"tasks"`
 	Lesson string   `json:"lesson"`
 	Notes  []string `json:"notes"`
 }
 
-type catalog struct {
+// Catalog is indexed once at startup. A catalog and the practices returned
+// from it are read-only; Extend builds a new index for a different profile.
+type Catalog struct {
 	tasks     map[string]string
-	practices map[string]practice
+	practices map[string]Practice
 	docs      map[string]bool
 	schema    json.RawMessage
 	rubric    string
@@ -37,11 +39,32 @@ type catalog struct {
 	sources   []string
 }
 
+func (c *Catalog) Practice(id string) (Practice, bool) {
+	p, ok := c.practices[id]
+	return p, ok
+}
+
+// ForTask returns the containing practice. The warmup is a valid task with
+// no containing practice, so it can be saved but never sent for grading.
+func (c *Catalog) ForTask(id string) (Practice, bool) {
+	return c.Practice(c.tasks[id])
+}
+
+func (c *Catalog) HasTask(id string) bool {
+	_, ok := c.tasks[id]
+	return ok
+}
+
+func (c *Catalog) HasDocument(path string) bool { return c.docs[path] }
+func (c *Catalog) Rubric() string               { return c.rubric }
+func (c *Catalog) Schema() json.RawMessage      { return slices.Clone(c.schema) }
+func (c *Catalog) Sources() []string            { return slices.Clone(c.sources) }
+
 // Laboratory tasks can refer to a setup, plan or input specified only in
 // the lecture. Resolve it here, from the public course, before any review.
 const eventsContract = "course/module-08/lesson-07-data-generator/lecture/03-contract.md"
 
-func (p *practice) includeNotes(module string, chapters []string, docs map[string]string) error {
+func (p *Practice) includeNotes(module string, chapters []string, docs map[string]string) error {
 	var text strings.Builder
 	text.WriteString(p.Intro)
 	for _, t := range p.Tasks {
@@ -73,7 +96,8 @@ func (p *practice) includeNotes(module string, chapters []string, docs map[strin
 	return nil
 }
 
-func loadCatalog(files fs.FS) (*catalog, error) {
+// Load reads only the public bundle. Never walk the user's checkout at runtime.
+func Load(files fs.FS) (*Catalog, error) {
 	data, err := fs.ReadFile(files, "bundle/course.json")
 	if err != nil {
 		return nil, err
@@ -84,7 +108,7 @@ func loadCatalog(files fs.FS) (*catalog, error) {
 			Lessons []struct {
 				Title     string
 				Chapters  []string
-				Practices []practice
+				Practices []Practice
 			}
 		}
 		Docs   map[string]string
@@ -93,8 +117,8 @@ func loadCatalog(files fs.FS) (*catalog, error) {
 	if err = json.Unmarshal(data, &course); err != nil {
 		return nil, err
 	}
-	c := &catalog{
-		tasks: map[string]string{"warmup": ""}, practices: make(map[string]practice),
+	c := &Catalog{
+		tasks: map[string]string{"warmup": ""}, practices: make(map[string]Practice),
 		docs: make(map[string]bool), schema: course.Tables, rubric: course.Docs["course/review-rubric.md"],
 	}
 	var tables []struct{ Name string }
@@ -138,4 +162,12 @@ func loadCatalog(files fs.FS) (*catalog, error) {
 		return nil, errors.New("учебный набор неполон")
 	}
 	return c, nil
+}
+
+func (p Practice) IDs() []string {
+	ids := make([]string, len(p.Tasks))
+	for i, t := range p.Tasks {
+		ids[i] = t.ID
+	}
+	return ids
 }

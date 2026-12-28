@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"sqllearn/trainer/internal/testkit"
 )
 
 func fakeCodex() int {
@@ -129,7 +131,7 @@ func TestExternalToolsPreventSubmission(t *testing.T) {
 			r := reviewer{binary: path, home: filepath.Join(t.TempDir(), kind)}
 			defer r.close()
 			s := submission{ID: "01.01.01.01", Answers: map[string]string{"01.01.01.01": "SELECT 12"}}
-			if _, err := r.review(context.Background(), testCatalog(t), s); err != errReview {
+			if _, err := r.review(context.Background(), testkit.Catalog(t), s); err != errReview {
 				t.Fatal("external tool accepted", err)
 			}
 		})
@@ -155,7 +157,7 @@ func TestAppServerLifecycle(t *testing.T) {
 		t.Fatal(state, err)
 	}
 	s := submission{ID: "01.01.01.01", Answers: map[string]string{"01.01.01.01": "SELECT 12"}, Model: "advanced", Effort: "low"}
-	c := testCatalog(t)
+	c := testkit.Catalog(t)
 	if _, err := r.review(ctx, c, s); err != errModel {
 		t.Fatal("accepted invalid effort", err)
 	}
@@ -178,7 +180,7 @@ func TestInterruptedAndLostTurn(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	s := submission{ID: "01.01.01.01", Answers: map[string]string{"01.01.01.01": "SELECT 12 -- hold"}}
-	c := testCatalog(t)
+	c := testkit.Catalog(t)
 	done := make(chan error, 1)
 	go func() { _, err := r.review(ctx, c, s); done <- err }()
 	for {

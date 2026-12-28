@@ -1,8 +1,6 @@
 package main
 
 import (
-	"sqllearn/trainer/internal/strictjson"
-
 	"context"
 	_ "embed"
 	"encoding/json"
@@ -13,74 +11,14 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	"sqllearn/trainer/internal/course"
+	"sqllearn/trainer/internal/llm"
+	"sqllearn/trainer/internal/strictjson"
 )
 
 //go:embed review.schema.json
 var reviewSchema []byte
-
-type reviewItem struct {
-	ID     string `json:"id"`
-	Status string `json:"status"`
-	Note   string `json:"note"`
-}
-
-type verdict struct {
-	Model    string       `json:"model,omitempty"`
-	Effort   string       `json:"effort,omitempty"`
-	Feedback string       `json:"feedback"`
-	Next     string       `json:"next"`
-	Blockers []string     `json:"blockers"`
-	Scores   []int        `json:"scores"`
-	Items    []reviewItem `json:"items"`
-}
-
-func (p practice) ids() []string {
-	ids := make([]string, len(p.Tasks))
-	for i, t := range p.Tasks {
-		ids[i] = t.ID
-	}
-	return ids
-}
-
-func filled(s string, max int) bool {
-	return strings.TrimSpace(s) != "" && len(s) <= max
-}
-
-func (v verdict) valid(ids []string, full bool) bool {
-	if !validChoice(v.Model, v.Effort) || !filled(v.Feedback, 8192) || !filled(v.Next, 4096) || v.Scores == nil ||
-		v.Blockers == nil || len(v.Blockers) > 40 || len(v.Items) != len(ids) {
-		return false
-	}
-	for _, b := range v.Blockers {
-		if !filled(b, 2048) {
-			return false
-		}
-	}
-	remaining := make(map[string]bool)
-	for _, id := range ids {
-		remaining[id] = true
-	}
-	for _, i := range v.Items {
-		if !remaining[i.ID] || !filled(i.Note, 4096) ||
-			(i.Status != "ok" && i.Status != "revise" && i.Status != "unclear") {
-			return false
-		}
-		delete(remaining, i.ID)
-	}
-	if !full {
-		return len(v.Scores) == 0 && (len(v.Blockers) == 0 || v.Items[0].Status != "ok")
-	}
-	limits := [...]int{45, 20, 15, 10, 10}
-	if len(v.Scores) != len(limits) {
-		return false
-	}
-	for i, n := range v.Scores {
-		if n < 0 || n > limits[i] {
-			return false
-		}
-	}
-	return true
-}
 
 type submission struct {
 	Revision uint64            `json:"revision"`
@@ -92,32 +30,25 @@ type submission struct {
 }
 
 // Use the saved catalog, never conditions submitted by the review form.
-func (s submission) prepare(c *catalog) ([]byte, []string, bool, error) {
-	p, full := c.practices[s.ID]
+func (s submission) prepare(c *course.Catalog) ([]byte, []string, bool, error) {
+	p, full := c.Practice(s.ID)
 	ids := []string{s.ID}
 	if full {
-		ids = p.ids()
+		ids = p.IDs()
 	} else {
-		p = c.practices[c.tasks[s.ID]]
+		p, _ = c.ForTask(s.ID)
 	}
-	if p.ID == "" || len(s.Answers) != len(ids) || len(s.Output) > 8192 || (full && s.Output != "") {
-		return nil, nil, false, errInvalid
+	if p.ID == "" || len(s.Output) > 8192 || (full && s.Output != "") {
+		return nil, nil, false, course.ErrAnswers
 	}
-	total := 0
-	for _, id := range ids {
-		if !filled(s.Answers[id], answerLimit) {
-			return nil, nil, false, errInvalid
-		}
-		total += len(s.Answers[id])
+	if err := course.ValidateAnswers(ids, s.Answers); err != nil {
+		return nil, nil, false, err
 	}
-	if total > 180<<10 {
-		return nil, nil, false, errFull
-	}
-	if !validChoice(s.Model, s.Effort) {
+	if !llm.ValidChoice(s.Model, s.Effort) {
 		return nil, nil, false, errModel
 	}
 	payload, err := json.Marshal(map[string]any{
-		"practice": p, "rubric": c.rubric, "academy": c.schema,
+		"practice": p, "rubric": c.Rubric(), "academy": c.Schema(),
 		"student": params{"id": s.ID, "answers": s.Answers, "output": s.Output},
 	})
 	if err != nil {
@@ -205,10 +136,10 @@ func (r *reviewer) ask(ctx context.Context, requested, level string, job assignm
 	return response{text, model, effort}, err
 }
 
-func (r *reviewer) review(ctx context.Context, c *catalog, s submission) (verdict, error) {
+func (r *reviewer) review(ctx context.Context, c *course.Catalog, s submission) (course.Verdict, error) {
 	prompt, ids, full, err := s.prepare(c)
 	if err != nil {
-		return verdict{}, err
+		return course.Verdict{}, err
 	}
 	taskMode := `Проверь только одну задачу с указанным ID в answers, по остальным дан только контекст. В items одна запись с этим ID. scores = []. Не выдавай процента и не решай вопрос о зачёте всей практики.`
 	if full {
@@ -216,11 +147,11 @@ func (r *reviewer) review(ctx context.Context, c *catalog, s submission) (verdic
 	}
 	out, err := r.ask(ctx, s.Model, s.Effort, assignment{teacher, taskMode, reviewSchema, prompt})
 	if err != nil {
-		return verdict{}, err
+		return course.Verdict{}, err
 	}
-	var result verdict
-	if len(out.text) > 128<<10 || strictjson.Decode(strings.NewReader(out.text), &result) != nil || !result.valid(ids, full) {
-		return verdict{}, errResult
+	var result course.Verdict
+	if len(out.text) > 128<<10 || strictjson.Decode(strings.NewReader(out.text), &result) != nil || !result.Valid(ids, full) {
+		return course.Verdict{}, errResult
 	}
 	result.Model, result.Effort = out.model, out.effort
 	return result, nil
@@ -228,9 +159,9 @@ func (r *reviewer) review(ctx context.Context, c *catalog, s submission) (verdic
 
 func reviewError(err error) (int, string) {
 	switch err {
-	case errInvalid:
+	case course.ErrAnswers:
 		return 400, "Укажите решение для каждого выбранного задания."
-	case errFull:
+	case course.ErrSubmissionSize:
 		return 413, "Сдача слишком велика: до 64 КиБ на ответ и 180 КиБ на практику."
 	case errLogin, errCodexHome:
 		return 503, err.Error()

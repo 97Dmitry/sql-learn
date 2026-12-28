@@ -1,9 +1,6 @@
 package main
 
 import (
-	"sqllearn/trainer/internal/lab"
-	"sqllearn/trainer/internal/platform"
-
 	"context"
 	"crypto/rand"
 	"embed"
@@ -18,6 +15,11 @@ import (
 	"path/filepath"
 	"syscall"
 	"time"
+
+	"sqllearn/trainer/internal/course"
+	"sqllearn/trainer/internal/lab"
+	"sqllearn/trainer/internal/platform"
+	"sqllearn/trainer/internal/profile"
 )
 
 // Vite emits a __vite-browser-external module for conditional Node imports.
@@ -35,7 +37,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	course, err := loadCatalog(files)
+	base, err := course.Load(files)
 	if err != nil {
 		return fmt.Errorf("нет сборки интерфейса, выполните npm run build перед go build: %w", err)
 	}
@@ -50,11 +52,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	db, err := openStore(*data, course)
+	db, err := profile.Open(*data, base)
 	if err != nil {
 		return err
 	}
-	defer db.lock.Close()
+	defer db.Close()
 	listener, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", *port))
 	if err != nil {
 		return err
@@ -80,7 +82,7 @@ func run() error {
 		BaseContext: func(net.Listener) context.Context { return ctx },
 	}
 	url := "http://" + app.host + "/#key=" + app.token
-	fmt.Printf("SQL Learn  •  PostgreSQL 18\n\nВаша локальная ссылка (не передавайте её другим):\n%s\n\nПрофиль: %s\nОставьте окно открытым. Для остановки нажмите Ctrl+C.\n", url, db.path)
+	fmt.Printf("SQL Learn  •  PostgreSQL 18\n\nВаша локальная ссылка (не передавайте её другим):\n%s\n\nПрофиль: %s\nОставьте окно открытым. Для остановки нажмите Ctrl+C.\n", url, db.Path())
 	if !*noBrowser {
 		go func() {
 			if err := platform.Browser(url).Run(); err != nil {
