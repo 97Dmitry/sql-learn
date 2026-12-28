@@ -51,18 +51,24 @@ func TestPackagedExecutable(t *testing.T) {
 	if binary == "" {
 		t.Skip("optional release smoke test")
 	}
-	binary, err := filepath.Abs(binary)
-	if err != nil {
-		t.Fatal(err)
+	// Optionally let the last published build create the profile. Run the
+	// candidate twice: a successful read alone doesn't prove it can save it.
+	first := os.Getenv("SQLLEARN_PREVIOUS_BINARY")
+	if first == "" {
+		first = binary
 	}
 	tmp := t.TempDir()
 	data := filepath.Join(tmp, "Учебный профиль")
 	token := ""
-	for attempt := range 2 {
+	for attempt, path := range []string{first, binary, binary} {
 		func() {
+			path, err := filepath.Abs(path)
+			if err != nil {
+				t.Fatal(err)
+			}
 			ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 			defer cancel()
-			cmd := exec.CommandContext(ctx, binary, "-no-browser", "-data", data,
+			cmd := exec.CommandContext(ctx, path, "-no-browser", "-data", data,
 				"-codex", filepath.Join(tmp, "missing"))
 			cmd.Dir = tmp
 			stdout, err := cmd.StdoutPipe()
@@ -117,12 +123,27 @@ func TestPackagedExecutable(t *testing.T) {
 				return b
 			}
 			call("/api/state", "", "", 401)
-			var s snapshot
+			// Decode the public JSON, independently of the Go structs that
+			// produced it. A simultaneous tag rename must break this test.
+			var s struct {
+				Revision uint64 `json:"revision"`
+				Profile  struct {
+					Format  int    `json:"format"`
+					Current string `json:"current"`
+					Tasks   map[string]struct {
+						Code string `json:"code"`
+						Star bool   `json:"star"`
+					} `json:"tasks"`
+				} `json:"profile"`
+			}
 			if json.Unmarshal(call("/api/state", "", token, 200), &s) != nil || s.Revision != uint64(attempt) {
 				t.Fatal("unexpected profile revision")
 			}
+			if s.Profile.Format != 1 {
+				t.Fatal("expected profile format 1")
+			}
 			const id = "01.01.01.01"
-			if attempt == 0 {
+			if attempt == 1 {
 				js := regexp.MustCompile(`src="(/assets/index-[\w-]+\.js)"`).FindSubmatch(call("/", "", "", 200))
 				if js == nil {
 					t.Fatal("missing bundled script")
@@ -141,9 +162,20 @@ func TestPackagedExecutable(t *testing.T) {
 				if !bytes.Contains(call("/api/codex", "", token, 200), []byte(`"missing"`)) {
 					t.Fatal("unexpected Codex client")
 				}
+			}
+			switch attempt {
+			case 0:
 				call("/api/save", `{"revision":0,"current":"01.01.01.01","tasks":{"01.01.01.01":{"code":"-- черновик","history":[]}}}`, token, 200)
-			} else if s.Profile.Current != id || s.Profile.Tasks[id].Code != "-- черновик" {
-				t.Fatal("lost draft on restart")
+			case 1:
+				if s.Profile.Current != id || s.Profile.Tasks[id].Code != "-- черновик" {
+					t.Fatal("lost draft on upgrade")
+				}
+				call("/api/save", `{"revision":0,"current":"warmup"}`, token, 409)
+				call("/api/save", `{"revision":1,"tasks":{"01.01.01.01":{"code":"-- вторая версия","star":true,"history":[]}}}`, token, 200)
+			case 2:
+				if s.Profile.Current != id || s.Profile.Tasks[id].Code != "-- вторая версия" || !s.Profile.Tasks[id].Star {
+					t.Fatal("lost changes on restart")
+				}
 			}
 			call("/api/shutdown", "{}", token, 200)
 			if err := cmd.Wait(); err != nil {
