@@ -16,6 +16,7 @@ import (
 	"syscall"
 	"time"
 
+	"sqllearn/trainer/internal/codex"
 	"sqllearn/trainer/internal/course"
 	"sqllearn/trainer/internal/lab"
 	"sqllearn/trainer/internal/platform"
@@ -70,10 +71,10 @@ func run() error {
 	defer stop()
 	app := server{
 		host: listener.Addr().String(), store: db, token: fmt.Sprintf("%x", secret), stop: stop,
-		reviewer: &reviewer{binary: findCodex(*bin), home: filepath.Join(*data, "codex-home")},
+		reviewer: codex.New(*bin, filepath.Join(*data, "codex-home")),
 		lab:      lab.New(*data, files),
 	}
-	defer app.reviewer.close()
+	defer app.reviewer.Close()
 	defer app.lab.CloseSessions()
 	srv := &http.Server{
 		Handler: app.handler(files), ReadHeaderTimeout: 5 * time.Second,

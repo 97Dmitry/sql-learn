@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 
+	"sqllearn/trainer/internal/codex"
 	"sqllearn/trainer/internal/lab"
 	"sqllearn/trainer/internal/profile"
 	"sqllearn/trainer/internal/strictjson"
@@ -15,7 +16,7 @@ import (
 
 type server struct {
 	store    *profile.Store
-	reviewer *reviewer
+	reviewer *codex.Client
 	lab      *lab.Manager
 	host     string
 	token    string
@@ -72,7 +73,7 @@ func (s *server) review(w http.ResponseWriter, r *http.Request) {
 		problem(w, http.StatusConflict, staleMaterial)
 		return
 	}
-	result, err := s.reviewer.review(r.Context(), c, sub)
+	result, err := review(s.reviewer, r.Context(), c, sub)
 	if err != nil {
 		status, message := reviewError(err)
 		problem(w, status, message)
@@ -95,7 +96,7 @@ func (s *server) handler(files fs.FS) http.Handler {
 			route = "POST /api/codex/" + action
 		}
 		mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {
-			state, err := s.reviewer.account(r.Context(), action)
+			state, err := s.reviewer.Account(r.Context(), action)
 			if err != nil {
 				code, text := reviewError(err)
 				problem(w, code, text)
@@ -108,7 +109,7 @@ func (s *server) handler(files fs.FS) http.Handler {
 	mux.HandleFunc("POST /api/review", s.review)
 	mux.HandleFunc("GET /api/lesson/schema", func(w http.ResponseWriter, r *http.Request) {
 		c := s.store.Base()
-		reply(w, 200, params{"schema": json.RawMessage(lessonSchema), "sources": c.Sources(), "academy": c.Schema(), "instructions": author + " Для самостоятельного файла все targets пустые. Верни только объект урока, без обёртки."})
+		reply(w, 200, map[string]any{"schema": json.RawMessage(lessonSchema), "sources": c.Sources(), "academy": c.Schema(), "instructions": author + " Для самостоятельного файла все targets пустые. Верни только объект урока, без обёртки."})
 	})
 	mux.HandleFunc("POST /api/lesson", s.personalLesson)
 	mux.HandleFunc("POST /api/lesson/preview", s.personalLesson)
