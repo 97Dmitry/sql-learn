@@ -7,7 +7,9 @@
 ```sql
 BEGIN;
 CREATE TYPE sandbox.stage AS ENUM ('draft','sent','done');
-SELECT s,s::text FROM unnest(enum_range(NULL::sandbox.stage)) t(s) ORDER BY s;
+SELECT t.s AS stage, t.s::text AS label
+FROM unnest(enum_range(NULL::sandbox.stage)) AS t(s)
+ORDER BY t.s;
 ALTER TYPE sandbox.stage RENAME VALUE 'done' TO 'closed';
 SELECT enum_range(NULL::sandbox.stage);
 ROLLBACK;
@@ -15,7 +17,9 @@ ROLLBACK;
 
 ## Logical Model
 
-Сортировка даст `draft`, `sent`, `done`. После переименования логическая позиция осталась прежней. Переименование ломает старых клиентов с литералом `'done'`. Для ранее существовавшего типа `ALTER TYPE sandbox.stage ADD VALUE 'checked' BEFORE 'sent'` следует выпустить отдельно и зафиксировать до записи нового значения. Старые читатели должны уметь его обработать.
+`ORDER BY t.s` сравнивает значения перечисления: `draft`, `sent`, `done`. При `ORDER BY label` сравнивался бы текст по правилам сортировки строк. В записи `SELECT s, s::text … ORDER BY s` оба результата получают имя `s`, но вычисляются по-разному. PostgreSQL отклонит неоднозначную ссылку (`42702`). Разные выходные имена и квалифицированный входной ключ явно задают, что именно сравнивается.
+
+После переименования логическая позиция осталась прежней. Переименование ломает старых клиентов с литералом `'done'`. Для ранее существовавшего типа `ALTER TYPE sandbox.stage ADD VALUE 'checked' BEFORE 'sent'` следует выпустить отдельно и зафиксировать до записи нового значения. Старые читатели должны уметь его обработать.
 
 ## Counterexamples and Anti-Patterns
 

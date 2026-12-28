@@ -1,11 +1,54 @@
--- Контракт 08.07. Только чтение. Выполняется учеником на его sandbox.events.
--- Полная проверка готовности также требует сверить DDL и два независимых прогона.
+-- Контракт 08.07, PostgreSQL 18. Две выборки, только чтение.
+-- 1. До загрузки выдели и выполни первую выборку отдельно. Нужны пять true.
+-- Она работает и при отсутствующей таблице. При расхождении остановись.
+WITH target AS (
+    SELECT to_regclass('sandbox.events') AS id
+), expected(name, data_type, required) AS (
+    VALUES ('event_id','bigint',true),
+           ('account_id','integer',true),
+           ('occurred_at','timestamp with time zone',true),
+           ('state','text',true),
+           ('channel','text',true),
+           ('amount','numeric(10,2)',true),
+           ('note','text',false)
+), actual AS (
+    SELECT a.attname::text AS name, format_type(a.atttypid,a.atttypmod) AS data_type,
+           a.attnum, a.attnotnull, EXISTS (
+               SELECT FROM pg_constraint c
+               WHERE c.conrelid = a.attrelid AND c.contype = 'n'
+                 AND c.conkey = ARRAY[a.attnum] AND c.convalidated AND c.conenforced
+           ) AS validated
+    FROM pg_attribute a, target t
+    WHERE a.attrelid = t.id AND a.attnum > 0 AND NOT a.attisdropped
+), columns_check AS (
+    SELECT bool_and(e.data_type IS NOT DISTINCT FROM a.data_type) AS columns_ok,
+           bool_and(e.required IS NOT DISTINCT FROM a.attnotnull
+                    AND e.required IS NOT DISTINCT FROM a.validated) AS nullability_ok
+    FROM expected e FULL JOIN actual a USING (name)
+), indices AS (
+    SELECT count(*) AS n, count(*) FILTER (
+        WHERE i.indisprimary AND i.indisvalid AND i.indisready AND i.indislive
+          AND i.indnatts = 1 AND i.indkey[0] = (SELECT attnum FROM actual WHERE name='event_id')
+    ) = 1 AS primary_key_ok
+    FROM pg_index i, target t WHERE i.indrelid = t.id
+)
+SELECT EXISTS (
+           SELECT FROM pg_class c WHERE c.oid = t.id AND c.relkind = 'r' AND c.relpersistence = 'p'
+             AND c.relowner = current_user::regrole AND NOT c.relrowsecurity
+             AND NOT EXISTS (SELECT FROM pg_inherits WHERE c.oid IN (inhparent,inhrelid))
+       ) AS relation_ok,
+       columns_ok, nullability_ok, primary_key_ok, primary_key_ok AND n=1 AS initial_indexes_ok
+FROM target t CROSS JOIN columns_check CROSS JOIN indices;
+
+-- 2. После загрузки проверь содержимое. Отдельно сравни две загрузки по всем семи полям.
 -- Сечения для 11.02, 11.03, 11.06 и 15.08 обязательны только на полном объёме.
 WITH overall AS (
     SELECT count(*) AS n, count(DISTINCT event_id) AS keys,
            min(event_id) AS first_id, max(event_id) AS last_id,
-           count(*) FILTER (WHERE occurred_at IS DISTINCT FROM
-               timestamptz '2024-01-01 00:00+00' + (event_id - 1) * interval '1 minute') AS wrong_time,
+           count(*) FILTER (WHERE CASE WHEN event_id BETWEEN 1 AND 200000 THEN
+               occurred_at IS DISTINCT FROM timestamptz '2024-01-01 00:00+00'
+                   + (event_id - 1) * interval '1 minute'
+               ELSE true END) AS wrong_time,
            count(*) FILTER (WHERE channel IS DISTINCT FROM
                CASE WHEN state = 'ok' THEN 'web' ELSE 'app' END) AS wrong_channel,
            count(*) FILTER (WHERE amount IS NULL OR amount NOT BETWEEN 0.01 AND 10000) AS bad_amount,

@@ -39,8 +39,9 @@ def package_lab(init_files):
     archive = OUT / "sql-learn-lab.zip"
     check_target(archive)
     guide = read(COURSE / "labs/README.md").split("\n[Программа]")[0]
-    guide = guide.replace("../../infra/lab.compose.yml", "infra/lab.compose.yml")
     extras = ["infra/lab.compose.yml", "scripts/lab-session.sh", "scripts/check-lab-data.sql"]
+    for path in extras:
+        guide = guide.replace("../../" + path, path)
     entries = {"README.md": guide, **{path: read(ROOT / path) for path in extras},
                **{key(p): read(p) for p in init_files}}
     with zipfile.ZipFile(archive, "w") as out:
