@@ -1,6 +1,6 @@
 {
   "init": "92074702d5366236c257e664e8590ac22d52fbd299f39e0b092cf9d071d83fff",
-  "tasks": "5e25903a4f88254c857dee6da15ced5a605dca9759ba3bddbb170541e5bdae6a",
+  "tasks": "e0271e7ba014f585d98755953727424087495288583b0234c47b4ca6da0ced89",
   "checks": {
     "01.01.01.01": {"columns":["user_id","full_name","email"],"count":11,"bags":["6f162b5b19005688241e4de361c421768eb5b6bc720fff288d8e1aedd61607d4"]},
     "01.01.01.02": {"columns":["user_id","full_name","birth_date"],"count":3,"bags":["d041c56f94f6cb71773f61b218b7feaf86cd8ee5758a0d11fe9db036c22357dc"]},
@@ -48,5 +48,33 @@
     "01.01.02.14": {"columns":["product_id","product_name","rating"],"count":4,"bags":["6d4beb035900286137c9e1329787005afd5fb18951026428a9aa7ecc7660c3b8"]},
     "01.01.02.15": {"columns":["variant_id","product_id","variant_code","stock_qty"],"count":11,"bags":["a2a195ebcd717e4c0dab1dc8d3ece9f5ac5807d1c53fa11ba0cb53ef05c29834"],"keys":[0,1,2,3],"order":"9fcd083b05a48ec107d0f539a81c87d1ae1adc754b9fcb068dd7358a1fdd8c25"},
     "01.01.02.16": {"columns":["user_id","contact_card"],"count":11,"bags":["aca3e43140646a0da7109bc8e6cea98f2aad2373153d52fd66a6494080c7d6b4"]}
+  },
+  "policy": "ff729482a3b0a0ceadd0bfa39fc3f344c427f167f2da7a31e28bb3d5e009da7f",
+  "parts": {
+    "15.08.01.01": [
+      {"label":"Внешние ключи","columns":["relation_name","missing_count"],"count":21,"bags":["5184dd1e48b9cd0225d556b416292f52c1175da5c13386ccb33437363cb8cc35"]}
+    ],
+    "15.08.01.02": [
+      {"label":"Реестр · 01.05","columns":["order_id","currency_code","billed","captured","refunded","net","gap","status_at_cutoff"],"count":31,"bags":["d24c13581806a6bb85da058749feee24a8f7c082e606e7729c560ebed955037d"],"keys":[0],"order":"a32d914d910c3320f158841ccb018254210884c7c507cbedb0be386adf49c150"},
+      {"label":"Сверка валют · 01.05","columns":["currency_code","metric","expected","actual","delta"],"count":10,"bags":["77dc488dae36da9cb23ed3211869c5e1fab550a9811ecea5a66ec4f1a87b8bb1"]},
+      {"label":"Реестр · 11.04","columns":["order_id","currency_code","billed","captured","refunded","net","gap","status_at_cutoff"],"count":29,"bags":["69e440cdc4d4ee23dffc4f06c2e12667e5efc0eae7667ee6360dd7d09b5c4f48"],"keys":[0],"order":"082a6fbf8b4b3ad87f8c73592b5ea4b17ff302c32c2a18589eb81c523b111067"},
+      {"label":"Сверка валют · 11.04","columns":["currency_code","metric","expected","actual","delta"],"count":10,"bags":["494f1ae5c38ae468bf8b8e2615c1cf84ec248f5b28edccd2a575cc7c35ae6254"]}
+    ],
+    "15.08.01.03": [
+      {"label":"Флаги · 01.05","columns":["order_id","no_items","no_history","diff_now","bad_capture","bad_refund"],"count":31,"bags":["99c0dccab3fdf942be171fc9ecb0b7dd7d7c2ae2250a820de6cc921420a873bd"]},
+      {"label":"Журнал · 01.05","columns":["order_id","signal","source_table","source_id"],"count":11,"bags":["79cc1744be77e738f938b082cc02ae12c04bc0c865d227737b4757e8b0e4389e"]},
+      {"label":"Флаги · 11.04","columns":["order_id","no_items","no_history","diff_now","bad_capture","bad_refund"],"count":29,"bags":["a5e2d5daf725f6bf636af43d75a9f3a32849b793d5f6909deb44e294284f3377"]},
+      {"label":"Журнал · 11.04","columns":["order_id","signal","source_table","source_id"],"count":13,"bags":["154279fe9155b1342011cfb2c43186c478ab52f9a0b1bce90bd52654947c2a79"]}
+    ],
+    "15.08.01.04": [
+      {"label":"Заказы по месяцам","columns":["order_id","user_id","segment","country_code","discount_code","order_month","currency_code","net","month_position"],"count":31,"bags":["6fa300f6b9b9dfa1a5c6972d41b4c99d89a38fcf6f57d6ea75c91e563a1134a0"],"keys":[5,6,8,0],"order":"a5ce7f75df992bc81b514e24b75eaf8078702f506743be2937b4666cbc2c7fe3"},
+      {"label":"Итоги по месяцам","columns":["order_month","currency_code","orders_count","billed","net","gap","running_net"],"count":5,"bags":["6bc9e8a309d56739e49ea0008e65d27b4ab8e76f4c33541581cbf7fa37d1160e"],"keys":[0,1],"order":"fafd00c73485a80207f40424f84a552ac015d00f2d97de31bf26d4f8f7e5a76a"}
+    ],
+    "15.08.01.05": [
+      {"label":"Позиции","columns":["order_item_id","sku","category_name","variant_code","unit_price","list_price","price_delta","movement"],"count":40,"bags":["58926e0f5c755913e69b4f25768ec80c5c2277d08757077bf29345c8ca1b5ca3"]}
+    ],
+    "15.08.01.06": [
+      {"label":"Товары","columns":["product_id","active_suppliers","review_count","avg_verified","wish_users","sold_units"],"count":18,"bags":["f477f8f9e64f7cafbe81198715010e95198c7ffd99c7da0c17f76990cef7719d"],"keys":[0],"order":"ca7318ee0a546d53bea17808773dbaed64a699790d138bfead9c867b95765ae2"}
+    ]
   }
 }

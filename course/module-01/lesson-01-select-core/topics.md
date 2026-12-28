@@ -9,6 +9,7 @@
 - выражения в `SELECT` и alias;
 - `CASE` (searched и simple), неявный `ELSE NULL`, `NULL` в simple `CASE`;
 - строгость `||` и арифметики при `NULL`; тихая потеря метки под `DISTINCT`; `concat()` против `||`;
+- [подпись и части строки](lecture/03-select-expressions.md#формат-подписи-и-части-строки): разделители, пустая строка, `concat_ws` и `DateStyle`;
 - `FROM`;
 - `WHERE`;
 - трехзначная логика и `NULL`;

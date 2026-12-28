@@ -26,6 +26,7 @@
 ### [SELECT как слой конструирования результата](03-select-expressions.md)
 - [SELECT как слой конструирования результата](03-select-expressions.md#select-как-слой-конструирования-результата)
   - [Core Examples](03-select-expressions.md#core-examples)
+  - [Формат подписи и части строки](03-select-expressions.md#формат-подписи-и-части-строки)
   - [В `SELECT` можно и нужно делать больше](03-select-expressions.md#в-select-можно-и-нужно-делать-больше)
   - [Что считается хорошей дисциплиной `SELECT`](03-select-expressions.md#что-считается-хорошей-дисциплиной-select)
   - [Условные значения: CASE](03-select-expressions.md#условные-значения-case)

@@ -20,11 +20,12 @@ type Task struct {
 }
 
 type Practice struct {
-	ID     string   `json:"id"`
-	Intro  string   `json:"intro"`
-	Tasks  []Task   `json:"tasks"`
-	Lesson string   `json:"lesson"`
-	Notes  []string `json:"notes"`
+	ID          string            `json:"id"`
+	Intro       string            `json:"intro"`
+	BlockIntros map[string]string `json:"blockIntros,omitempty"`
+	Tasks       []Task            `json:"tasks"`
+	Lesson      string            `json:"lesson"`
+	Notes       []string          `json:"notes"`
 }
 
 // Catalog is indexed once at startup. A catalog and the practices returned
@@ -67,6 +68,10 @@ const eventsContract = "course/module-08/lesson-07-data-generator/lecture/03-con
 func (p *Practice) includeNotes(module string, chapters []string, docs map[string]string) error {
 	var text strings.Builder
 	text.WriteString(p.Intro)
+	for _, instruction := range p.BlockIntros {
+		text.WriteByte('\n')
+		text.WriteString(instruction)
+	}
 	for _, t := range p.Tasks {
 		text.WriteByte('\n')
 		text.WriteString(t.Text)

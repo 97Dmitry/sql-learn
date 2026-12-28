@@ -180,12 +180,19 @@ DECLARE
          $q$SELECT count(*) FROM discounts WHERE ends_at <@ tstzrange(starts_at,ends_at,'[]') AND NOT ends_at <@ tstzrange(starts_at,ends_at)$q$],
         ['02', 'теги: хотя бы два элемента и альтернативы по расположению', '2',
          'SELECT count(*) FROM products WHERE cardinality(search_tags) >= 2'],
+        ['02', 'теги office и chair: совпадение с обоими и ровно с одним', '2',
+         $q$SELECT least(count(*) FILTER (WHERE search_tags @> ARRAY['office','chair']),
+                         count(*) FILTER (WHERE NOT search_tags @> ARRAY['office','chair']))
+            FROM products WHERE search_tags && ARRAY['office','chair']$q$],
         ['02', 'вложенные порты в документах: развертывание в несколько строк', '2',
          $q$SELECT count(*) FROM products WHERE jsonb_array_length(attributes -> 'ports') >= 2$q$],
         ['02', 'ввод целого: переполнение и неподходящий синтаксис', '2',
          $q$SELECT count(*) FROM (VALUES ('2147483648'),('1.2')) v(s) WHERE NOT pg_input_is_valid(s,'integer') AND pg_input_is_valid(s,'numeric')$q$],
         ['02', 'половины по обе стороны нуля: округление против усечения', '2',
          'SELECT count(*) FROM (VALUES (2.5),(-2.5)) v(x) WHERE round(x) <> trunc(x)'],
+        ['02', 'точный процент комиссии выше порога, округлённый совпадает с ним', '2',
+         'SELECT count(*) FROM (VALUES (2500,50.01),(5000,100.01)) v(amount,fee)
+          WHERE fee * 100 > 2 * amount AND round(fee * 100 / amount,3) = 2'],
         ['02', 'разные цены, при которых округление сбора 1,75% по единице и по строке расходится', '2',
          'SELECT count(DISTINCT unit_price) FROM order_items WHERE quantity > 1
           AND quantity * round(unit_price * 0.0175, 2) <> round(quantity * unit_price * 0.0175, 2)'],
@@ -614,11 +621,50 @@ DECLARE
                 WHERE created_at>='2024-02-01 00:00+00' AND captured_at>=created_at AND captured_at<'2024-05-01 00:00+00'
                   AND payment_status IN ('captured','partially_refunded') AND amount>0
                 GROUP BY 1,2 HAVING count(*)>1) t$q$],
-        ['15', 'у товара несколько независимых связей с аналитическими признаками', '2',
-         'SELECT count(*) FROM (SELECT product_id FROM product_suppliers GROUP BY 1 HAVING count(*)>1
-               INTERSECT SELECT product_id FROM product_reviews UNION
-               SELECT product_id FROM wishlist_items GROUP BY 1 HAVING count(*)>1
-               INTERSECT SELECT product_id FROM product_variants) t']
+        ['15', 'заказы USD для проверки взаимно компенсирующих ошибок захвата', '2',
+         $q$SELECT count(DISTINCT order_id) FROM orders JOIN payments USING(order_id)
+             WHERE currency_code='USD' AND created_at>='2024-02-01 00:00+00'
+               AND payment_status IN ('captured','partially_refunded') AND amount>0
+               AND captured_at>=created_at AND captured_at<'2024-05-01 00:00+00'$q$],
+        ['15', 'заказы без истории к базовой отсечке', '2',
+         $q$SELECT count(*) FROM orders o WHERE created_at>='2024-02-01 00:00+00'
+               AND created_at<'2024-05-01 00:00+00' AND NOT EXISTS (
+                 SELECT FROM order_status_history h WHERE h.order_id=o.order_id
+                 AND h.changed_at>=o.created_at AND h.changed_at<'2024-05-01 00:00+00')$q$],
+        ['15', 'попытки с допустимым статусом и неизвестным временем захвата у разных заказов', '2',
+         $q$SELECT count(DISTINCT order_id) FROM orders JOIN payments USING(order_id)
+             WHERE created_at>='2024-02-01 00:00+00' AND created_at<'2024-05-01 00:00+00'
+               AND payment_status IN ('captured','partially_refunded') AND captured_at IS NULL$q$],
+        ['15', 'в месячном отчете встречаются оба вида пропущенных измерений', '2',
+         $q$SELECT least(count(*) FILTER (WHERE shipping_address_id IS NULL),
+                         count(*) FILTER (WHERE discount_id IS NULL))
+              FROM orders WHERE created_at>='2024-02-01 00:00+00' AND created_at<'2024-05-01 00:00+00'$q$],
+        ['15', 'продажи разных товаров без варианта', '2',
+         $q$SELECT count(DISTINCT product_id) FROM order_items JOIN orders USING(order_id)
+             WHERE created_at>='2024-02-01 00:00+00' AND created_at<'2024-05-01 00:00+00'
+               AND variant_id IS NULL$q$],
+        ['15', 'история прайса: без цены и с несколькими версиями к моменту заказа', '2',
+         $q$WITH offers AS (
+               SELECT i.product_id, (SELECT count(*) FROM price_history p
+                   WHERE p.product_id=i.product_id AND p.valid_from<=o.created_at) AS n
+               FROM order_items i JOIN orders o USING(order_id)
+               WHERE o.created_at>='2024-02-01 00:00+00' AND o.created_at<'2024-05-01 00:00+00')
+             SELECT least(count(DISTINCT product_id) FILTER (WHERE n=0),
+                          count(DISTINCT product_id) FILTER (WHERE n>1)) FROM offers$q$],
+        ['15', 'скидка на строку из нескольких единиц влияет на базовый номинал', '2',
+         $q$SELECT count(DISTINCT order_id) FROM order_items JOIN orders USING(order_id)
+             WHERE created_at>='2024-02-01 00:00+00' AND created_at<'2024-05-01 00:00+00'
+               AND quantity>1 AND line_discount>0$q$],
+        ['15', 'разные пользователи добавили один товар в избранное до отсечки', '2',
+         $q$SELECT count(*) FROM (SELECT product_id FROM wishlist_items
+              WHERE added_at<'2024-05-01 00:00+00' GROUP BY 1 HAVING count(DISTINCT user_id)>1) t$q$],
+        ['15', 'у товара несколько активных поставщиков и несколько отзывов до отсечки', '2',
+         $q$SELECT count(*) FROM (
+               SELECT product_id FROM product_suppliers JOIN suppliers USING(supplier_id)
+                WHERE is_active GROUP BY 1 HAVING count(*)>1
+               INTERSECT
+               SELECT product_id FROM product_reviews
+                WHERE created_at<'2024-05-01 00:00+00' GROUP BY 1 HAVING count(*)>1) t$q$]
     ];
     i int;
     got int;

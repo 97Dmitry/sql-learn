@@ -21,6 +21,7 @@
 | Тема | Статус | Где |
 | --- | --- | --- |
 | `SELECT` как слой конструирования результата | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md) |
+| Подпись: `concat_ws`, вывод даты при `DateStyle`, разделители | введено | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#формат-подписи-и-части-строки) |
 | Выражения в `SELECT`, арифметика, конкатенация | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#в-select-можно-и-нужно-делать-больше) |
 | `CASE` (searched и simple), производные признаки | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#условные-значения-case) |
 | `CASE`: порядок веток, неявный `ELSE NULL`, `NULL` в simple `CASE` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#logical-model) |
@@ -158,6 +159,7 @@
 ## 04. Агрегаты и группировка
 
 - [04.01 · Пустой вход и известные значения](module-04/lesson-01-aggregate-input/lecture/01-null-input.md) — `count`, `sum`, `avg`, `min`, `max`, `bool_and`, `every`, `bool_or`
+- [04.01 · Что считает каждый счётчик](module-04/lesson-01-aggregate-input/lecture/01-null-input.md#что-считает-каждый-счётчик) — `count(*)`, `count(x)` и `count(DISTINCT x)` на одном входе.
 - [04.01 · Единицы, тип результата и веса](module-04/lesson-01-aggregate-input/lecture/02-measures.md) — `numeric`, `avg`
 - [04.01 · Округление строк и итога](module-04/lesson-01-aggregate-input/lecture/02-measures.md#на-каком-шаге-округлять) — `sum`, `round`, `double precision`
 - [04.02 · Эквивалентность строк и вычисляемые ключи](module-04/lesson-02-group-by/lecture/01-keys.md) — `GROUP BY`
@@ -403,6 +405,8 @@
 - [15.08 · Контракт финансового отчета](module-15/lesson-08-capstone/lecture/01-policy.md) — `academy`
 - [15.08 · Доказательство на независимых входах](module-15/lesson-08-capstone/lecture/02-evidence.md) — `SQL`
 - [15.08 · Воспроизводимость выпуска](module-15/lesson-08-capstone/lecture/03-delivery.md) — `RPO`, `RTO`
+- [15.08 · Независимые проверки и границы отчетного месяца](module-15/lesson-08-capstone/lecture/04-controls.md) — компенсирующие ошибки, равенство по ключам, изоляция валют, месяц UTC
+- [15.08 · Приемка отчета и разбор сбоя](module-15/lesson-08-capstone/lecture/05-acceptance.md) — повтор, получатель, отзыв, `recovery_target_inclusive`, защита проекта
 
 ## Как поддерживать этот файл
 - Указатель обновляется **в том же шаге**, что и выпуск урока. Урок без записей в указателе считается невыпущенным.

@@ -1,6 +1,7 @@
 // Synthetic examples only. Keep approved answers out of the repository.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
+import {readFile} from 'node:fs/promises'
 import {discrepancy} from '../src/entities/course/model/offline.ts'
 
 const fingerprint = data => createHash('sha256').update(JSON.stringify(data)).digest('hex')
@@ -25,4 +26,14 @@ assert.match(await discrepancy(rule,grid([a,a,['y','12.5',null],c])), /знач�
 assert.match(await discrepancy(rule,grid([a,a,b,['z','9999999999999999999999.8','☃']])), /значения/)
 assert.match(await discrepancy(rule,{...grid([a,a,b,c]),clipped:true}), /сокращён/)
 assert.match(await discrepancy(rule,{...grid([a,a,b,c]),columns:columns.toReversed().map(name=>({name}))}), /Столбец/)
-console.log('Сверка: порядок, равенства, дубликаты, точные числа, NULL, неполный результат.')
+const {checks,parts} = JSON.parse(await readFile(new URL('../offline.json',import.meta.url),'utf8'))
+assert.equal(Object.keys(checks).length,46)
+assert.deepEqual(Object.keys(parts).sort(),[1,2,3,4,5,6].map(n => `15.08.01.0${n}`))
+assert.deepEqual(Object.keys(parts).sort().map(k => parts[k].length),[1,4,4,2,1,1])
+const sample = [['a','10.00'],['b','8.00']]
+const report = {columns:['code','net'],count:2,bags:[bag(sample)]}
+const section = rows => ({rows,count:rows.length,columns:report.columns.map(name => ({name}))})
+assert.equal(await discrepancy(report,section(sample.toReversed())), '')
+assert.match(await discrepancy(report,section([['a','10.01'],['b','7.99']])), /значения/)
+assert.match(await discrepancy(report,section([['a','10'],['b','8']])), /значения/)
+console.log('Сверка: порядок, равенства, дубликаты, точные числа, NULL, неполный результат, 13 выдач проекта.')

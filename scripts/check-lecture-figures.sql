@@ -17,6 +17,8 @@ SET search_path TO academy, public;
 DO $$
 DECLARE
     checks text[][] := ARRAY[
+        ['04.01: разные ключи, известные значения и строки',
+         'SELECT ARRAY[count(DISTINCT x), count(x), count(*)] FROM (VALUES (7),(7),(9),(NULL)) v(x)', '{2,3,4}'],
         -- 12.03: проверяем логические кратности. План и размер памяти могут меняться.
         ['02-joins: два результата трёх зависимых поисков, три строки с внешней',
          'SELECT ARRAY[count(t.order_id), count(*)] FROM users u LEFT JOIN LATERAL
