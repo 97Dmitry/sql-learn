@@ -24,7 +24,8 @@ async function start() {
     const [response, state] = await Promise.all([
       fetch('/bundle/course.json'), api<Snapshot>('state'),
     ])
-    if (!response.ok) throw new Error('В сборке нет материалов курса.')
+    if (!response.ok) throw new Error(response.status === 404 ? 'В сборке нет материалов курса.' :
+      `Не удалось загрузить материалы курса (HTTP ${response.status}).`)
     const course = new Course(await response.json() as Bundle)
     const store = new Progress(state)
     const db = new Database()
@@ -40,7 +41,7 @@ async function start() {
     )
   } catch (e) {
     root.render(<main className="boot"><img src="/logo.svg" alt=""/><h1>Не удалось открыть тренажёр</h1>
-      <p>{message(e)}</p><p>Проверь, что сервер SQL Learn работает. Открой ссылку из текущего окна сервера.</p>
+      <p role="alert">{message(e)}</p><p>Проверь, что сервер SQL Learn работает. Открой ссылку из текущего окна сервера.</p>
       <button className="btn primary" onClick={start}>Повторить</button></main>)
   }
 }

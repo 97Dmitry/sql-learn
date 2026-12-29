@@ -9,6 +9,7 @@
 .connection .dot {width:8px;height:8px}
 .connection .ok {box-shadow:0 0 0 4px var(--mint)}
 .connection:has(.ok) {color:var(--green)}
+.crumbs .lab-shortcut {flex:none;font-size:13px;padding:7px 4px}
 .workspace {display:grid;grid-template-columns:clamp(320px,var(--left),calc(100% - 490px)) var(--gap) minmax(0,1fr);flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
 .workbench {display:grid;grid-template-rows:clamp(200px,var(--top),calc(100% - 170px)) var(--gap) minmax(0,1fr);min-height:0;grid-template-columns:minmax(0,1fr)}
 .divider {cursor:row-resize;display:grid;place-items:center;touch-action:none;user-select:none}
@@ -122,7 +123,7 @@
 .result-tabs {height:50px}
 .result-tools {margin-left:auto;display:flex;align-items:center}
 .output {container-type:inline-size}
-.grid-scroll {flex:1}
+.grid-scroll {flex:1;scroll-padding-top:48px}
 .data-preview {width:min(95vw,1300px)}
 .data-preview .modal-frame {height:min(85dvh,820px)}
 .data-preview .modal-head {overflow-wrap:anywhere}
@@ -138,8 +139,9 @@
 .results-table th:first-child {width:48px;text-align:center;color:var(--faint);font-weight:450}
 .results-table tbody th {padding:0}
 .results-table tbody th button {width:100%;padding:9px 8px}
+.results-table tbody th button:focus-visible {outline-offset:-3px;color:var(--accent)}
 .results-table tbody th button:hover {color:var(--accent);text-decoration:underline}
-.results-table tr:hover {background:var(--tint)}
+.results-table tr:hover,.results-table tbody tr:focus-within {background:var(--tint)}
 .null-cell {color:var(--muted);background:var(--hover);border-radius:5px;padding:2px 6px;font-size:11.5px;font-style:italic}
 .result-foot {font-size:12px;color:var(--muted);padding:0 21px;height:36px;flex:none;border-top:1px solid var(--line)}
 .result-foot span {gap:6px}

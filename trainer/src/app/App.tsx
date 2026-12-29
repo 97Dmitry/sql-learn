@@ -1,4 +1,4 @@
-import {useEffect, useLayoutEffect, useMemo, useState} from 'react'
+import {useCallback, useEffect, useLayoutEffect, useMemo, useState} from 'react'
 import {BookMarked, BookOpen, ChartNoAxesColumn, CircleAlert, Moon, Search, Settings, SquareTerminal, Sun} from 'lucide-react'
 import {CourseProvider, withPersonal, type Course} from '../entities/course'
 import {reading} from '../entities/database'
@@ -27,7 +27,7 @@ export function App({course: base}: {course: Course}) {
   const store = useStore()
   const reviews = useTutor()
   const {notify} = useFeedback()
-  const {profile, error} = useProgress()
+  const {profile, error, conflict} = useProgress()
   const course = useMemo(() => withPersonal(base, profile.units), [base,profile.units])
   const item = course.byID.get(profile.current) ?? course.byID.get('warmup')!
   const [page, setPage] = useState<Page>('work')
@@ -71,15 +71,15 @@ export function App({course: base}: {course: Course}) {
     window.scrollTo(0, 0)
   }, [page, item.task.id, item.lesson.title])
 
-  const navigate: Navigation['navigate'] = (target, id) => {
+  const navigate = useCallback<Navigation['navigate']>((target, id) => {
     setPage(target)
     if (id) setModule(id)
     setPanel(null)
     stackDocs([])
     compose(undefined)
     experiment(undefined)
-  }
-  const navigation: Navigation = {
+  }, [])
+  const navigation: Navigation = useMemo<Navigation>(() => ({
     navigate, panel: setPanel, experiment,
     lookup: word => {
       const query = word.toLowerCase().trim().replace(/\s+/g, '_')
@@ -115,7 +115,7 @@ export function App({course: base}: {course: Course}) {
       navigate('work')
       setView(v => ({...v, left: 'schema', target: name}))
     },
-  }
+  }), [course, navigate, notify, store])
   if (stopped) return <main className="boot"><img src="/logo.svg" alt=""/><h1>Сервер остановлен</h1>
     <p>Окно можно закрыть. Для продолжения снова запусти SQL Learn.</p></main>
   return <CourseProvider value={course}><NavigationProvider value={navigation}>
@@ -138,7 +138,8 @@ export function App({course: base}: {course: Course}) {
       </div>
     </header>
     {error && <div className="save-error" role="alert"><CircleAlert size={17}/><span>{error}</span>
-      <button onClick={() => backup(profile)}>Скачать копию</button><button onClick={() => void store.flush()}>Повторить</button></div>}
+      <button onClick={() => backup(profile)}>Скачать копию</button>
+      {!conflict && <button onClick={() => void store.flush()}>Повторить</button>}</div>}
     <Workspace key={epoch} item={item} view={view} visible={page === 'work'} change={patch => setView(prev => ({...prev, ...patch}))}/>
     {page === 'course' && <Curriculum key={moduleID} moduleID={moduleID}/>}
     {page === 'reference' && <Reference/>}

@@ -1,4 +1,4 @@
-import {api, message} from '../../../shared/api'
+import {api, ApiError, message} from '../../../shared/api'
 import {blank, type Assessment, type Profile, type Version, type Work} from './profile'
 
 export type Snapshot = {profile: Profile; revision: number}
@@ -28,12 +28,12 @@ export class Progress {
   private pending?: Change
   private active?: Promise<void>
   private timer?: number
-  private snapshot: {profile: Profile; dirty: boolean; error: string}
+  private snapshot: {profile: Profile; dirty: boolean; error: string; conflict: boolean}
   private replacing = false
 
   constructor(data: Snapshot) {
     this.revision = data.revision
-    this.snapshot = {profile: data.profile, dirty: false, error: ''}
+    this.snapshot = {profile: data.profile, dirty: false, error: '', conflict: false}
   }
 
   subscribe = (listener: () => void) => {
@@ -45,8 +45,8 @@ export class Progress {
   get savedRevision() { return this.revision }
   get(id: string) { return this.value.tasks[id] ?? blank(id) }
 
-  private publish(profile: Profile, dirty: boolean, error = '') {
-    this.snapshot = {profile, dirty, error}
+  private publish(profile: Profile, dirty: boolean, error = '', conflict = false) {
+    this.snapshot = {profile, dirty, error, conflict}
     this.listeners.forEach(f => f())
   }
 
@@ -58,9 +58,9 @@ export class Progress {
       tasks: diff.tasks ? patchMap(p.tasks, diff.tasks) : p.tasks,
       read: diff.read ? patchMap(p.read, diff.read) : p.read,
       practices: diff.practices ? patchMap(p.practices, diff.practices) : p.practices,
-    }, true, this.snapshot.error)
+    }, true, this.snapshot.error, this.snapshot.conflict)
     clearTimeout(this.timer)
-    this.timer = setTimeout(() => void this.flush(), delay)
+    if (!this.snapshot.conflict) this.timer = setTimeout(() => void this.flush(), delay)
   }
 
   update(id: string, fields: Partial<Work>, delay = 0) {
@@ -88,7 +88,8 @@ export class Progress {
         this.revision = ack.revision
       } catch (e) {
         this.pending = merge(batch, this.pending ?? {})
-        this.publish(this.value, true, message(e))
+        // A stale revision cannot be retried. Keep this tab's changes available for export.
+        this.publish(this.value, true, message(e), e instanceof ApiError && e.status === 409)
         return
       }
     }
@@ -96,7 +97,7 @@ export class Progress {
   }
 
   flush() {
-    if (!this.active && this.pending) {
+    if (!this.active && this.pending && !this.snapshot.conflict) {
       this.active = this.drain().finally(() => {this.active = undefined})
     }
     return this.active ?? Promise.resolve()

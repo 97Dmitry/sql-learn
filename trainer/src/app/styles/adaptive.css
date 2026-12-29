@@ -122,6 +122,7 @@
   .reading-main footer {padding:11px 16px}
   .reading aside {display:none}
   .reading aside.shown {display:block;position:absolute;inset:0;z-index:2}
+  .reading aside.shown + .reading-main {visibility:hidden}
   .module-summary {margin-bottom:16px}
   .activity .tabs {gap:20px;padding:0 16px}
   .page .section-head {flex-wrap:wrap;row-gap:10px}
@@ -147,7 +148,7 @@
   .top-nav {gap:3px}
   .top-nav button {font-size:13px}
   .top-nav button>svg,.crumbs .lesson-link,.crumbs .splitter {display:none}
-  .connection {font-size:12px}
+  .connection,.crumbs .lab-shortcut {font-size:12px;padding-inline:2px}
   .instruction {--inset:15px}
   .instruction h1 {margin-bottom:10px}
   .task-top {margin-bottom:6px}
@@ -194,6 +195,8 @@
   .confirm .modal-actions {padding-bottom:16px}
 }
 @media (max-width:365px) {
+  .connection>svg,.crumbs .lab-shortcut>svg {display:none}
+  .crumbs {gap:6px}
   .top-nav button {padding:0;font-size:12px}
   .modal-head {padding:10px}
   .metrics {grid-template-columns:1fr}

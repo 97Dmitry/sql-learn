@@ -1,4 +1,4 @@
-import {useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode} from 'react'
+import {useEffect, useId, useLayoutEffect, useRef, useState, type AriaAttributes, type ButtonHTMLAttributes, type ReactNode} from 'react'
 import {Check, Copy, Search, X, type LucideIcon} from 'lucide-react'
 import {requiredContext} from '../react'
 
@@ -59,14 +59,18 @@ export function Dialog({title, children, onClose, className, prefix, busy = fals
   </dialog>
 }
 
-export function Filter({query, set, hint, focus = false}: {
-  query: string; set: (s: string) => void; hint: string; focus?: boolean
-}) {
-  return <label className="filter">
-    <Search size={17}/><input value={query} onChange={e => set(e.target.value)} placeholder={hint}
-      data-autofocus={focus || undefined} aria-label={hint} autoComplete="off"/>
-    {query && <IconButton icon={X} size={15} label="Очистить поиск" onClick={() => set('')}/>}
-  </label>
+export function Filter({query, set, hint, focus = false, ...aria}: {
+  query: string; set: (s: string) => void; hint: string; focus?: boolean; role?: 'combobox'
+} & AriaAttributes) {
+  const input = useRef<HTMLInputElement>(null)
+  return <div className="filter">
+    <Search size={17} aria-hidden/><input ref={input} value={query} onChange={e => set(e.target.value)} placeholder={hint}
+      data-autofocus={focus || undefined} aria-label={hint} autoComplete="off" {...aria}/>
+    {query && <IconButton icon={X} size={15} label="Очистить поиск" onClick={() => {
+      set('')
+      input.current?.focus()
+    }}/>}
+  </div>
 }
 
 export function Empty({icon: Icon, title, children}: {icon: LucideIcon; title: string; children?: ReactNode}) {

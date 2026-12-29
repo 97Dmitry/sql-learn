@@ -2,6 +2,15 @@ import {bytes} from '../lib'
 
 export const message = (e: unknown) => e instanceof Error ? e.message : 'Ошибка локального сервера.'
 
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, text: string) {
+    super(text)
+    this.status = status
+  }
+}
+
 let key: string | null = null
 
 // Capture the launch fragment once, before the first request. Importing the
@@ -31,7 +40,7 @@ export async function api<T>(route: string, value?: unknown, signal?: AbortSigna
   }
   if (!response.ok) {
     const data = await response.json().catch(() => null)
-    throw new Error(data?.error || `Ответ сервера: ${response.status}`)
+    throw new ApiError(response.status, data?.error || `Ответ сервера: ${response.status}`)
   }
   return response.json()
 }

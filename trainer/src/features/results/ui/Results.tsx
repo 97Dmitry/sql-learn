@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react'
+import {memo, useId, useMemo, useState} from 'react'
 import {AlertCircle, CheckCircle2, Clock3, Database, Download, LoaderCircle, MapPin, Play, Table2} from 'lucide-react'
 import type {DatabaseStatus} from '../../../entities/database'
 import {download, rowText} from '../../../shared/lib'
@@ -7,41 +7,68 @@ import {problemFor, shortType, type Cell, type Grid, type Run} from '../../../sh
 import {CopyButton, Dialog, Empty, IconButton, cx} from '../../../shared/ui'
 import {exportText} from '../lib/exportText'
 
+function valueLabel(value: Cell) {
+  if (value === null) return 'NULL: значение отсутствует'
+  if (value === '') return 'Пустая строка'
+  if (value === 'NULL' || value === "''") return `Текст: ${value}`
+}
+
 function Value({value}: {value: Cell}) {
-  if (value === null) return <span className="null-cell">NULL</span>
-  if (!value) return <span className="null-cell">''</span>
+  if (!value) return <span className="null-cell">{value === null ? 'NULL' : "''"}</span>
   return <>{value}</>
 }
 
-export function TableView({grid}: {grid: Grid}) {
+const ResultRow = memo(function ResultRow({row, index, current, select, inspect}: {
+  row: Cell[]; index: number; current: boolean; select: (index: number) => void; inspect: (index: number) => void
+}) {
+  return <tr onDoubleClick={() => inspect(index)}>
+    <th scope="row"><button onClick={() => inspect(index)} title="Посмотреть строку целиком"
+      tabIndex={current ? 0 : -1} onFocus={() => select(index)}
+      onKeyDown={e => {
+        if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+        const body = e.currentTarget.closest('tbody')!
+        const next = e.key === 'ArrowUp' ? index - 1 : e.key === 'ArrowDown' ? index + 1 :
+          e.key === 'Home' ? 0 : e.key === 'End' ? body.rows.length - 1 : undefined
+        if (next === undefined) return
+        e.preventDefault()
+        body.rows[next]?.querySelector('button')?.focus()
+      }}
+      aria-label={`Открыть строку ${index + 1}`}>{index + 1}</button></th>
+    {row.map((value, i) => <td key={i} aria-label={valueLabel(value)} title={valueLabel(value) ?? value ?? undefined}>
+      <Value value={value}/>
+    </td>)}
+  </tr>
+})
+
+export const TableView = memo(function TableView({grid}: {grid: Grid}) {
   const [expanded, inspect] = useState<number>()
+  const [current, select] = useState(0)
+  const hint = useId()
   const {columns, rows, count} = grid
   if (!columns.length) return <Empty icon={CheckCircle2} title={grid.command}>
     Изменено строк: {count}
   </Empty>
   return <div className="grid-scroll scroll">
-    <table className="results-table" aria-label="Результат запроса">
+    <span id={hint} className="sr-only">По номерам строк можно перемещаться стрелками вверх и вниз, Home и End. Enter открывает строку целиком.</span>
+    <table className="results-table" aria-label="Результат запроса" aria-describedby={hint}>
       <thead><tr><th scope="col">#</th>{columns.map((c, i) =>
         <th key={i} scope="col" title={`${c.name} · ${c.type}`}>{c.name}<span>{shortType(c.type)}</span></th>)}</tr></thead>
       <tbody>
-        {rows.map((r, index) => <tr key={index} onDoubleClick={() => inspect(index)}>
-          <th scope="row"><button onClick={() => inspect(index)} title="Посмотреть строку целиком"
-            aria-label={`Открыть строку ${index + 1}`}>{index + 1}</button></th>
-          {r.map((value, i) => <td key={i} title={value ?? 'NULL'}><Value value={value}/></td>)}
-        </tr>)}
+        {rows.map((row, index) => <ResultRow key={index} row={row} index={index}
+          current={index === Math.min(current, rows.length - 1)} select={select} inspect={inspect}/>)}
       </tbody>
     </table>
     {!rows.length && <Empty icon={Table2} title="Ни одной строки">{count ? 'Достигнут предел отображения.' : 'Запрос выполнен. Условия не выбрали данных.'}</Empty>}
-    {expanded !== undefined && <Dialog title={`Строка ${expanded + 1}`} onClose={() => inspect(undefined)}>
+    {expanded !== undefined && rows[expanded] && <Dialog title={`Строка ${expanded + 1}`} onClose={() => inspect(undefined)}>
       <div className="scroll row-detail">
         {columns.map((c, i) => <div key={i}>
           <span><strong>{c.name}</strong> · {c.type}</span>
-          <div><code><Value value={rows[expanded][i]}/></code><CopyButton text={rows[expanded][i] ?? 'NULL'}/></div>
+          <div><code aria-label={valueLabel(rows[expanded][i])}><Value value={rows[expanded][i]}/></code><CopyButton text={rows[expanded][i] ?? 'NULL'}/></div>
         </div>)}
       </div>
     </Dialog>}
   </div>
-}
+})
 
 const help: Record<string, string> = {
   '42601': 'Проверь синтаксис около отметки и перед ней: запятые, скобки, кавычки. В режиме чтения запускай по одной команде.',
@@ -50,7 +77,7 @@ const help: Record<string, string> = {
   '42702': 'Это имя встречается в нескольких источниках. Определи, из какого нужен столбец.',
   '42803': 'Что здесь является одной строкой результата? Сопоставь выдачу с ключом группы.',
   '22012': 'Для некоторых входных значений знаменатель равен нулю. Какой смысл у результата в этом случае?',
-  '25006': 'Запись запрещена в режиме чтения. Для лабораторной работы открой меню PostgreSQL и выбери песочницу.',
+  '25006': 'Запись запрещена в транзакции только для чтения. Для опыта в браузере открой настройки PGlite и выбери песочницу.',
   '42501': 'У sql_student нет прав на это действие. Свои объекты создавай только в sandbox.',
   '25P02': 'Транзакция уже прервана предыдущей ошибкой. Вспомни правило отката или возврата к точке сохранения.',
 }
@@ -70,7 +97,7 @@ export function Results({status, run, index, setIndex, stale, locate}: {
 }) {
   const {panel} = useNavigation()
   if (status.phase === 'failed') return <Empty icon={Database} title="PostgreSQL недоступен">
-    <span>{status.error}</span><button className="link" onClick={() => panel('database')}>Настройки базы</button>
+    <span role="alert">{status.error}</span><button className="link" onClick={() => panel('database')}>Настройки базы</button>
   </Empty>
   if (status.phase === 'loading' || status.phase === 'busy') return <Empty icon={LoaderCircle} title={status.phase === 'loading' ? 'Загружаем PostgreSQL' : 'Выполняем запрос'}/>
   if (!run) return <Empty icon={Play} title="Здесь появится результат">
@@ -91,13 +118,13 @@ export function Results({status, run, index, setIndex, stale, locate}: {
         {!!notices.length && <details><summary>Сообщения ({notices.length})</summary>
           {notices.map((text, i) => <p key={i}>{text}</p>)}</details>}
       </div>}
-    {error ? <div className="sql-error scroll">
+    {error ? <div className="sql-error scroll" role="alert">
       <h3><AlertCircle size={17}/> {error.code ? `SQLSTATE ${error.code}` : 'Ошибка выполнения'}</h3>
       <pre>{error.message}</pre>{error.detail && <p>{error.detail}</p>}{error.hint && <p>{error.hint}</p>}
       {error.code && help[error.code] && <p>{help[error.code]}</p>}
       {problem && !stale && <button className="link" onClick={() => locate(problem.offset)}><MapPin size={14}/>К месту ошибки</button>}
     </div> : grid ? <TableView key={index} grid={grid}/> : <Empty icon={CheckCircle2} title="Готово"/>}
-    <footer className="result-foot">
+    <footer className="result-foot" role={error ? undefined : 'status'}>
       <span className={cx('dot', error ? 'bad' : 'ok')}/>
       {error ? 'Ошибка' : grid ? `${grid.clipped ? `${grid.rows.length} из ` : ''}${rowText(grid.count)}` : 'Выполнено'}
       <span className="push"><Clock3 size={13}/>{elapsed.toLocaleString('ru-RU')} мс</span>
