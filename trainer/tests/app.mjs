@@ -1,6 +1,7 @@
+import assert from 'node:assert/strict'
 import {execFileSync, spawn} from 'node:child_process'
 import {mkdtemp, rm, mkdir} from 'node:fs/promises'
-import {existsSync} from 'node:fs'
+import {existsSync, readFileSync} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {once} from 'node:events'
@@ -15,6 +16,14 @@ export const shot = async (page, name) => {
   if (!output) return
   await mkdir(output, {recursive: true})
   await page.screenshot({path: path.join(output, name + '.png'), animations: 'disabled'})
+}
+
+// Only compare the README text. The test supplies the reviewed SQL to execute.
+export function checkDemoSQL(sql) {
+  for (const name of ['README.md', 'README.en.md']) {
+    const doc = readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+    assert.ok(doc.includes('```sql\n' + sql + '\n```'), `Сверьте SQL демонстрации с ${name}`)
+  }
 }
 
 export async function launch(test, {fake = false, labFolder} = {}) {

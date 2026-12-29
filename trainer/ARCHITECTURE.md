@@ -4,6 +4,27 @@ SQL Learn рассчитан на одного ученика за одним к
 
 ## Где выполняется код
 
+Запросы из основного редактора выполняет PGlite в браузере. В лаборатории команда идёт через локальный API к выбранному сеансу PostgreSQL. Сохранение текста в профиль — отдельная операция в обоих случаях.
+
+```mermaid
+flowchart TD
+    accTitle: SQL execution and storage in SQL Learn
+    accDescr: The browser runs ordinary queries in a PGlite worker. The local Go server handles profile saves, Docker sessions and optional confirmed reviews.
+    UI["Browser · React + CodeMirror"]
+    Worker["Web Worker · PGlite<br/>In-memory database"]
+    Go["Local Go server<br/>Embedded UI and course"]
+    Profile[("Profile file<br/>Drafts and progress")]
+    DB["Docker · PostgreSQL 18<br/>A, B and observer"]
+    Volume[("Lab volume")]
+    Model["Codex CLI<br/>Optional online review"]
+    UI -->|Editor SQL| Worker
+    UI -->|Loopback HTTP| Go
+    Go -->|Save| Profile
+    Go -->|Lab SQL| DB
+    DB --> Volume
+    Go -.->|After confirmation| Model
+```
+
 | Компонент | Ответственность | Срок жизни данных |
 | --- | --- | --- |
 | [React и CodeMirror](src/pages/workspace/ui/Workspace.tsx) | Редактирование, выбор версии ответа, явный запуск и подтверждение отправки | Открытая вкладка; черновики сохраняются через локальный API |
@@ -57,6 +78,27 @@ SQL Learn рассчитан на одного ученика за одним к
 
 Обе вкладки прочитали ревизию `12`. Первая импортировала профиль, в котором у личного урока `P01` другие условия. У второй остался прежний текст задания. Даже если идентификаторы совпадают, отправлять такой ответ на проверку по новым условиям нельзя.
 
+```mermaid
+sequenceDiagram
+    accTitle: Rejecting a stale profile save
+    accDescr: Both tabs start at revision 12. After tab A imports a profile, tab B receives a conflict and keeps its draft for export.
+    participant A as Tab A
+    participant S as Go profile store
+    participant F as Profile file
+    participant B as Tab B
+    Note over A,B: Both tabs loaded revision 12
+    A->>S: POST /api/save · import at 12
+    S->>S: Validate revision and imported profile
+    S->>F: Write, sync and close temporary file
+    S->>F: Replace profile file
+    F-->>S: Success
+    S->>S: Publish profile and catalog at 13
+    S-->>A: 200 OK · revision 13
+    B->>S: POST /api/save · edit at 12
+    S-->>B: 409 Conflict · no write
+    Note over B: Keep draft in memory for export
+```
+
 [`profile.Store`](internal/profile/store.go) проверяет ревизию под блокировкой. При импорте он строит новый каталог, проверяет [связи попыток и пересдач](internal/profile/validate.go) и [записывает временный файл](internal/platform/file.go) в тот же каталог. После `Sync`, закрытия и успешной замены файла профиль и каталог становятся видны вместе как ревизия `13`. При ошибке записи в памяти остаётся ревизия `12`.
 
 Вторая вкладка получит `409 Conflict` при сохранении или попытке начать проверку с ревизией `12`. Сверка выполняется до передачи данных модели. Долгий запрос к модели не удерживает блокировку профиля. Между процессами каталог защищает отдельный файловый замок.
@@ -65,7 +107,7 @@ SQL Learn рассчитан на одного ученика за одним к
 
 **Компромисс:** профиль целиком перезаписывается при сохранении. Для локального формата с пределом 48 МиБ это упрощает перенос и проверку целостности.
 
-[Тесты одновременного импорта и отказа записи](internal/profile/store_test.go) · [Проверка до отправки](internal/tutor/service_test.go)
+[Тесты одновременного импорта и отказа записи](internal/profile/store_test.go) · [Конфликт и экспорт в двух вкладках](tests/ui.mjs) · [Проверка до отправки](internal/tutor/service_test.go)
 
 ### Связь с моделью пропала после отправки
 
