@@ -6,6 +6,7 @@
 
 ## Sources
 
+- [PostgreSQL 18 · Позиции вставки, записи и сброса WAL](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-ADMIN-BACKUP)
 - [PostgreSQL 18 · `wal-intro`](https://www.postgresql.org/docs/18/wal-intro.html)
 - [PostgreSQL 18 · `wal-reliability`](https://www.postgresql.org/docs/18/wal-reliability.html)
 - [PostgreSQL 18 · `wal-configuration`](https://www.postgresql.org/docs/18/wal-configuration.html)

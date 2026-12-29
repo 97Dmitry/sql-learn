@@ -6,6 +6,8 @@
 
 ## Sources
 
+- [PostgreSQL 18 · Состояние восстановления и управление паузой](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-RECOVERY-CONTROL)
+- [PostgreSQL 18 · Создание физической реплики с `pg_basebackup -R`](https://www.postgresql.org/docs/18/app-pgbasebackup.html)
 - [PostgreSQL 18 · `warm-standby`](https://www.postgresql.org/docs/18/warm-standby.html)
 - [PostgreSQL 18 · `hot-standby`](https://www.postgresql.org/docs/18/hot-standby.html)
 - [PostgreSQL 18 · `runtime-config-replication`](https://www.postgresql.org/docs/18/runtime-config-replication.html)

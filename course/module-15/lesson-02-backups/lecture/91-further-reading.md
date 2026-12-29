@@ -6,6 +6,9 @@
 
 ## Sources
 
+- [PostgreSQL 18 · Пауза и возобновление восстановления](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-RECOVERY-CONTROL)
+- [PostgreSQL 18 · Роли кластера](https://www.postgresql.org/docs/18/catalog-pg-authid.html), [права на таблицу в `relacl`](https://www.postgresql.org/docs/18/catalog-pg-class.html) и [проверка от имени роли](https://www.postgresql.org/docs/18/sql-set-role.html)
+- [PostgreSQL 18 · Проверка границы в `recoveryStopsBefore`](https://github.com/postgres/postgres/blob/REL_18_STABLE/src/backend/access/transam/xlogrecovery.c) — точная семантика сравнения времени в этой ветке.
 - [PostgreSQL 18 · `backup-dump`](https://www.postgresql.org/docs/18/backup-dump.html)
 - [PostgreSQL 18 · `backup-file`](https://www.postgresql.org/docs/18/backup-file.html)
 - [PostgreSQL 18 · Making a Base Backup](https://www.postgresql.org/docs/18/continuous-archiving.html#BACKUP-BASE-BACKUP)
