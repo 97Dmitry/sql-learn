@@ -118,7 +118,8 @@ export function ExercisePanel({item, tab, setTab, target, tables, insert}: {
   </section>
 }
 
-function matches(filter: string, w?: Work) {
+function matches(filter: string, w?: Work, task?: Exercise['task']) {
+  if (filter === 'local') return !!(task?.check || task?.parts)
   if (filter === 'star') return !!w?.star
   if (filter === 'done') return !!w?.done
   if (filter === 'draft') return w?.code.trim() && !w.done
@@ -137,7 +138,7 @@ export function TaskList({item}: {item: Exercise}) {
   const group = course.byID.get(p.tasks[0].id)!
   const done = p.tasks.filter(t => profile.tasks[t.id]?.done).length
   const filtered = useMemo(() => p.tasks.filter(t =>
-    matches(filter, profile.tasks[t.id]) && (t.number.toString() === query || t.text.toLowerCase().includes(query.trim().toLowerCase()))
+    matches(filter, profile.tasks[t.id], t) && (t.number.toString() === query || t.text.toLowerCase().includes(query.trim().toLowerCase()))
   ), [p, query, filter, profile.tasks])
   const change = (id: string) => {setPractice(id); filterBy('all'); set('')}
   return <Dialog title="Все задания" className="tasks-modal" onClose={() => panel(null)}>
@@ -158,6 +159,7 @@ export function TaskList({item}: {item: Exercise}) {
         <option value="draft">Черновики</option>
         <option value="done">Выполненные</option>
         <option value="star">С закладкой</option>
+        <option value="local">С локальной сверкой</option>
       </select>
       <div className="track"><span>{done} из {taskText(p.tasks.length)}</span><Meter total={p.tasks.length} done={done}/>
         <button className="link" onClick={() => read(p.path)}>Условия</button></div>
@@ -171,6 +173,7 @@ export function TaskList({item}: {item: Exercise}) {
           {task.block !== filtered[i-1]?.block && <div className="kicker">{task.block}</div>}
           <button className={cx('task-row', item.task === task && 'selected')} onClick={() => select(task.id)}>
             <span>{pad(task.number)}</span><span>{clean(task.text)}</span>
+            {(task.check || task.parts) && <ListChecks size={16} role="img" aria-label="Есть локальная сверка"/>}
             {w?.star && <Bookmark size={15} className="accent" fill="currentColor"/>}
             {w?.done ? <Check className="success-text" size={17}/> : w?.code ? <TextCursorInput size={16}/> : <Circle size={13}/>}
           </button>

@@ -160,6 +160,7 @@ def check(pristine: bool) -> None:
                 practices += 1
                 tasks += check_practice(md, body, f"{module.name[-2:]}.{lesson.name[7:9]}")
     print(f"Модули: {len(modules)}, уроки: {lessons}, темы: {topics}, практики: {practices}, задания: {tasks}.")
+    BUILD["bundle"](check_only=True)
 
 
 if __name__ == "__main__":

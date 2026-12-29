@@ -8,6 +8,7 @@ import {problemFor, type Fragment, type Run} from '../../../shared/sql'
 import {useFeedback} from '../../../shared/ui'
 
 type Task = Exercise['task']
+export type WorkspaceRun = Run & {task: Task; comparison?: {ok: boolean; summary: string}}
 type QueryView = {
   selection: () => Fragment
   show: (output: 'result' | 'check') => void
@@ -24,7 +25,7 @@ export function useQuery(task: Task, phase: DatabaseStatus['phase'], view: Query
   const code = store.get(id).code
   // Personal lessons can reuse an ID. Only the original task and database
   // mode may expose a previous result (including the optional review sample).
-  const [previous, setRun] = useState<Run & {task: Task}>()
+  const [previous, setRun] = useState<WorkspaceRun>()
   const [index, setIndex] = useState(0)
   const run = previous?.task === task && previous.sandbox === db.sandbox ? previous : undefined
   const stale = !!run && run.code !== code
@@ -79,9 +80,10 @@ export function useQuery(task: Task, phase: DatabaseStatus['phase'], view: Query
       }
       if (!active.current) return
       const same = store.get(id).code === original
-      store.record(id, {kind: issue ? 'mismatch' : 'match', code: original,
-        summary: issue || (warm || rule?.keys ? 'Столбцы, значения и порядок строк соответствуют условию.' :
-          'Столбцы и состав строк совпали. Порядок не сравнивался.')}, warm && same ? {done: !issue} : {})
+      const summary = issue || (warm || rule?.keys ? 'Столбцы, значения и порядок строк соответствуют условию.' :
+        'Столбцы и состав строк совпали. Порядок не сравнивался.')
+      setRun(current => current?.answer === answer ? {...current, comparison: {ok: !issue, summary}} : current)
+      store.record(id, {kind: issue ? 'mismatch' : 'match', code: original, summary}, warm && same ? {done: !issue} : {})
       if (store.value.current === id && same) view.checked()
     } else {
       const summary = `${fragment.partial ? 'Выделение · ' : ''}${rowText(base?.count ?? 0)} · ${answer.elapsed} мс`

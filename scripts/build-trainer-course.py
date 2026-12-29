@@ -2,7 +2,6 @@
 """Собрать публичный набор курса без истории обучения и SQL-ответов."""
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -21,6 +20,7 @@ INIT_FILES = (
     "04-seed-enrichment.sql", "05-privileges.sql", "06-seed-coverage.sql",
 )
 parse = runpy.run_path(str(ROOT / "scripts/gen-submission.py"))["parse"]
+attach = runpy.run_path(str(ROOT / "scripts/offline.py"))["attach"]
 
 
 def read(p: Path) -> str:
@@ -104,58 +104,6 @@ def check_help(modules, docs):
     print(f"F1: проверено терминов: {len(seen)}.")
 
 
-def validate_rule(k, rule, *, part=False):
-    columns, keys = rule["columns"], rule.get("keys")
-    expected = {"columns", "bags", "count"} | ({"keys", "order"} if keys else set())
-    if part:
-        expected.add("label")
-    hashes = [*rule["bags"], *([rule["order"]] if keys else [])]
-    if (set(rule) != expected or not columns or not rule["bags"] or not 0 <= rule["count"] <= 500
-            or not all(re.fullmatch("[a-z][a-z0-9_]*", col) for col in columns)
-            or not all(re.fullmatch("[a-f0-9]{64}", value) for value in hashes)
-            or any(type(i) is not int or i < 0 or i >= len(columns) for i in keys or [])):
-        raise ValueError(f"Локальная сверка: неверный контракт {k}")
-
-
-def add_offline_checks(modules, init, policy):
-    """Tie approved result fingerprints to the exact exercises and dataset."""
-    manifest = json.loads(read(TRAINER / "offline.json"))
-    rules = manifest["checks"]
-    tasks = {t["id"]: (p, t) for m in modules for l in m["lessons"]
-             for p in l["practices"] for t in p["tasks"]}
-    digest = lambda text: hashlib.sha256(text.encode("utf-8")).hexdigest()
-    def context(k):
-        practice, task = tasks[k]
-        block = task["block"]
-        return [k, practice["intro"], block, practice["blockIntros"].get(block, ""), task["text"]]
-
-    texts = [context(k) for k in sorted(rules)]
-    if (not rules or manifest["init"] != digest(init) or
-            manifest["tasks"] != digest(json.dumps(texts, ensure_ascii=False, separators=(",", ":")))):
-        raise ValueError("Изменилось условие или набор данных. Перепроверьте контрольные результаты offline.json.")
-    # A task with several independent outputs must never run the full draft as
-    # a single answer. Bind each label (including its cutoff) to the policy.
-    parts = manifest["parts"]
-    if not parts or set(parts) & set(rules) or not set(parts) <= set(tasks):
-        raise ValueError("Проверьте привязку выдач в offline.json.")
-    project = []
-    for k, group in sorted(parts.items()):
-        labels = [rule["label"] for rule in group]
-        if not labels or not all(label.strip() for label in labels) or len(set(labels)) != len(labels):
-            raise ValueError(f"Проверьте названия выдач {k} в offline.json.")
-        for rule in group:
-            validate_rule(k, rule, part=True)
-        project.append([*context(k), labels])
-    if manifest["policy"] != digest(json.dumps([policy, project], ensure_ascii=False, separators=(",", ":"))):
-        raise ValueError("Изменились правила итоговой работы или выдачи. Перепроверьте offline.json.")
-    for k, rule in rules.items():
-        validate_rule(k, rule)
-        tasks[k][1]["check"] = rule
-    for k, group in parts.items():
-        tasks[k][1]["parts"] = group
-    print(f"Локальная сверка: {len(rules)} заданий и {sum(map(len, parts.values()))} выдач проекта.")
-
-
 def practice(path: Path, lesson: str) -> dict:
     source = read(path)
     if re.search(r"(?m)^\s*-\s+\[[xX]\]", source):
@@ -175,7 +123,7 @@ def practice(path: Path, lesson: str) -> dict:
             "blockIntros": data["blockIntros"], "tasks": tasks}
 
 
-def bundle():
+def bundle(*, check_only=False, preview=None):
     docs, modules = {}, []
 
     def document(p, text=None):
@@ -232,7 +180,11 @@ def bundle():
     if sorted((ROOT / "db/init").glob("*.sql")) != files:
         raise ValueError("Изменился состав db/init: проверьте сценарии и обновите INIT_FILES.")
     init = "\n\n".join(read(p) for p in files) + "\n"
-    add_offline_checks(modules, init, docs["course/module-15/lesson-08-capstone/lecture/01-policy.md"])
+    practices = [p for m in modules for lesson in m["lessons"] for p in lesson["practices"]]
+    attach(practices, init, docs["course/module-15/lesson-08-capstone/lecture/01-policy.md"],
+           read(TRAINER / "offline.json"), preview=preview)
+    if check_only or preview is not None:
+        return
     for p in [*files, ROOT / "infra/verify.compose.yml", ROOT / "infra/lab.compose.yml", ROOT / "docker-compose.yml",
               ROOT / "scripts/lab-session.sh", ROOT / "scripts/lecture-examples.sha256"]:
         document(p, f"# {key(p)}\n\n```{p.suffix[1:]}\n{read(p)}\n```")
@@ -261,6 +213,8 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--refresh-schema", action="store_true")
     mode.add_argument("--check-schema", action="store_true")
+    mode.add_argument("--offline-digest", metavar="NN.NN.NN",
+                      help="показать отпечаток одной проверенной практики без записи файлов")
     args = parser.parse_args()
     if args.refresh_schema:
         check_target(SCHEMA)
@@ -271,4 +225,4 @@ if __name__ == "__main__":
             raise SystemExit("Схема или число строк изменились. Проверьте trainer/schema.json.")
         print("Схема тренажёра совпадает с academy.")
     if not args.check_schema:
-        bundle()
+        bundle(preview=args.offline_digest)

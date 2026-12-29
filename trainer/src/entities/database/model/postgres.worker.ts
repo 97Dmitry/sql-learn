@@ -1,5 +1,5 @@
 import {PGlite, type QueryOptions, type Results} from '@electric-sql/pglite'
-import type {Answer, Cell, Column, Grid, SqlError, Table} from '../../../shared/sql'
+import {limitRows, type Answer, type Cell, type Column, type Grid, type SqlError, type Table} from '../../../shared/sql'
 import type {Request, WorkerMessage} from './protocol'
 import {functionNames, type Signature} from './sqlHelp'
 
@@ -20,24 +20,12 @@ function describe(error: unknown): SqlError {
 }
 
 function prepare(items: Results<unknown>[]): Grid[] {
-  let budget = 1_000_000
+  let budget: number | undefined
   return items.slice(-30).map(item => {
     const columns = item.fields.map(f => ({name: f.name, type: types.get(f.dataTypeID) ?? `oid ${f.dataTypeID}`}))
-    const rows: Cell[][] = []
-    let clipped = false
-    for (const row of item.rows as Cell[][]) {
-      if (budget <= 0 || rows.length >= 500) break
-      rows.push(row.map(v => {
-        if (v === null) return v
-        const s = String(v)
-        const max = Math.max(0, Math.min(16384, budget))
-        budget -= s.length + 1
-        if (s.length <= max) return s
-        clipped = true
-        return s.slice(0, max) + '…'
-      }))
-    }
-    return {columns, rows, clipped: clipped || rows.length < item.rows.length,
+    const limited = limitRows(item.rows as Cell[][], budget)
+    budget = limited.budget
+    return {columns, rows: limited.rows, clipped: limited.clipped,
       count: item.rowCount ?? item.affectedRows ?? item.rows.length, command: item.command || 'SQL'}
   })
 }
