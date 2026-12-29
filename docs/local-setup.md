@@ -1,10 +1,12 @@
 # PostgreSQL и pgAdmin из репозитория
 
-Эта инструкция для работы с файлами курса, `psql` и pgAdmin. Чтобы просто решать задания, [скачай тренажёр](../README.md#скачать-и-начать). В [лаборатории](../course/labs/README.md) есть отдельный вариант для нескольких сеансов и опытов с данными.
+Здесь описано подключение к учебной базе из `psql` и pgAdmin. Для работы в нескольких сеансах внутри тренажёра есть [лаборатория Docker](../course/labs/README.md#запуск-из-тренажёра).
 
 ## Запуск
 
-Нужен локальный Docker с Compose, поддерживающим `--wait`. Из корня проекта в Linux или WSL:
+**В тренажёре** база уже подключена. Чтобы выполнить пример, вернись в лекцию, нажми **В редактор** над запросом, затем `Ctrl+Enter`.
+
+**Для `psql` или pgAdmin** понадобятся [исходники SQL Learn](https://github.com/97Dmitry/sql-learn) и локальный Docker с Compose, поддерживающим `--wait`. Открой корень репозитория в терминале. В Linux или WSL выполни:
 
 ```bash
 cp -n .env.example .env
@@ -18,7 +20,7 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ./scripts/smoke.ps1
 ```
 
-Скрипт запускает [два сервиса](../docker-compose.yml), ждёт готовности PostgreSQL и проверяет данные под `sql_student`. Порты привязаны к `127.0.0.1`. Значения в [.env.example](../.env.example) предназначены только для личного стенда. Не публикуй его в сеть.
+Скрипт запускает [два сервиса](../docker-compose.yml), ждёт готовности PostgreSQL и проверяет данные под `sql_student`. Порты привязаны к `127.0.0.1`. Значения в `.env.example` предназначены только для личного стенда. Не публикуй его в сеть.
 
 Открой [pgAdmin](http://127.0.0.1:5050). С исходными настройками вход `student@example.com` / `student`. Выбери **SQL Learn PostgreSQL → Databases → sql_learn → Tools → Query Tool**. Или запусти клиент в терминале:
 
@@ -26,9 +28,9 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 docker exec -it sql-learn-postgres psql -X -U sql_student -d sql_learn
 ```
 
-В новом подключении:
+Выполни в открытом сеансе `psql` или в Query Tool:
 
-```sql
+```postgresql
 SET search_path TO pg_catalog, academy;
 SET TIME ZONE 'UTC';
 SELECT current_user, current_database(), count(*) AS products FROM products;
@@ -40,7 +42,9 @@ SELECT current_user, current_database(), count(*) AS products FROM products;
 
 `academy` доступна ученику на чтение. Для создания объектов и записи предназначена `sandbox`. С модуля 08 следуй [протоколу лаборатории](../course/labs/README.md). Повышенные права для решения обычных упражнений не нужны.
 
-`docker compose down` остановит стенд и сохранит тома. Инициализация из `db/init/` происходит только при пустом каталоге данных. [Полный сброс](../scripts/reset-db.sh) удаляет и `sandbox`, и данные pgAdmin. Сначала сохрани ценную работу и проверь восстановление. Для проверки новой версии курса используй [одноразовый экземпляр](../infra/README.md).
+`docker compose down` остановит стенд и сохранит тома. Инициализация из `db/init/` происходит только при пустом каталоге данных. Полный сброс через `scripts/reset-db.sh` удаляет и `sandbox`, и данные pgAdmin. Сначала сохрани ценную работу и проверь восстановление. Для проверки новой версии курса используй [одноразовый экземпляр](../infra/README.md).
+
+<!-- end:trainer -->
 
 ## Условия для своего редактора
 

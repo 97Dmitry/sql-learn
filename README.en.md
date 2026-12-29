@@ -1,48 +1,54 @@
-# SQL Learn · PostgreSQL 18
+# SQL Learn · an interactive PostgreSQL 18 course
 
-[![CI](https://github.com/97Dmitry/sql-learn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/97Dmitry/sql-learn/actions/workflows/ci.yml) &nbsp; [Русский](README.md) · [15-second demo](docs/images/join-demo.gif) · [Architecture diagrams](trainer/ARCHITECTURE.md#где-выполняется-код) · [Build from source](#build-from-source)
+Write SQL against an online store’s database and check your results as you go. Start by finding the five cheapest products. Then investigate why a `JOIN` tripled revenue and how to spot errors in a report whose totals look right.
 
-SQL Learn is an offline SQL course built around a 17-table online store. You start with a product query, investigate double-counted revenue and eventually test whether two sessions can publish the same financial report twice.
+**[Download for Windows x64](https://github.com/97Dmitry/sql-learn/releases/latest/download/sql-learn.exe)** · **[Download for Linux x64](https://github.com/97Dmitry/sql-learn/releases/latest/download/sql-learn)** · [15-second demo](docs/images/join-demo.gif) · [Русский](README.md)
 
-**15 modules · 104 lessons · 1,281 exercises.** The [syllabus](course/00-overview.md), [lessons](course/module-01/lesson-01-select-core/lecture/README.md) and interface are in Russian. This guide translates the controls you need for both demos.
-
-**[Windows x64](https://github.com/97Dmitry/sql-learn/releases/latest/download/sql-learn.exe)** · **[Linux x64](https://github.com/97Dmitry/sql-learn/releases/latest/download/sql-learn)** · [SHA-256 checksums](https://github.com/97Dmitry/sql-learn/releases/latest/download/SHA256SUMS) · [All release files](https://github.com/97Dmitry/sql-learn/releases/latest)
-
-[Version 1.3.0](https://github.com/97Dmitry/sql-learn/releases/tag/v1.3.0) gives [module 01](course/module-01/README.md) seven lessons, each with its own practice, for a total of 116 exercises. Before upgrading, export your profile through **Настройки → Скачать копию** (Settings → Download a copy). Module 01 starts fresh because its exercise IDs have changed meaning. Progress in modules 02–15, personal lessons and settings carry over. The original `profile.json` stays intact. New changes go to `profile-v2.json`.
+The **lessons and interface are in Russian**. One download includes the course, SQL editor and practice database. You can study offline without an account or a separate PostgreSQL installation.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/trainer-dark.png">
-  <img src="docs/images/trainer-light.png" width="100%" alt="SQL Learn warm-up: exercise and product schema on the left, SQL editor and five result rows on the right">
+  <img src="docs/images/trainer-light.png" width="100%" alt="SQL Learn warm-up with the exercise and product columns on the left, the query and five result rows on the right">
 </picture>
 
-## Run the course
+**15 modules · 104 lessons · 1,281 exercises** &nbsp; [Syllabus](course/00-overview.md) · [First lesson](course/module-01/lesson-01-select-core/lecture/README.md) · [SQL reference](course/reference/README.md)
 
-On Windows, run `sql-learn.exe` (unsigned). On Linux, run `chmod +x sql-learn` followed by `./sql-learn`. Keep the process running. The app opens in your browser. If it does not open, copy the entire URL from the terminal into Chrome or Edge. Keep that URL private: it grants access to your profile for this session.
+## Try the first exercise
 
-The executable includes the course, editor, fonts and PGlite. The first query runs in a browser worker. You can study, execute SQL and save progress offline without an account or a database installation.
+1. On Windows, run `sql-learn.exe`. On Linux, run `chmod +x sql-learn`, then `./sql-learn`. Leave the program running.
+2. Your browser opens **Разминка** (Warm-up). Edit the sample query to find the five cheapest products **priced at 60 or above**. Break price ties by lowest product ID. Keep the columns in the same order.
+3. Press `Ctrl+Enter`, then choose **Проверить** (Check). Once the results match, select **К практике** (Practice) to write your first query from scratch.
 
-Try the warm-up: find the five cheapest products priced **at least 60**. Press `Ctrl+Enter` to run the query, then **Проверить** (Check). Look for the product priced exactly 60.
+## How the lessons work
 
-## Demo 1: Two bills, three tags and three totals
+- **Experiment with examples.** Select **В редактор** (Open in editor) above a query in a lesson. Change a condition and see which rows disappear. The example opens separately so your draft stays intact.
+- **Look things up as you type.** `Ctrl+Space` suggests column names, `F1` explains the SQL under the cursor and `Ctrl+K` searches the course.
+- **Check your work.** In [589 exercises](trainer/README.md#локальная-сверка), local checks flag differences in columns, rows or ordering. Drafts and revision history stay on your computer. You can also connect [Codex](trainer/README.md#проверка-через-codex) for a detailed review.
 
-**[Watch the demo](docs/images/join-demo.gif)** or reproduce it in the app:
+## Three problems from the course
 
-1. Press `Ctrl+K`. Paste `Как проверить смысл суммы` into the search box and open [the matching chapter](course/module-03/lesson-03-cardinality/lecture/02-double-count.md) in lesson 03.03.
-2. Click **В редактор** (Open in editor) on the first example. Press `Ctrl+Enter`. Both bills are for 40. Joining each bill to three tags produces six rows, so `SUM(amount)` returns **240**. `SUM(DISTINCT amount)` counts the shared amount once and returns **40**.
-3. Replace the example with this independent check on the original bills and run it again:
+**How can two bills of 40 add up to either 240 or 40?** Each bill has three tags. After the join, `SUM` counts each bill three times, while `SUM(DISTINCT amount)` counts the two equal amounts only once.
+
+<details>
+<summary>Try the JOIN example and verify the total of 80</summary>
+
+Press `Ctrl+K`, search for [Как проверить смысл суммы](course/module-03/lesson-03-cardinality/lecture/02-double-count.md) and select **В редактор** above the first query. Press `Ctrl+Enter` to see `240` and `40`. Replace the example with this query against the original bills and run it again:
 
 ```sql
 SELECT count(*) AS bills, sum(amount) AS total
 FROM (VALUES (1,40),(2,40)) AS bill(id,amount);
 ```
 
-The result is **2 bills, total 80**. Each bill ID must contribute once, even when two bills have the same amount. Close the example and the chapter. Your warm-up query and its results are still there. The [browser test](trainer/tests/demo.mjs) verifies all three totals and the return to the workspace.
+You get **2 bills totaling 80**. Each bill has its own ID even though the amounts match.
 
-## Demo 2: Verify three PostgreSQL sessions
+</details>
 
-With Docker running locally, click **Docker** next to the exercise, then **Запустить в Docker** (Start in Docker). You can use it from the first lesson. The Docker lab runs PostgreSQL 18 with persistent storage. The main editor and local result checks still use PGlite. The databases start with the [same fixtures](db/init/) and evolve independently.
+**Why is one query waiting for another?** In the [PostgreSQL lab](course/labs/README.md), you can start two transactions and see which session holds a lock.
 
-Run `SELECT pg_backend_pid();` in **Сеанс A** and **Сеанс B**. Keep both sessions open. In **Наблюдатель** (Observer), run:
+<details>
+<summary>Open two sessions and an observer in Docker</summary>
+
+Start Docker locally. In SQL Learn, choose **Настройки → Лаборатория Docker → Запустить в Docker** (Settings → Docker lab → Start in Docker). Run `SELECT pg_backend_pid();` in **Сеанс A** and **Сеанс B**. Keep both sessions open and run this in **Наблюдатель** (Observer):
 
 ```sql
 SELECT application_name, pid, usename
@@ -52,53 +58,14 @@ WHERE datname = current_database()
 ORDER BY application_name COLLATE "C";
 ```
 
-Expect three distinct process IDs under `sql_student`. Match them to the session badges before experimenting with locks. The [Docker test](trainer/tests/lab.mjs) checks all three against the server.
+Match the three distinct PIDs to the session IDs in the lab. Now you can [observe a lock wait](course/labs/README.md#как-подтвердить-ожидание).
 
-<details>
-<summary>See the observer's result in a running lab</summary>
-
-![PostgreSQL lists three different backend PIDs for course-A, course-B and course-observer](docs/images/lab-sessions.png)
+![Three PostgreSQL sessions in the observer panel](docs/images/lab-sessions.png)
 
 </details>
 
-Prefer `psql`? The [standalone Compose lab](https://github.com/97Dmitry/sql-learn/releases/latest/download/sql-learn-lab.zip) works without the app. The [recovery, replica promotion and PostgreSQL 17 → 18 migration exercises](course/labs/infrastructure.md) run separately from source on disposable containers. These single-host experiments cannot establish resilience to host loss.
+**Is a report ready to publish if the total is right?** One order is a cent over and another is a cent short. In the [final project](course/module-15/lesson-08-capstone/lecture/README.md), you’ll reconcile orders, payments and refunds against source documents, then test what happens when two people publish the same report at once.
 
-## Engineering notes
+---
 
-- **Runtime boundaries.** A [Go executable](trainer/cmd/sql-learn/main.go) serves a React and CodeMirror client over loopback. Follow a query through the [browser worker](trainer/src/entities/database/model/postgres.worker.ts) or the [Docker session manager](trainer/internal/lab/manager.go). The [runtime diagram](trainer/ARCHITECTURE.md#где-выполняется-код) shows which state survives a restart.
-- **Concurrent edits.** If two tabs edit the same profile, a stale save receives `409 Conflict`. The tab keeps unsaved changes available for export. See the [sequence diagram](trainer/ARCHITECTURE.md#две-вкладки-сохраняют-разные-версии), [profile store](trainer/internal/profile/store.go) and [failure tests](trainer/internal/profile/store_test.go).
-- **SQL completions.** Accept `SELECT` with `Tab`, `Enter` or a click. Start a new statement with `s` or `S` to see it move up the list. The [editor](trainer/src/features/editor/lib/completion.ts) uses SQL context and local selection counts for SQL words, functions, tables and columns. Aliases, sandbox names and query text stay out of those counts. **Настройки → Сбросить рейтинг подсказок** (Settings → Reset completion ranking) clears only the counters.
-- **Result checks.** The trainer checks 669 result sets across 589 exercises, including 13 for the [financial reporting project](docs/capstone.md). The [comparator](trainer/src/entities/course/model/offline.ts) checks column names, multiplicities, `NULL` and required ordering. [Build-time checks](scripts/offline.py) bind the criteria to the exercise text and seed data. A matching result on these fixtures earns no automatic credit and cannot establish correctness on other inputs.
-- **Evidence.** The [course audit](docs/course-audit.md) covers data quality and negative controls. Of 396 reviewed lecture queries, 393 share expectations between PostgreSQL and PGlite. [Three session and connection checks](docs/trainer-audit.md) have environment-specific expectations.
-- **Privacy.** Drafts and progress live in a local profile. Optional review through [Codex CLI](trainer/internal/tutor/) requires internet access and authentication. The app shows what will be sent and asks for confirmation. Treat profile exports as private. They do not back up the Docker volume.
-
-## Build from source
-
-From the repository root on Linux x64 or WSL, use Go 1.25+, Python 3.10+ and Node.js with npm (tested with Node 26).
-
-```bash
-cd trainer
-go mod download
-npm ci --ignore-scripts
-npm run build
-mkdir -p bin
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o bin/sql-learn ./cmd/sql-learn
-./bin/sql-learn
-```
-
-The Go build embeds the generated web assets. Repeat both build steps after changing the course or UI. The local binary reports `0.0.0-dev`.
-
-## Reproduce the checks
-
-In `trainer/`, with the binary built above:
-
-```bash
-npm run test:offline
-npm run test:completion
-npm run demo
-npm run test:examples
-```
-
-The last three commands use a local Chromium browser and temporary profiles. Set `CHROMIUM` if the browser is outside the usual paths. To exercise the Docker demo as well, run `SQLLEARN_TEST_DOCKER_UI=1 go test -count=1 -run '^TestDockerBrowser$' ./internal/lab` with local Docker available. The test creates and removes its own lab.
-
-From the repository root, `./scripts/check-course.sh --static --pristine` checks the course structure, links, catalog and reviewed query list without a running database. See the [verification guide](docs/verification.md) for the live PostgreSQL suite and [GitHub Actions](.github/workflows/ci.yml) for the Linux and Windows builds.
+[User guide](trainer/README.md) · [Database schema](db/README.md) · [Build from source](trainer/README.md#сборка-из-исходников) · [Architecture](trainer/ARCHITECTURE.md) · [Project documentation](docs/README.md)

@@ -172,6 +172,10 @@ def bundle(*, check_only=False, preview=None):
     )]
     guides.append(document(COURSE / "progression-policy.md"))
     guides.append(document(ROOT / "infra/README.md"))
+    setup = ROOT / "docs/local-setup.md"
+    # В справочник входят запуск и остановка стенда. Остальное относится к исходникам.
+    guide, _ = read(setup).split("\n<!-- end:trainer -->")
+    guides.append(document(setup, guide.rstrip()))
     guides.append(document(ROOT / "db/README.md"))
     guides.append(document(ROOT / "scripts/check-lab-data.sql",
                            "# Проверка набора событий\n\n```sql\n"
