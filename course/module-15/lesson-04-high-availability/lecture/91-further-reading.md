@@ -6,6 +6,8 @@
 
 ## Sources
 
+- [PostgreSQL 18 · Идентификатор системы и линия контрольной точки](https://www.postgresql.org/docs/18/functions-info.html#FUNCTIONS-INFO-CONTROLDATA)
+- [PostgreSQL 18 · Остановка и повышение сервера через `pg_ctl`](https://www.postgresql.org/docs/18/app-pg-ctl.html)
 - [PostgreSQL 18 · `warm-standby`](https://www.postgresql.org/docs/18/warm-standby.html)
 - [PostgreSQL 18 · Failover](https://www.postgresql.org/docs/18/warm-standby-failover.html)
 - [PostgreSQL 18 · `functions-admin`](https://www.postgresql.org/docs/18/functions-admin.html)

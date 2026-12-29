@@ -381,16 +381,20 @@
 
 - [15.01 · Запись страницы и запись журнала](module-15/lesson-01-wal-durability/lecture/01-ordering.md) — `WAL`, `LSN`, `fsync`
 - [15.01 · Где именно ждет фиксация](module-15/lesson-01-wal-durability/lecture/02-guarantees.md) — `synchronous_commit`
+- [15.01 · Рубеж локальной фиксации](module-15/lesson-01-wal-durability/lecture/02-guarantees.md#рубеж-локальной-фиксации) — `pg_current_wal_flush_lsn()`, контрольный маркер
 - [15.01 · Контрольные точки и объем журнала](module-15/lesson-01-wal-durability/lecture/03-checkpoints.md) — `checkpoint`
 - [15.02 · Логическое восстановление и зависимости](module-15/lesson-02-backups/lecture/01-logical.md) — `pg_dump`, `pg_restore`
 - [15.02 · Состояние последовательности после переноса](module-15/lesson-02-backups/lecture/01-logical.md#состояние-последовательности-после-переноса) — `pg_get_serial_sequence`, `pg_sequences`, `last_value`, `is_called`, `CACHE`
 - [15.02 · Базовая копия и непрерывность журнала](module-15/lesson-02-backups/lecture/02-physical.md) — `pg_basebackup`, `pg_verifybackup`
 - [15.02 · Выбор точки и проверка возврата](module-15/lesson-02-backups/lecture/03-recovery.md) — `PITR`, `restore_command`
+- [15.02 · Остановка по времени фиксации](module-15/lesson-02-backups/lecture/03-recovery.md#остановка-по-времени-фиксации) — `track_commit_timestamp`, `pg_xact_commit_timestamp()`, `recovery_target_time`, `recovery_target_inclusive`, `recovery_target_action`, сверка прав через `SET ROLE`
 - [15.03 · Поток и воспроизведение](module-15/lesson-03-replication/lecture/01-streaming.md) — `streaming replication`
+- [15.03 · Пауза применения](module-15/lesson-03-replication/lecture/01-streaming.md#пауза-применения) — `pg_wal_replay_pause()`, `pg_get_wal_replay_pause_state()`, `pg_last_wal_receive_lsn()`, `pg_last_wal_replay_lsn()`, `pg_wal_replay_resume()`
 - [15.03 · Удержание и конфликты очистки](module-15/lesson-03-replication/lecture/02-retention.md) — `replication slot`
 - [15.03 · Подписка на изменения строк](module-15/lesson-03-replication/lecture/03-logical.md) — `PUBLICATION`, `SUBSCRIPTION`
 - [15.04 · Право записи и сетевое разделение](module-15/lesson-04-high-availability/lecture/01-authority.md) — `Patroni`, `fencing`
 - [15.04 · Как восстановить единственную линию записи](module-15/lesson-04-high-availability/lecture/02-switch.md) — `failover`, `switchover`
+- [15.04 · Два запрета на повышение](module-15/lesson-04-high-availability/lecture/02-switch.md#два-запрета-на-повышение) — `pg_control_checkpoint()`, `pg_ctl promote`, общая история WAL
 - [15.04 · Как приложение находит сервер](module-15/lesson-04-high-availability/lecture/03-pool.md) — `PgBouncer`
 - [15.05 · Ключ и граница секции](module-15/lesson-05-partitioning/lecture/01-routing.md) — `PARTITION BY`, `RANGE`, `LIST`, `HASH`
 - [15.05 · Пропуск секций и поиск внутри них](module-15/lesson-05-partitioning/lecture/02-pruning.md) — `partition pruning`
@@ -400,6 +404,7 @@
 - [15.06 · География и временные ряды](module-15/lesson-06-extensions/lecture/03-specialized.md) — `PostGIS`, `TimescaleDB`
 - [15.07 · Что меняет номер версии](module-15/lesson-07-upgrades/lecture/01-versions.md) — `minor`, `major`
 - [15.07 · Сравнение путей перехода](module-15/lesson-07-upgrades/lecture/02-paths.md) — `pg_upgrade`
+- [15.07 · Приёмка логического переноса](module-15/lesson-07-upgrades/lecture/02-paths.md#приёмка-логического-переноса) — `pg_dump -Fc`, `pg_restore --single-transaction`, `default_transaction_read_only`
 - [15.07 · Что проверять после переноса](module-15/lesson-07-upgrades/lecture/03-validate.md) — `vacuumdb`
 - [15.07 · Договор между типом и клиентом](module-15/lesson-07-upgrades/lecture/03-validate.md#договор-между-типом-и-клиентом) — `pg_attribute`, `pg_enum`, `format_type`, `RowDescription`, `PQftype`, `PQfmod`
 - [15.08 · Контракт финансового отчета](module-15/lesson-08-capstone/lecture/01-policy.md) — `academy`

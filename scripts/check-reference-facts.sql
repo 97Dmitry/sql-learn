@@ -102,6 +102,26 @@ BEGIN
     END IF;
 END $$;
 
+-- Модель сопоставления позиций одной истории. Сами паузы и ветвление проверяет L4.
+DO $$
+DECLARE
+    boundary pg_lsn := '0/3000180';
+BEGIN
+    IF (SELECT array_agg(id ORDER BY id) FROM (VALUES
+        (1,'0/3000180'::pg_lsn,'0/3000000'::pg_lsn),
+        (2,'0/3000180','0/3000180'),
+        (3,'0/3000180',NULL),
+        (4,'0/3000000','0/3000000')
+    ) s(id,received,replayed)
+    WHERE received >= boundary AND replayed < boundary) IS DISTINCT FROM ARRAY[1] THEN
+        RAISE EXCEPTION '15.03: отличай приём до рубежа от применения и неизвестной позиции';
+    END IF;
+    IF (NULL::pg_lsn >= boundary) IS NOT NULL
+       OR NOT ('1/0'::pg_lsn > '0/FFFFFFFF'::pg_lsn) THEN
+        RAISE EXCEPTION '15.04: сравнивай позиции как pg_lsn одной истории';
+    END IF;
+END $$;
+
 -- 15.02, 15.07: никаких обращений к nextval и зависимости от конкретных OID.
 DO $$
 BEGIN

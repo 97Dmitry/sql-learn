@@ -108,6 +108,11 @@
   ["14.04.01", "current_setting"],
   ["14.05.01", "vacuum"],
   ["14.06.01", "analyze"],
+  ["15.01.02", "synchronous_commit pg_current_wal_flush_lsn"],
   ["15.02.01", "pg_get_serial_sequence pg_sequences is_called"],
+  ["15.02.03", "track_commit_timestamp pg_xact_commit_timestamp recovery_target_time recovery_target_timeline recovery_target_inclusive recovery_target_action"],
+  ["15.03.01", "pg_wal_replay_pause pg_get_wal_replay_pause_state pg_last_wal_receive_lsn pg_last_wal_replay_lsn pg_wal_replay_resume"],
+  ["15.04.02", "pg_control_checkpoint"],
+  ["15.07.02", "pg_dump pg_restore default_transaction_read_only"],
   ["15.07.03", "pg_attribute pg_enum format_type"]
 ]

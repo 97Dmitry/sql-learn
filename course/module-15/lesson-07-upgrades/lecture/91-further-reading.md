@@ -6,6 +6,8 @@
 
 ## Sources
 
+- [PostgreSQL 18 · Восстановление архива и `--single-transaction`](https://www.postgresql.org/docs/18/app-pgrestore.html)
+- [PostgreSQL 18 · Глобальные объекты кластера](https://www.postgresql.org/docs/18/app-pg-dumpall.html)
 - [PostgreSQL 18 · `upgrading`](https://www.postgresql.org/docs/18/upgrading.html)
 - [PostgreSQL 18 · `pgupgrade`](https://www.postgresql.org/docs/18/pgupgrade.html)
 - [PostgreSQL 18 · Составные значения](https://www.postgresql.org/docs/18/rowtypes.html)

@@ -146,3 +146,5 @@ docker compose -f infra/lab.compose.yml down
 Том Compose останется на диске. Не добавляй `-v` при обычной остановке: этот флаг удалит данные. Именованный том не заменяет резервную копию.
 
 [Программа](../00-overview.md) · [Устройство стенда](../../infra/README.md) · [Проверка работ](../review-rubric.md) · [psql](https://www.postgresql.org/docs/18/app-psql.html) · [Транзакции](https://www.postgresql.org/docs/18/tutorial-transactions.html)
+
+**Модуль 15.** [Восстановление, реплика и смена версии](infrastructure.md) — отдельные опыты из исходников проекта. Они создают собственные одноразовые кластеры и не используют том ученика.

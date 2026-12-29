@@ -217,7 +217,8 @@ def bundle():
     cards = [document(p) for p in sorted((COURSE / "reference").glob("*.md"))
              if p.name != "README.md"]
     guides = [document(COURSE / name) for name in (
-        "reference-index.md", "labs/README.md", "review-rubric.md", "reference-library.md",
+        "reference-index.md", "labs/README.md", "labs/infrastructure.md",
+        "review-rubric.md", "reference-library.md",
     )]
     guides.append(document(COURSE / "progression-policy.md"))
     guides.append(document(ROOT / "infra/README.md"))

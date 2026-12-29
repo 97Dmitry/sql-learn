@@ -1,6 +1,7 @@
 package main
 
 import (
+	"archive/zip"
 	"bufio"
 	"bytes"
 	"context"
@@ -233,6 +234,50 @@ func (a *runningApp) state(t *testing.T, revision uint64, previous string) publi
 	return s.Profile
 }
 
+func checkLabArchive(t *testing.T, body []byte) {
+	t.Helper()
+	// Keep this list independent of the packager. Administrative scripts
+	// and the verification stack must stay out of the student download.
+	want := map[string]bool{
+		"README.md":                        true,
+		"infra/lab.compose.yml":            true,
+		"scripts/lab-session.sh":           true,
+		"scripts/check-lab-data.sql":       true,
+		"db/init/00-roles.sql":             true,
+		"db/init/01-schema.sql":            true,
+		"db/init/02-seed.sql":              true,
+		"db/init/03-schema-enrichment.sql": true,
+		"db/init/04-seed-enrichment.sql":   true,
+		"db/init/05-privileges.sql":        true,
+		"db/init/06-seed-coverage.sql":     true,
+	}
+	archive, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range archive.File {
+		if !want[file.Name] || !file.Mode().IsRegular() {
+			t.Fatalf("unexpected or duplicate lab file: %q", file.Name)
+		}
+		delete(want, file.Name)
+		r, err := file.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		content, err := io.ReadAll(r)
+		r.Close()
+		if err != nil || len(content) == 0 {
+			t.Fatalf("invalid lab file %q: %v", file.Name, err)
+		}
+		if file.Name == "README.md" && bytes.Contains(content, []byte("](infrastructure.md")) {
+			t.Fatal("standalone guide links to an absent infrastructure manual")
+		}
+	}
+	if len(want) > 0 {
+		t.Fatalf("missing lab files: %v", want)
+	}
+}
+
 func (a *runningApp) checkAssets(t *testing.T) {
 	t.Helper()
 	js := regexp.MustCompile(`src="(/assets/index-[\w-]+\.js)"`).FindSubmatch(a.call(t, "/", "", 200))
@@ -242,9 +287,7 @@ func (a *runningApp) checkAssets(t *testing.T) {
 	a.call(t, string(js[1]), "", 200)
 	a.call(t, "/third-party.txt", "", 200)
 	a.call(t, "/bundle/init.sql", "", 200)
-	if !bytes.HasPrefix(a.call(t, "/bundle/sql-learn-lab.zip", "", 200), []byte("PK")) {
-		t.Fatal("missing standalone laboratory")
-	}
+	checkLabArchive(t, a.call(t, "/bundle/sql-learn-lab.zip", "", 200))
 	bundle := a.call(t, "/bundle/course.json", "", 200)
 	if !bytes.Contains(bundle, []byte("15.08.01.13")) {
 		t.Fatal("missing final assignment")

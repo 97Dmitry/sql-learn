@@ -17,6 +17,10 @@ SET search_path TO academy, public;
 DO $$
 DECLARE
     checks text[][] := ARRAY[
+        ['15.07: таблицы, первичные и внешние ключи перед переносом',
+         'SELECT ARRAY[(SELECT count(*) FROM pg_tables WHERE schemaname = ''academy''),
+                       count(*) FILTER (WHERE contype = ''p''), count(*) FILTER (WHERE contype = ''f'')]
+          FROM pg_constraint WHERE connamespace = ''academy''::regnamespace', '{17,17,21}'],
         ['04.01: разные ключи, известные значения и строки',
          'SELECT ARRAY[count(DISTINCT x), count(x), count(*)] FROM (VALUES (7),(7),(9),(NULL)) v(x)', '{2,3,4}'],
         -- 12.03: проверяем логические кратности. План и размер памяти могут меняться.

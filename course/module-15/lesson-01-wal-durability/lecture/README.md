@@ -6,7 +6,7 @@
 
 1. [Цель и границы](00-orientation.md)
 2. [Запись страницы и запись журнала](01-ordering.md)
-3. [Где именно ждет фиксация](02-guarantees.md)
+3. [Где именно ждет фиксация](02-guarantees.md) · [Рубеж локальной фиксации](02-guarantees.md#рубеж-локальной-фиксации)
 4. [Контрольные точки и объем журнала](03-checkpoints.md)
 5. [Самопроверка](90-self-check.md#expected-questions) · [перенос в практику](90-self-check.md#practice-transfer)
 6. [Чтение и источники](91-further-reading.md#long-read)
