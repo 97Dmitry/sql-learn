@@ -63,7 +63,7 @@ export function DockerLab({item}: {item: Exercise}) {
             <code>{command}</code><CopyButton text={command} label="Скопировать команду psql"/>
           </details>}
         </section>
-        <p>Текст сеансов временный. Перенеси решение в задание кнопкой сохранения или через Ctrl + S.</p>
+        <p>Начни с сеанса A. Текст сеанса временный. Ctrl + S переносит SQL в задание после подтверждения, без запуска. Локальная сверка доступна в основном редакторе на PGlite.</p>
       </aside>
       <div className="lab-console">
         <nav className="tabs lab-tabs" aria-label="Сеансы PostgreSQL">

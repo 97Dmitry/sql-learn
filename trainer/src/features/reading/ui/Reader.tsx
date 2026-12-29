@@ -75,8 +75,9 @@ export function ChapterList({lesson, active, onSelect}: {
   const {profile} = useProgress()
   return <div className="chapter-list">
     {lesson.chapters.map((path, i) => <button key={path} className={cx(active === path && 'selected')}
+      aria-current={active === path ? 'page' : undefined}
       onClick={() => onSelect ? onSelect(path) : read(path)}>
-      {profile.read[path] ? <CheckCircle2 className="success-text" size={16}/> : <span>{pad(i+1)}</span>}
+      {profile.read[path] ? <CheckCircle2 role="img" aria-label="Прочитано" className="success-text" size={16}/> : <span>{pad(i+1)}</span>}
       <b>{course.titles.get(path)}</b>
       <ChevronRight size={15}/>
     </button>)}
@@ -96,6 +97,8 @@ export function Reader({doc, back, close}: {doc: Doc; back?: () => void; close: 
   const paths = lesson ? chapters : course.data.cards.includes(path) ? course.data.cards : course.data.guides
   const [showNav, setShowNav] = useState(false)
   const outlet = useRef<HTMLElement>(null)
+  // Two visits to the same chapter can have different positions in the back stack.
+  const positions = useRef(new WeakMap<Doc, {top: number; control?: number}>())
   const title = lesson ? `Урок ${lesson.id} · ${lesson.title}` : practice ? `Практика ${practice.id}` : 'Справочник'
   const document = course.data.docs[path]
   const readNow = profile.read[path]
@@ -104,24 +107,34 @@ export function Reader({doc, back, close}: {doc: Doc; back?: () => void; close: 
   const go = (p: string) => {setShowNav(false); read(p)}
   useLayoutEffect(() => {
     const parent = outlet.current!
+    const saved = positions.current.get(doc)
+    if (saved) {
+      parent.scrollTop = saved.top
+      const control = saved.control === undefined ? null : parent.querySelectorAll<HTMLElement>('a,button')[saved.control]
+      ;(control ?? parent).focus({preventScroll: true})
+      return
+    }
     parent.scrollTop = 0
+    parent.focus({preventScroll: true})
     if (!anchor) return
     const used = new Set<string>()
-    for (const el of parent.querySelectorAll('h1,h2,h3,h4,h5,h6')) {
+    for (const el of parent.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6')) {
       const name = (el.textContent ?? '').normalize().toLowerCase().trim()
         .replace(/[^\p{L}\p{N} _-]/gu, '').replaceAll(' ', '-')
       let id = name, n = 1
       while (used.has(id)) id = name + '-' + n++
       used.add(id)
       if (id === anchor) {
+        el.tabIndex = -1
+        el.focus({preventScroll: true})
         el.scrollIntoView({block: 'start'})
         break
       }
     }
-  }, [path, anchor])
+  }, [doc, anchor])
   return <Dialog title={title} className="reader" onClose={close}
-    prefix={<>{back && <IconButton label="К предыдущему материалу" icon={ArrowLeft} onClick={back}/>}
-      <IconButton className="menu-toggle" label="Оглавление" icon={List} onClick={() => setShowNav(!showNav)}/></>}>
+    prefix={<>{back && <IconButton label="К предыдущему материалу" icon={ArrowLeft} onClick={() => {setShowNav(false); back()}}/>}
+      <IconButton className="menu-toggle" label="Оглавление" aria-expanded={showNav} icon={List} onClick={() => setShowNav(!showNav)}/></>}>
     <div className="reading">
       <aside className={cx(showNav && 'shown')}>
         <div className="kicker"><BookOpen/> {lesson ? 'Материалы урока' : practice ? 'Условия' : 'Разделы'}</div>
@@ -129,12 +142,18 @@ export function Reader({doc, back, close}: {doc: Doc; back?: () => void; close: 
           <div className="chapter-list">{practice.tasks.map(t =>
             <button key={t.id} onClick={() => select(t.id)}><span>{pad(t.number)}</span><b>{clean(t.text).slice(0, 65)}…</b><ChevronRight size={15}/></button>)}</div> :
           <div className="chapter-list">{paths.map(p =>
-            <button key={p} className={cx(p === path && 'selected')} onClick={() => go(p)}>
+            <button key={p} aria-current={p === path ? 'page' : undefined} className={cx(p === path && 'selected')} onClick={() => go(p)}>
               <b>{course.titles.get(p)}</b>
             </button>)}</div>}
       </aside>
       <div className="reading-main">
-        <article ref={outlet} tabIndex={0}>
+        <article ref={outlet} tabIndex={0} aria-label={course.titles.get(path) || title}
+          onScroll={e => positions.current.set(doc, {top: e.currentTarget.scrollTop})}
+          onClickCapture={e => {
+            const control = (e.target as Element).closest('a,button')
+            if (control) positions.current.set(doc, {top: e.currentTarget.scrollTop,
+              control: Array.from(e.currentTarget.querySelectorAll('a,button')).indexOf(control)})
+          }}>
           {document && <Prose text={document} path={path}/>}
           {lesson && !document && <>
             <h1>{lesson.title}</h1>

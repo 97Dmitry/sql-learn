@@ -1,4 +1,4 @@
-import {words} from '../../../shared/lib'
+import {searchText, words} from '../../../shared/lib'
 import {tableName, type Table} from '../../../shared/sql'
 import type {ResultRule} from './offline'
 import {warmup} from './warmup'
@@ -64,7 +64,7 @@ export class Course {
   readonly titles = new Map<string, string>()
   readonly lessons: Lesson[]
   readonly practices: Practice[]
-  readonly search: {title: string; detail: string; text: string; doc?: string; id?: string; table?: string}[] = []
+  private readonly search: {title: string; detail: string; text: string; code?: string; doc?: string; id?: string; table?: string}[] = []
   private readonly related = new Map<string, Table[]>()
   private readonly frequency = new Map<string, number>()
 
@@ -73,20 +73,24 @@ export class Course {
     this.practices = this.lessons.flatMap(l => l.practices)
     for (const table of data.tables) {
       for (const c of table.columns) this.frequency.set(c.name, (this.frequency.get(c.name) ?? 0) + 1)
-      this.search.push({title: tableName(table), detail: 'Схема БД', table: table.name,
-        text: `${tableName(table)} ${table.columns.map(c => c.name).join(' ')}`})
+      this.search.push({title: tableName(table), detail: 'Схема БД', table: table.name, code: table.name,
+        text: searchText(`${tableName(table)} ${table.columns.map(c => c.name).join(' ')}`)})
     }
     for (const module of data.modules) {
       for (const lesson of module.lessons) {
         for (const path of [lesson.path, ...lesson.chapters]) this.lessonByPath.set(path, lesson)
+        this.search.push({doc: lesson.path, title: lesson.title, detail: `Урок ${lesson.id}`, code: lesson.id,
+          text: searchText(`Урок ${lesson.id} ${lesson.title}`)})
         for (const practice of lesson.practices) {
           this.practiceByPath.set(practice.path, practice)
+          this.search.push({doc: practice.path, title: lesson.title, detail: `Практика ${practice.id}`, code: practice.id,
+            text: searchText(`Практика ${practice.id} ${lesson.title} ${practice.intro}`)})
           for (const task of practice.tasks) {
             const item = {module, lesson, practice, task}
             this.exercises.push(item)
             this.byID.set(task.id, item)
-            this.search.push({id: task.id, title: clean(task.text), detail: `Задание ${task.id}`,
-              text: `${task.id} ${task.text} ${practice.blockIntros?.[task.block] ?? ''} ${lesson.title}`.toLowerCase()})
+            this.search.push({id: task.id, title: clean(task.text), detail: `Задание ${task.id}`, code: task.id,
+              text: searchText(`Задание ${task.id} ${task.text} ${practice.blockIntros?.[task.block] ?? ''} ${lesson.title}`)})
           }
         }
       }
@@ -98,8 +102,8 @@ export class Course {
       const title = path.endsWith('/summary.md') ? 'Краткий конспект' :
         path.endsWith('/topics.md') ? 'Карта урока' : clean(body.split('\n', 1)[0])
       this.titles.set(path, title)
-      this.search.push({doc: path, title, detail: lesson ? `${lesson.id} · ${lesson.title}` : 'Справочник',
-        text: `${lesson?.id ?? ''} ${body}`.toLowerCase()})
+      const detail = lesson ? `${lesson.id} · ${lesson.title}` : 'Справочник'
+      this.search.push({doc: path, title, detail, text: searchText(`${detail} ${title} ${body}`)})
     }
   }
 
@@ -110,14 +114,17 @@ export class Course {
   }
 
   find(query: string) {
-    const keys = query.trim().toLowerCase().split(/\s+/)
+    const term = searchText(query.trim())
+    const keys = term.split(/\s+/)
     if (!keys[0]) return []
     const results = []
     for (const entry of this.search) {
       if (!keys.every(k => entry.text.includes(k))) continue
-      const hit = entry.title.toLowerCase()
+      const hit = searchText(entry.title)
       let rank = entry.id ? 1 : 3
-      if (entry.id === query || entry.table === query) rank += 30
+      if (entry.code && searchText(entry.code) === term) rank += 30
+      else if (hit === term) rank += 15
+      if (keys.some(k => k === this.lessonByPath.get(entry.doc ?? '')?.id)) rank += 5
       for (const k of keys) if (hit.includes(k)) rank += hit.startsWith(k) ? 12 : 6
       results.push({entry, rank})
     }

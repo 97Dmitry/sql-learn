@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {BookMarked, ChevronRight, FileText, LibraryBig, Search, Table2} from 'lucide-react'
 import {useCourse} from '../../../entities/course'
+import {searchText} from '../../../shared/lib'
 import {useNavigation} from '../../../shared/navigation'
 import {Empty, Filter} from '../../../shared/ui'
 
@@ -8,10 +9,10 @@ export function Reference() {
   const course = useCourse()
   const {read, panel, schema} = useNavigation()
   const [query, set] = useState('')
-  const q = query.trim().toLowerCase()
-  const cards = course.data.cards.filter(p => course.data.docs[p].toLowerCase().includes(q))
+  const q = searchText(query.trim())
+  const cards = course.data.cards.filter(p => searchText(course.data.docs[p]).includes(q))
     .sort((a, b) => Number(a.includes('/module-')) - Number(b.includes('/module-')))
-  const guides = course.data.guides.filter(p => course.data.docs[p].toLowerCase().includes(q))
+  const guides = course.data.guides.filter(p => searchText(course.data.docs[p]).includes(q))
   const tables = course.data.tables.filter(t => [t.name, ...t.columns.map(c => c.name)].some(s => s.includes(q)))
   return <main className="page page-scroll">
     <div className="shelf">

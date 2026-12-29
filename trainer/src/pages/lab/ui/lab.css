@@ -27,7 +27,6 @@
 .lab-console .run-bar {height:57px}
 .lab-console .output {flex:1;border:1px solid var(--border);border-radius:12px}
 .lab-result {min-height:37px;padding:0 9px 0 16px;flex:none;border-bottom:1px solid var(--line)}
-.lab-shortcut {font-size:13px}
 @media (max-width:940px) {
   .lab-tabs.tabs {gap:14px}
   .lab-tabs.tabs button {font-size:13px}

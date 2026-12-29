@@ -22,10 +22,12 @@ function DatabaseButton() {
   const status = useDatabaseStatus()
   const ready = status.phase === 'ready'
   const failed = status.phase === 'failed'
+  const mode = db.sandbox ? 'Временная песочница' : 'Только чтение'
   return <button className="connection" onClick={() => panel('database')}
-    title={failed ? status.error : `${status.info?.version ?? 'PostgreSQL'} · ${db.sandbox ? 'Песочница' : 'Только чтение'}`}>
+    title={failed ? status.error : `PGlite в браузере · ${status.info?.version ?? 'PostgreSQL 18'} · ${mode}`}>
     <span className={cx('dot', ready ? db.sandbox ? 'waiting' : 'ok' : failed ? 'bad' : 'loading')}/>
-    <span>{failed ? 'Нет подключения' : db.sandbox ? 'Песочница' : 'PostgreSQL 18'}</span>
+    <span>{failed ? 'Нет связи' : db.sandbox ? 'Песочница' : 'PGlite'}</span>
+    <span className="sr-only">{failed ? 'с PGlite' : db.sandbox ? 'PGlite' : mode}. Настройки базы</span>
     <DatabaseIcon size={16}/>
   </button>
 }
@@ -95,6 +97,14 @@ export function Workspace({item, view, change, visible}: {
     checked: () => change({bottom: 'check'}),
   })
   const id = item.task.id
+  const previous = useRef(id)
+  const workspace = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!visible || previous.current === id) return
+    if (wide) return focus(false)
+    previous.current = id
+    workspace.current?.querySelector<HTMLElement>('.instruction h1')?.focus({preventScroll: true})
+  }, [id, visible, wide])
   const warm = id === 'warmup'
   const w = store.get(id)
   const code = w.code
@@ -127,7 +137,7 @@ export function Workspace({item, view, change, visible}: {
     change({bottom: 'result', attemptAt: undefined})
   }
 
-  return <main className={cx('work-page', wide && 'focused')} hidden={!visible}>
+  return <main ref={workspace} className={cx('work-page', wide && 'focused')} hidden={!visible}>
     <div className="crumbs">
       <button className="task-menu" onClick={() => panel('tasks')}><List size={18}/>Все задания</button>
       <span className="splitter"/>
@@ -135,7 +145,7 @@ export function Workspace({item, view, change, visible}: {
       <ChevronRight size={15}/>
       <button className="lesson-link" onClick={() => read(item.lesson.path)}>{item.lesson.id} · {item.lesson.title}</button>
       <DatabaseButton/>
-      {Number(item.module.id) >= 8 && <button className="bare lab-shortcut" onClick={() => panel('lab')} title="Лаборатория Docker"><DatabaseIcon size={15}/>Docker</button>}
+      <button className="bare lab-shortcut" onClick={() => panel('lab')} title="Открыть отдельную лабораторию PostgreSQL 18 в Docker"><DatabaseIcon size={15}/>Docker</button>
     </div>
     <div className="workspace" style={{'--left': `${left}%`, '--top': `${height}%`} as CSSProperties}>
       <ExercisePanel key={id} item={item} tab={view.left} setTab={left => change({left, target: ''})} target={view.target}

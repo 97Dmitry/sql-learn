@@ -3,7 +3,7 @@ import {ArrowLeft, ArrowRight, BookOpen, Bookmark, Check, CheckCircle2, ChevronD
 import {clean, taskText, useCourse, type Exercise} from '../../../entities/course'
 import {useProgress, useStore, type Work} from '../../../entities/profile'
 import {ChapterList, Prose} from '../../../features/reading'
-import {pad} from '../../../shared/lib'
+import {pad, searchText} from '../../../shared/lib'
 import {useNavigation} from '../../../shared/navigation'
 import type {Table} from '../../../shared/sql'
 import {cx, Dialog, Empty, Filter, IconButton, Meter} from '../../../shared/ui'
@@ -64,7 +64,7 @@ export function ExercisePanel({item, tab, setTab, target, tables, insert}: {
           <IconButton icon={Bookmark} label={work.star ? 'Убрать из закладок' : 'В закладки'} aria-pressed={work.star}
             onClick={() => store.update(task.id, {star: !work.star})} className="star" size={21}/>
         </div>
-        <h1>{warm ? 'Выборка товаров' : block}</h1>
+        <h1 tabIndex={-1}>{!warm && <span className="sr-only">Задание {task.id}. </span>}{warm ? 'Выборка товаров' : block}</h1>
         {!!task.targets?.length && <p className="sub">Повторение по заданиям: {task.targets.join(', ')}</p>}
         {practice.blockIntros?.[task.block] && <Prose text={practice.blockIntros[task.block]} path={practice.path}/>}
         <Prose text={task.text} path={practice.path} className="statement"/>
@@ -137,9 +137,12 @@ export function TaskList({item}: {item: Exercise}) {
   const p = course.practices.find(x => x.id === practiceID)!
   const group = course.byID.get(p.tasks[0].id)!
   const done = p.tasks.filter(t => profile.tasks[t.id]?.done).length
-  const filtered = useMemo(() => p.tasks.filter(t =>
-    matches(filter, profile.tasks[t.id], t) && (t.number.toString() === query || t.text.toLowerCase().includes(query.trim().toLowerCase()))
-  ), [p, query, filter, profile.tasks])
+  const term = searchText(query.trim())
+  const filtered = useMemo(() => {
+    const number = term.match(/^№?\s*(\d{1,2})$/)
+    return p.tasks.filter(t => matches(filter, profile.tasks[t.id], t) && (number ?
+      t.number === Number(number[1]) : searchText(t.id) === term || searchText(t.text).includes(term)))
+  }, [p, term, filter, profile.tasks])
   const change = (id: string) => {setPractice(id); filterBy('all'); set('')}
   return <Dialog title="Все задания" className="tasks-modal" onClose={() => panel(null)}>
     <div className="task-filters">
@@ -165,17 +168,20 @@ export function TaskList({item}: {item: Exercise}) {
         <button className="link" onClick={() => read(p.path)}>Условия</button></div>
     </div>
     <div className="scroll task-list">
-      {p === course.practices[0] && !query && matches(filter, profile.tasks.warmup) &&
-        <button className="task-row" onClick={() => select('warmup')}><FlaskConical size={17}/>Разминка · Выборка товаров</button>}
+      {p === course.practices[0] && !term && matches(filter, profile.tasks.warmup) &&
+        <button className="task-row" aria-current={item.task.id === 'warmup' || undefined}
+          onClick={() => select('warmup')}><FlaskConical size={17}/>Разминка · Выборка товаров</button>}
       {filtered.map((task, i) => {
         const w = profile.tasks[task.id]
         return <div key={task.id}>
           {task.block !== filtered[i-1]?.block && <div className="kicker">{task.block}</div>}
-          <button className={cx('task-row', item.task === task && 'selected')} onClick={() => select(task.id)}>
+          <button className={cx('task-row', item.task === task && 'selected')} aria-current={item.task === task || undefined}
+            onClick={() => select(task.id)}>
             <span>{pad(task.number)}</span><span>{clean(task.text)}</span>
             {(task.check || task.parts) && <ListChecks size={16} role="img" aria-label="Есть локальная сверка"/>}
-            {w?.star && <Bookmark size={15} className="accent" fill="currentColor"/>}
-            {w?.done ? <Check className="success-text" size={17}/> : w?.code ? <TextCursorInput size={16}/> : <Circle size={13}/>}
+            {w?.star && <Bookmark size={15} role="img" aria-label="С закладкой" className="accent" fill="currentColor"/>}
+            {w?.done ? <Check className="success-text" size={17} role="img" aria-label="Выполнено"/> :
+              w?.code.trim() ? <TextCursorInput size={16} role="img" aria-label="Черновик"/> : <Circle size={13} role="img" aria-label="Не начато"/>}
           </button>
         </div>
       })}
