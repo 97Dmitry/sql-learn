@@ -103,6 +103,7 @@ jobs:
       - name: Check user flows, Codex fixture and PGlite examples in Chrome
         run: |
           npm run test:ui
+          npm run test:product
           npm run test:codex
           npm run test:examples
       - name: Test isolated Docker labs and the browser integration

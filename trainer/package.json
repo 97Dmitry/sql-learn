@@ -10,6 +10,8 @@
     "test:architecture": "node tests/architecture.mjs",
     "test:sql": "node --experimental-strip-types tests/sql.mjs",
     "test:ui": "node tests/ui.mjs",
+    "test:product": "node tests/product.mjs",
+    "test:performance": "node tests/performance.mjs",
     "test:codex": "node tests/codex.mjs",
     "test:offline": "node --experimental-strip-types tests/offline.mjs",
     "test:examples": "node tests/examples.mjs"
