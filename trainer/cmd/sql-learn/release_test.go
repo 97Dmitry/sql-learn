@@ -81,6 +81,7 @@ func TestPackagedExecutable(t *testing.T) {
 	original.state(t, 0, "")
 	original.call(t, "/api/save", `{
 		"revision":0, "current":"15.08.01.02",
+		"settings":{"theme":"dark","fontSize":17,"wrap":true,"suggest":true,"indent":2},
 		"tasks":{
 			"01.01.01.01":{"code":"-- черновик","history":[]},
 			"15.08.01.02":{"code":"-- проект","star":true,"updated":2,
@@ -96,8 +97,15 @@ func TestPackagedExecutable(t *testing.T) {
 	if before.Tasks[task].Code != "-- черновик" {
 		t.Fatal("lost draft on upgrade")
 	}
+	if before.Settings.Theme != "dark" || before.Settings.Indent != 2 || len(before.Settings.CompletionCounts) != 0 {
+		t.Fatal("changed preferences or introduced completion history on upgrade")
+	}
 	upgraded.call(t, "/api/save", `{"revision":0,"current":"warmup"}`, 409)
-	upgraded.call(t, "/api/save", `{"revision":1,"tasks":{"01.01.01.01":{"code":"-- вторая версия","star":true,"history":[]}}}`, 200)
+	upgraded.call(t, "/api/save", `{
+		"revision":1,
+		"settings":{"theme":"dark","fontSize":17,"wrap":true,"suggest":true,"indent":2,"completionCounts":{"keyword:select":3}},
+		"tasks":{"01.01.01.01":{"code":"-- вторая версия","star":true,"history":[]}}
+	}`, 200)
 	upgraded.stop(t)
 
 	restarted := launch(t, binary, tmp)
@@ -106,15 +114,23 @@ func TestPackagedExecutable(t *testing.T) {
 	if after.Tasks[task].Code != "-- вторая версия" || !after.Tasks[task].Star {
 		t.Fatal("lost changes on restart")
 	}
+	if after.Settings.Theme != "dark" || after.Settings.Indent != 2 || after.Settings.CompletionCounts["keyword:select"] != 3 {
+		t.Fatal("lost editor preferences or completion counts on restart")
+	}
 	restarted.stop(t)
 }
 
 // Decode the public JSON independently of the Go types that produced it.
 // A simultaneous tag rename in the writer and reader must break this test.
 type publicProfile struct {
-	Format  int    `json:"format"`
-	Current string `json:"current"`
-	Tasks   map[string]struct {
+	Format   int    `json:"format"`
+	Current  string `json:"current"`
+	Settings struct {
+		Theme            string         `json:"theme"`
+		Indent           int            `json:"indent"`
+		CompletionCounts map[string]int `json:"completionCounts"`
+	} `json:"settings"`
+	Tasks map[string]struct {
 		Code    string `json:"code"`
 		Star    bool   `json:"star"`
 		History []struct {

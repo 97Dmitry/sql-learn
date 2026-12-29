@@ -3,6 +3,7 @@ import {example, type Unit} from '../../course/@x/profile'
 export type Settings = {
   theme: 'light' | 'dark' | 'system'; fontSize: number; wrap: boolean; suggest: boolean; indent: 2 | 4
   model: string; effort: string
+  completionCounts?: Record<string, number>
 }
 export type Verdict = {
   model?: string; effort?: string

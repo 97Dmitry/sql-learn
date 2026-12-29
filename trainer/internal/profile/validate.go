@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"regexp"
 	"slices"
 
 	"sqllearn/trainer/internal/course"
@@ -30,7 +31,22 @@ func (p Progress) valid(c *course.Catalog) bool {
 	return p.validAttempts(c)
 }
 
+// Keep keys independent of the current catalog: a later version may retire
+// a suggestion while the rest of the learner's profile remains valid.
+const completionName = `[a-z_][a-z0-9_]{0,62}`
+
+var completionKey = regexp.MustCompile(`^((keyword:|function:)` + completionName + `|keyword:end-exec` +
+	`|table:academy\.` + completionName + `|column:academy\.` + completionName + `\.` + completionName + `)$`)
+
 func (o Options) valid() bool {
+	if len(o.CompletionCounts) > 2048 {
+		return false
+	}
+	for key, count := range o.CompletionCounts {
+		if count == 0 || count > 1_000_000 || !completionKey.MatchString(key) {
+			return false
+		}
+	}
 	return (o.Theme == "light" || o.Theme == "dark" || o.Theme == "system") &&
 		llm.ValidChoice(o.Model, o.Effort) && o.FontSize >= 12 && o.FontSize <= 22 &&
 		(o.Indent == 2 || o.Indent == 4)
