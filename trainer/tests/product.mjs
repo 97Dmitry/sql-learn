@@ -107,6 +107,27 @@ await launch(async ({page, errors}) => {
   assert.equal(await position(), before)
   await key('Escape')
 
+  for (const [title, name] of [
+    ['Канонический каркас запроса', 'инструкции запуска'],
+    ['Учебные стенды PostgreSQL 18', 'инструкция'],
+  ]) {
+    await key('Control+k')
+    await query.fill(title)
+    await options.getByText(title, {exact:true}).click()
+    const setup = article.getByRole('link', {name, exact:true})
+    await setup.focus()
+    const top = await position()
+    await setup.click()
+    await article.getByRole('heading', {name:'PostgreSQL и pgAdmin из репозитория', exact:true}).waitFor()
+    await focused(article.getByRole('heading', {name:'Запуск', exact:true}))
+    // Запрос для проверки подключения имеет смысл только на отдельном стенде.
+    assert.equal(await article.getByRole('button', {name:'В редактор', exact:true}).count(), 0)
+    await click('К предыдущему материалу')
+    await focused(setup)
+    assert.equal(await position(), top)
+    await key('Escape')
+  }
+
   await click('Все задания')
   for (const text of ['7', '07', '№ 07', ' 07 ', '01.01.01.07']) {
     await find('.tasks-modal input').fill(text)
