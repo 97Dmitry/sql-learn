@@ -134,21 +134,11 @@ func TestCompletionCountsValidation(t *testing.T) {
 	}
 }
 
-func TestUpgradeWritesOnlyTheNewProfile(t *testing.T) {
+func TestOnlyCurrentProfileIsRead(t *testing.T) {
 	dir, c := t.TempDir(), testkit.Catalog(t)
-	legacy := filepath.Join(dir, "profile.json")
-	p := NewProgress()
-	p.Format, p.Current = 1, "01.01.01.01"
-	p.Tasks[p.Current] = Work{Code: "old", Done: true, History: []Version{}}
-	p.Tasks["warmup"] = Work{Code: "warm", History: []Version{}}
-	p.Read["course/module-01/lesson-01-select-core/summary.md"] = true
-	p.Read["lesson.md"] = true
-	p.Settings.CompletionCounts = map[string]uint32{"keyword:select": 5}
-	raw, err := json.Marshal(Snapshot{Revision: 8, Profile: p})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(legacy, raw, 0600); err != nil {
+	other := filepath.Join(dir, "profile.json")
+	raw := []byte("unrelated file")
+	if err := os.WriteFile(other, raw, 0600); err != nil {
 		t.Fatal(err)
 	}
 	store, err := Open(dir, c)
@@ -156,43 +146,64 @@ func TestUpgradeWritesOnlyTheNewProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := store.Read()
-	if got.Revision != 8 || got.Profile.Format != 2 || got.Profile.Current != "warmup" ||
-		len(got.Profile.Read) != 1 || !got.Profile.Read["lesson.md"] || got.Profile.Settings.CompletionCounts["keyword:select"] != 5 ||
-		len(got.Profile.Tasks) != 1 || got.Profile.Tasks["warmup"].Code != "warm" {
-		t.Fatal("wrong migrated snapshot")
+	defer store.Close()
+	if got.Revision != 0 || got.Profile.Format != currentFormat || got.Profile.Current != "warmup" {
+		t.Fatal("expected a new profile")
 	}
 	if _, err := os.Stat(store.Path()); !os.IsNotExist(err) {
 		t.Fatal("premature write", err)
 	}
-	if _, err := store.Save(Patch{Revision: 8, Current: p.Current, Tasks: map[string]*Work{
-		p.Current: {Code: "new", History: []Version{}},
-	}}); err != nil {
+	if _, err := store.Save(Patch{Current: "01.01.01.01"}); err != nil {
 		t.Fatal(err)
 	}
-	store.Close()
-	reopened, err := Open(dir, c)
-	if err != nil {
-		t.Fatal(err)
+	if data, err := os.ReadFile(other); err != nil || !bytes.Equal(raw, data) {
+		t.Fatal("unrelated file overwritten", err)
 	}
-	restarted := reopened.Read()
-	reopened.Close()
-	if restarted.Revision != 9 || restarted.Profile.Tasks[p.Current].Code != "new" {
-		t.Fatal("new profile ignored after restart")
+}
+
+func TestUnsupportedProfileFormats(t *testing.T) {
+	for _, format := range []int{0, 1, currentFormat + 1} {
+		dir, c := t.TempDir(), testkit.Catalog(t)
+		s, err := Open(dir, c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := NewProgress()
+		p.Format = format
+		if _, err := s.Save(Patch{Replace: &p}); !errors.Is(err, ErrInvalid) || s.Read().Revision != 0 {
+			t.Fatalf("import format %d: %v", format, err)
+		}
+		s.Close()
+		raw, err := json.Marshal(Snapshot{Revision: 1, Profile: p})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(s.Path(), raw, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Open(dir, c); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("open format %d: %v", format, err)
+		}
+		if got, err := os.ReadFile(s.Path()); err != nil || !bytes.Equal(got, raw) {
+			t.Fatal("unsupported file changed", err)
+		}
 	}
-	if err := os.WriteFile(store.Path(), raw, 0600); err != nil {
-		t.Fatal(err)
+}
+
+func TestBrokenProfileLinkIsNotAnEmptyProfile(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Symlink(filepath.Join(dir, "missing"), filepath.Join(dir, "profile-v2.json")); err != nil {
+		t.Skip("cannot create symlink:", err)
 	}
-	if _, err := Open(dir, c); !errors.Is(err, ErrInvalid) {
-		t.Fatal("unexpected format in v2 file must not fall back to v1", err)
-	}
-	if data, err := os.ReadFile(legacy); err != nil || !bytes.Equal(raw, data) {
-		t.Fatal("legacy profile overwritten", err)
+	if s, err := Open(dir, testkit.Catalog(t)); err == nil {
+		s.Close()
+		t.Fatal("opened an empty profile in place of a broken link")
 	}
 }
 
 func TestCorruptProfileNeverOverwritten(t *testing.T) {
 	dir := t.TempDir()
-	file := filepath.Join(dir, "profile.json")
+	file := filepath.Join(dir, "profile-v2.json")
 	raw := []byte(`{"profile":{"current":"warmup"}} stale`)
 	if err := os.WriteFile(file, raw, 0600); err != nil {
 		t.Fatal(err)

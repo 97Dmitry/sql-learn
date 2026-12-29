@@ -81,19 +81,6 @@ jobs:
           npm run test:offline
           go vet ./...
           go test -race -count=1 ./...
-      - name: Get the previous Linux release for the upgrade test
-        if: steps.version.outputs.release == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          metadata=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
-          tag=$(jq -er '.tag_name' <<< "$metadata")
-          digest=$(jq -er '.assets[] | select(.name == "sql-learn") | .digest' <<< "$metadata")
-          gh release download "$tag" --repo "$GITHUB_REPOSITORY" -p sql-learn -D "$RUNNER_TEMP/previous"
-          previous="$RUNNER_TEMP/previous/sql-learn"
-          [[ "$digest" == "sha256:$(sha256sum "$previous" | cut -d' ' -f1)" ]]
-          chmod +x "$previous"
-          echo "SQLLEARN_PREVIOUS_BINARY=$previous" >> "$GITHUB_ENV"
       - name: Test the packaged application and profile persistence
         env:
           VERSION: ${{ steps.version.outputs.version }}

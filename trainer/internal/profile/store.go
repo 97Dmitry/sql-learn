@@ -51,25 +51,27 @@ func Open(dir string, c *course.Catalog) (*Store, error) {
 		return nil, fmt.Errorf("профиль недоступен. Закройте вторую копию SQL Learn или выберите -data: %w", err)
 	}
 	s := &Store{path: filepath.Join(dir, "profile-v2.json"), lock: lock, base: c, active: c}
-	// Never overwrite the original file. An existing, unreadable v2 must
-	// fail closed instead of silently falling back to an older snapshot.
-	source, format := s.path, currentFormat
-	if _, err := os.Lstat(source); errors.Is(err, os.ErrNotExist) {
-		source, format = filepath.Join(dir, "profile.json"), 1
-	}
-	if err := s.load(source, format); err != nil {
+	if err := s.load(); err != nil {
 		lock.Close()
-		return nil, fmt.Errorf("%s: %w. Файл сохранён без изменений; для чистого профиля используйте -data с другим каталогом", source, err)
+		return nil, fmt.Errorf("%s: %w. Файл сохранён без изменений; для чистого профиля используйте -data с другим каталогом", s.path, err)
 	}
 	return s, nil
 }
 
-func (s *Store) load(source string, format int) error {
-	file, err := os.Open(source)
-	if format == 1 && errors.Is(err, os.ErrNotExist) {
+func (s *Store) load() error {
+	// Only a missing directory entry means the user has no profile.
+	info, err := os.Lstat(s.path)
+	if errors.Is(err, os.ErrNotExist) {
 		s.value.Profile = NewProgress()
 		return nil
 	}
+	if err != nil {
+		return err
+	}
+	if !info.Mode().IsRegular() {
+		return ErrInvalid
+	}
+	file, err := os.Open(s.path)
 	if err != nil {
 		return err
 	}
@@ -79,10 +81,9 @@ func (s *Store) load(source string, format int) error {
 		return err
 	}
 	if len(b) > SizeLimit || strictjson.Decode(bytes.NewReader(b), &s.value) != nil ||
-		s.value.Revision > maxRevision || s.value.Profile.Format != format {
+		s.value.Revision > maxRevision || s.value.Profile.Format != currentFormat {
 		return ErrInvalid
 	}
-	s.value.Profile = s.value.Profile.upgrade()
 	s.active, err = s.base.Extend(s.value.Profile.Units)
 	if err != nil {
 		return err
@@ -121,6 +122,9 @@ func (s *Store) Save(d Patch) (Snapshot, error) {
 	next := Snapshot{d.Revision + 1, s.value.Profile.apply(d)}
 	active := s.active
 	if d.Replace != nil {
+		if next.Profile.Format != currentFormat {
+			return Snapshot{}, ErrInvalid
+		}
 		var err error
 		active, err = s.base.Extend(next.Profile.Units)
 		if err != nil {

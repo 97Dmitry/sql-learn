@@ -4,8 +4,6 @@ package profile
 
 import (
 	"maps"
-	"slices"
-	"strings"
 
 	"sqllearn/trainer/internal/course"
 )
@@ -80,42 +78,9 @@ func NewProgress() Progress {
 	}
 }
 
-// Module 01 was rewritten in format 2. Some IDs still exist but now refer
-// to different problems. Preserve independent work, including personal lessons.
-// Clone only the containers we edit: an import may still alias a live snapshot.
-func (p Progress) upgrade() Progress {
-	if p.Format != 1 {
-		return p
-	}
-	p.Format = currentFormat
-	if strings.HasPrefix(p.Current, "01.") {
-		p.Current = "warmup"
-	}
-	p.Read = maps.Clone(p.Read)
-	maps.DeleteFunc(p.Read, func(path string, _ bool) bool { return strings.HasPrefix(path, "course/module-01/") })
-	p.Tasks = maps.Clone(p.Tasks)
-	maps.DeleteFunc(p.Tasks, func(id string, _ Work) bool { return strings.HasPrefix(id, "01.") })
-	p.Practices = maps.Clone(p.Practices)
-	maps.DeleteFunc(p.Practices, func(id string, _ []Assessment) bool { return strings.HasPrefix(id, "01.") })
-	p.Units = slices.Clone(p.Units)
-	for i := range p.Units {
-		u := &p.Units[i]
-		if u.Kind != "retake" || !strings.HasPrefix(u.From, "01.") {
-			continue
-		}
-		// Same rule as a reset: keep the lesson, detach the obsolete assessment.
-		u.Kind, u.From, u.AttemptAt, u.Score, u.Focus = "lesson", "", 0, 0, nil
-		u.Content.Tasks = slices.Clone(u.Content.Tasks)
-		for j := range u.Content.Tasks {
-			u.Content.Tasks[j].Targets = []int{}
-		}
-	}
-	return p
-}
-
 func (p Progress) apply(d Patch) Progress {
 	if d.Replace != nil {
-		return d.Replace.upgrade()
+		return *d.Replace
 	}
 	if d.Current != "" {
 		p.Current = d.Current
