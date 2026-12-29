@@ -9,6 +9,7 @@ course-state/
 
 # Профиль, авторизация, резервные копии и выгрузки SQL Learn.
 profile.json
+profile-v*.json
 profile.lock
 docker-lab.json
 .profile-*.tmp

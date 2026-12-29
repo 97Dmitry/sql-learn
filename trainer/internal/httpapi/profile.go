@@ -13,15 +13,15 @@ func (api API) save(w http.ResponseWriter, r *http.Request) {
 		problem(w, 400, "Неверный формат сохранения или превышен предел 48 МиБ.")
 		return
 	}
-	rev, err := api.Store.Save(d)
+	saved, err := api.Store.Save(d)
 	switch err {
 	case nil:
 		if d.Replace != nil {
 			// Return precisely what this revision committed, even if another tab
 			// saves a newer revision before the caller processes our reply.
-			reply(w, 200, profile.Snapshot{Revision: rev, Profile: *d.Replace})
+			reply(w, 200, saved)
 		} else {
-			reply(w, 200, map[string]uint64{"revision": rev})
+			reply(w, 200, map[string]uint64{"revision": saved.Revision})
 		}
 	case profile.ErrConflict:
 		problem(w, 409, "Другая вкладка уже сохранила изменения. Скачайте свою копию и обновите страницу.")

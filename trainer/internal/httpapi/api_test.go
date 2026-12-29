@@ -111,6 +111,23 @@ func request(t *testing.T, h http.Handler, method, path string, input, result an
 	}
 }
 
+func TestLegacyImportReturnsMigratedSnapshot(t *testing.T) {
+	h := application(t, t.TempDir())
+	p := profile.NewProgress()
+	p.Format, p.Current = 1, "01.01.01.01"
+	p.Tasks[p.Current] = profile.Work{Code: "old", History: []profile.Version{}}
+	p.Settings.Indent = 2
+	var saved, current profile.Snapshot
+	request(t, h, "POST", "/api/save", profile.Patch{Replace: &p}, &saved)
+	request(t, h, "GET", "/api/state", nil, &current)
+	for _, s := range []profile.Snapshot{saved, current} {
+		if s.Revision != 1 || s.Profile.Format != 2 || s.Profile.Current != "warmup" ||
+			len(s.Profile.Tasks) != 0 || s.Profile.Settings.Indent != 2 {
+			t.Fatal("old task leaked into new course or compatible preferences lost")
+		}
+	}
+}
+
 func TestLessonPreviewAndPersistence(t *testing.T) {
 	dir := t.TempDir()
 	t.Run("import", func(t *testing.T) {
