@@ -4,14 +4,14 @@ import {EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutte
 import {defaultKeymap, history, historyKeymap, indentWithTab} from '@codemirror/commands'
 import {bracketMatching, HighlightStyle, indentUnit, syntaxHighlighting} from '@codemirror/language'
 import {PostgreSQL, sql} from '@codemirror/lang-sql'
-import {acceptCompletion, closeBrackets, closeBracketsKeymap, startCompletion} from '@codemirror/autocomplete'
+import {acceptCompletion, closeBrackets, closeBracketsKeymap, pickedCompletion, startCompletion} from '@codemirror/autocomplete'
 import {highlightSelectionMatches, openSearchPanel, searchKeymap} from '@codemirror/search'
 import {setDiagnostics} from '@codemirror/lint'
 import {tags} from '@lezer/highlight'
-import type {Settings} from '../../../entities/profile'
+import {useStore, type Progress, type Settings} from '../../../entities/profile'
 import {bytes} from '../../../shared/lib'
 import type {Fragment, SqlError} from '../../../shared/sql'
-import {completion, keyword, type CompletionOptions} from '../lib/completion'
+import {completion, keyword, type CompletionOptions, type Suggestion} from '../lib/completion'
 
 export type EditorHandle = {
   selection: () => Fragment
@@ -52,12 +52,12 @@ const dark = EditorView.theme({
   '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {background: '#564a91aa'},
 }, {dark: true})
 
-function settings(props: Props) {
+function settings(props: Props, store: Progress) {
   const s = props.settings
   return [
     EditorState.tabSize.of(s.indent), indentUnit.of(' '.repeat(s.indent)),
     s.wrap ? EditorView.lineWrapping : [],
-    completion(props, s.suggest),
+    completion(props, s.suggest, () => store.value.settings.completionCounts),
   ]
 }
 
@@ -68,6 +68,7 @@ function fragment(view: EditorView): Fragment {
 }
 
 export function Editor(props: Props) {
+  const store = useStore()
   const {ref, value, problem, tables, related, settings: options} = props
   const current = useRef(props)
   const mount = useRef<HTMLDivElement>(null)
@@ -114,7 +115,7 @@ export function Editor(props: Props) {
         extensions: [
           lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(),
           bracketMatching(), closeBrackets(), highlightSelectionMatches(), sql({dialect: PostgreSQL}),
-          syntaxHighlighting(colors), dark, config.current.of(settings(current.current)),
+          syntaxHighlighting(colors), dark, config.current.of(settings(current.current, store)),
           EditorView.contentAttributes.of({'aria-label': 'Редактор SQL', spellcheck: 'false', autocapitalize: 'off'}),
           placeholder('Напиши запрос…   Ctrl + Пробел — подсказки'),
           EditorState.changeFilter.of(tr => {
@@ -123,6 +124,10 @@ export function Editor(props: Props) {
             return false
           }),
           EditorView.updateListener.of(update => {
+            for (const tr of update.transactions) {
+              const picked: Suggestion | undefined = tr.annotation(pickedCompletion)
+              if (tr.docChanged && picked?.usageKey) store.recordCompletion(picked.usageKey)
+            }
             if (update.docChanged && current.current.value !== update.state.doc.toString()) {
               current.current.onChange(update.state.doc.toString())
             }
@@ -149,10 +154,10 @@ export function Editor(props: Props) {
     })
     editor.current = view
     return () => { editor.current = null; view.destroy() }
-  }, [])
+  }, [store])
   useLayoutEffect(() => {
-    editor.current!.dispatch({effects: config.current.reconfigure(settings(current.current))})
-  }, [options, tables, related, props.signatures])
+    editor.current!.dispatch({effects: config.current.reconfigure(settings(current.current, store))})
+  }, [store, options.indent, options.wrap, options.suggest, tables, related, props.signatures])
   useLayoutEffect(() => {
     const view = editor.current!
     if (view.state.doc.toString() !== value) {

@@ -2,7 +2,7 @@ import type {EditorState} from '@codemirror/state'
 import {hoverTooltip} from '@codemirror/view'
 import {syntaxTree} from '@codemirror/language'
 import {PostgreSQL, keywordCompletionSource, schemaCompletionSource, type SQLNamespace} from '@codemirror/lang-sql'
-import {autocompletion, ifNotIn, type Completion, type CompletionSource} from '@codemirror/autocomplete'
+import {autocompletion, ifNotIn, type Completion, type CompletionResult, type CompletionSource} from '@codemirror/autocomplete'
 import {callForm, reading, special, type Signature} from '../../../entities/database'
 import {identifier, shortType, tableName, type Column, type Table} from '../../../shared/sql'
 
@@ -13,23 +13,68 @@ export type CompletionOptions = {
   onHelp?: (keyword: string) => void
 }
 
-function field(t: Table, c: Column): Completion {
+// Only the dialect and the shipped catalog mint keys. In particular, an alias
+// discovered by the SQL parser and a table in sandbox never enter the profile.
+export type Suggestion = Completion & {usageKey?: string; taskOnly?: boolean}
+const academy = (t: Table) => (t.schema ?? 'academy') === 'academy'
+
+function field(t: Table, c: Column): Suggestion {
   return {label: c.name, apply: identifier(c.name), type: 'property', detail: `${shortType(c.type)} · ${t.name}`,
+    usageKey: academy(t) ? `column:${tableName(t)}.${c.name}` : undefined,
     info: `${tableName(t)}.${c.name}\n${c.type}${c.nullable ? ' · допускает NULL' : ' · NOT NULL'}${c.key ? ' · PK' : ''}${c.ref ? `\n→ ${c.ref}` : ''}`}
 }
 
 const avoid = ['String', 'LineComment', 'BlockComment', 'DollarQuotedString', 'QuotedIdentifier']
 
-// Limit inference to SQL tokens, so a comment or a quoted literal containing a
-// table name cannot move unrelated columns to the top of the suggestions.
-function inQuery(state: EditorState, tables: Table[]) {
-  const names = new Set(tables.map(t => t.name))
+function position(state: EditorState, from: number) {
+  const node = syntaxTree(state).resolveInner(from, -1)
+  let prev = node.childBefore(from) ?? (node.to === from ? node : null)
+  while (prev?.name === 'LineComment' || prev?.name === 'BlockComment') prev = prev.prevSibling
+  // At the trailing space in "FROM " the cursor is outside the statement.
+  if (prev?.name === 'Statement') prev = prev.lastChild
+  if (prev?.name === '.') return 'qualified'
+  if (!prev || prev.name === ';') return 'start'
+  if (prev.name === 'Keyword' && /^(from|join|into|update|table|only)$/i.test(state.sliceDoc(prev.from, prev.to))) return 'table'
+  return 'expression'
+}
+
+// CodeMirror penalizes a case mismatch more than the entire range of boost.
+// Match direct prefixes in the user's case, retaining the original spelling
+// for both display and insertion. Fuzzy matches keep the default score.
+function rank(result: CompletionResult, prefix: string, at: ReturnType<typeof position>, counts: Record<string, number>): CompletionResult {
+  const lower = prefix.toLowerCase()
+  const options = result.options.map((option: Suggestion) => {
+    const {usageKey, label, type} = option
+    if (!usageKey || !label.toLowerCase().startsWith(lower)) return option
+    const hits = counts[usageKey] ?? 0
+    const contextual = (at === 'start' && type === 'keyword') || (at === 'table' && type === 'class') ||
+      (at === 'expression' && (type === 'function' || (type === 'property' && !option.taskOnly)))
+    // The SQL position wins over frequency; within it, each extra pick counts.
+    // The total stays below 99, so a prefix cannot outrank an exact match.
+    const boost = (contextual ? 50 : 0) + (hits ? 25 + 24 * hits / (hits + 4) : option.boost ?? 0)
+    if (label.startsWith(prefix)) return {...option, boost}
+    return {...option, boost, label: prefix + label.slice(prefix.length), displayLabel: label, apply: option.apply ?? label}
+  })
+  return {...result, options, getMatch: (_, matched) => matched ?? [], validFor: undefined,
+    // Reuse the source list as the prefix grows or shrinks, not a prior ranking.
+    update: (_, from, to, ctx) => {
+      const text = ctx.state.sliceDoc(from, to)
+      return /^[a-z0-9_]*$/i.test(text) ? rank(result, text, at, counts) : null
+    }}
+}
+
+// Ignore other statements, comments and literals when prioritizing columns.
+function inQuery(state: EditorState, tables: Table[], pos: number) {
   const mentions = new Set<string>()
   const tree = syntaxTree(state)
-  for (const match of state.doc.toString().matchAll(/[a-z_][a-z0-9_]*/gi)) {
+  const statement = tree.topNode.childBefore(pos)
+  if (statement?.name !== 'Statement' || (statement.to <= pos && statement.lastChild?.name === ';')) return mentions
+  const names = new Set(tables.map(t => t.name))
+  const text = state.sliceDoc(statement.from, statement.to)
+  for (const match of text.matchAll(/[a-z_][a-z0-9_]*/gi)) {
     const name = match[0].toLowerCase()
     if (!names.has(name) || mentions.has(name)) continue
-    const node = tree.resolveInner(match.index, 1)
+    const node = tree.resolveInner(statement.from + match.index, 1)
     if (!avoid.includes(node.name) || node.name === 'QuotedIdentifier') mentions.add(name)
   }
   return mentions
@@ -57,21 +102,23 @@ function catalog(signatures?: Signature[]) {
   return functions
 }
 
-export function completion({tables, related, signatures, onHelp}: CompletionOptions, suggest: boolean) {
+export function completion({tables, related, signatures, onHelp}: CompletionOptions, suggest: boolean,
+  getCounts: () => Record<string, number> | undefined) {
   const schema: Record<string, Record<string, SQLNamespace>> = Object.create(null)
   const important = new Set(related.map(tableName))
   const functions = catalog(signatures)
-  const calls: Completion[] = Array.from(functions, ([label, forms]) => ({
-    label, type: 'function', detail: 'PostgreSQL 18', info: [...forms].join('\n'), boost: 4,
+  const calls: Suggestion[] = Array.from(functions, ([label, forms]) => ({
+    label, type: 'function', usageKey: `function:${label}`, detail: 'PostgreSQL 18', info: [...forms].join('\n'), boost: 4,
   }))
   for (const t of tables) {
     const group = schema[t.schema ?? 'academy'] ??= Object.create(null)
-    group[t.name.replaceAll('.', '\\.')] = {
-      self: {label: t.name, apply: identifier(t.name), type: 'class', detail: `${t.schema ?? 'academy'} · ${t.columns.length} пол.`,
-        info: t.columns.map(c => `${c.name}: ${shortType(c.type)}`).join('\n'),
-        boost: important.has(tableName(t)) ? 24 : 1},
-      children: t.columns.map(c => field(t, c)),
+    const self: Suggestion = {
+      label: t.name, apply: identifier(t.name), type: 'class', detail: `${t.schema ?? 'academy'} · ${t.columns.length} пол.`,
+      usageKey: academy(t) ? `table:${tableName(t)}` : undefined,
+      info: t.columns.map(c => `${c.name}: ${shortType(c.type)}`).join('\n'),
+      boost: important.has(tableName(t)) ? 24 : 1,
     }
+    group[t.name.replaceAll('.', '\\.')] = {self, children: t.columns.map(c => field(t, c))}
   }
   // CodeMirror resolves qualified identifiers and table aliases. Supply
   // unqualified columns only for tables in this exercise or in the current SQL.
@@ -79,16 +126,29 @@ export function completion({tables, related, signatures, onHelp}: CompletionOpti
     const word = ctx.matchBefore(/[a-z_][\da-z_]*/i)
     if (!word && !ctx.explicit) return null
     const from = word?.from ?? ctx.pos
-    if (ctx.state.sliceDoc(Math.max(0, from - 1), from) === '.') return null
-    const mentioned = inQuery(ctx.state, tables)
-    const options: Completion[] = []
+    const mentioned = inQuery(ctx.state, tables, ctx.pos)
+    const options: Suggestion[] = []
     for (const t of tables) {
       const used = mentioned.has(t.name)
       if (used || important.has(tableName(t))) {
-        for (const c of t.columns) options.push({...field(t, c), boost: used ? 18 : 7})
+        for (const c of t.columns) options.push({...field(t, c), boost: used ? 18 : 7, taskOnly: !used && mentioned.size > 0})
       }
     }
     return {from, options: [...options, ...calls], validFor: /^[\da-z_]*$/i}
+  }
+  const keywords = keywordCompletionSource(PostgreSQL, true, (label, type): Suggestion => ({
+    label, type, boost: -1, usageKey: `keyword:${label.toLowerCase()}`,
+  }))
+  const names = schemaCompletionSource({dialect: PostgreSQL, schema, defaultSchema: 'academy'})
+  function ranked(source: CompletionSource) {
+    return ifNotIn(avoid, async ctx => {
+      const result = await source(ctx)
+      if (!result) return null
+      const at = position(ctx.state, result.from)
+      if (at === 'qualified' && source !== names) return null
+      const counts = getCounts()
+      return counts ? rank(result, ctx.state.sliceDoc(result.from, ctx.pos), at, counts) : result
+    })
   }
   const tooltip = hoverTooltip((view, pos) => {
     const word = keyword(view.state, pos)
@@ -100,7 +160,7 @@ export function completion({tables, related, signatures, onHelp}: CompletionOpti
     const lines = matching.map(t => `${tableName(t)} · ${t.columns.length} пол.`)
     if (forms && !lines.length) lines.push(...forms)
     if (!lines.length && !chapter) {
-      const used = inQuery(view.state, tables)
+      const used = inQuery(view.state, tables, pos)
       const candidates = tables.filter(t => t.columns.some(c => c.name === value))
       const active = candidates.filter(t => used.has(t.name))
       for (const t of (active.length ? active : candidates)) {
@@ -122,10 +182,7 @@ export function completion({tables, related, signatures, onHelp}: CompletionOpti
     }}
   })
   return [tooltip, autocompletion({
-    override: [
-      ifNotIn(avoid, schemaCompletionSource({dialect: PostgreSQL, schema, defaultSchema: 'academy'})),
-      ifNotIn(avoid, columns), ifNotIn(avoid, keywordCompletionSource(PostgreSQL, true)),
-    ],
+    override: [ranked(names), ranked(columns), ranked(keywords)],
     // Once the popup is visible, an immediate Tab after Ctrl+Space must
     // accept the completion instead of inserting indentation.
     activateOnTyping: suggest, activateOnTypingDelay: 180, interactionDelay: 0,
