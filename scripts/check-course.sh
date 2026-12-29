@@ -57,6 +57,8 @@ echo "[4/$steps] Контрольные выборки и отпечатки л�
 python3 "$SCRIPT_DIR/check-lecture-examples.py" "${example_args[@]}" || FAILED=1
 python3 "$SCRIPT_DIR/test-lecture-labs.py" -q || FAILED=1
 python3 "$SCRIPT_DIR/check-lecture-labs.py" --static || FAILED=1
+python3 "$SCRIPT_DIR/test-infrastructure.py" -q || FAILED=1
+python3 "$SCRIPT_DIR/check-infrastructure.py" --static || FAILED=1
 if [ "$steps" -eq 7 ]; then
     echo
     run_sql "[5/7] Утверждения справочных карточек" check-reference-facts.sql
