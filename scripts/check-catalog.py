@@ -42,7 +42,7 @@ def check_publication() -> None:
     paths = subprocess.check_output(["git", "ls-files", "--cached", "-z"], cwd=ROOT)
     forbidden = re.compile(
         r"(?:^|/)(?:submissions|reviews|course-state|codex-home|node_modules)(?:/|$)"
-        r"|(?:^|/)(?:\.env|profile\.json|profile\.lock|\.profile-.*\.tmp|"
+        r"|(?:^|/)(?:\.env|profile(?:-v[0-9]+)?\.json|profile\.lock|\.profile-.*\.tmp|"
         r"SQL-Learn-.*\.json|sql-learn\.csv|docker-lab\.json|github-support-request\.txt)$"
         r"|^(?:course/progress\.md|scripts/student-events\.sql)$"
         r"|^trainer/(?:bin|(?:cmd/sql-learn/)?web/dist|public/bundle)/"

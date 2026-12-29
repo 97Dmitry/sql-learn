@@ -14,7 +14,7 @@ const (
 )
 
 func (p Progress) valid(c *course.Catalog) bool {
-	if p.Format != 1 || !p.Settings.valid() || !c.HasTask(p.Current) ||
+	if p.Format != currentFormat || !p.Settings.valid() || !c.HasTask(p.Current) ||
 		p.Tasks == nil || p.Read == nil || p.Practices == nil {
 		return false
 	}

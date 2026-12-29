@@ -33,7 +33,7 @@ SET coverage.module = :'module';
 DO $$
 DECLARE
     checks text[][] := ARRAY[
-        -- 01.01: менять включённость каждого порога нужно независимо.
+        -- 01.01–01.06: менять включённость каждого порога нужно независимо.
         ['01', 'обе границы цены 20 и 80 представлены в каталоге', '2',
          'SELECT least(count(*) FILTER (WHERE price=20), count(*) FILTER (WHERE price=80)) FROM products'],
         ['01', 'порог ровно 50 баллов', '2',
@@ -46,6 +46,103 @@ DECLARE
         ['01', 'точное начало марта и начало следующего месяца UTC', '2',
          $q$SELECT count(DISTINCT created_at) FROM orders
              WHERE created_at IN ('2024-03-01 00:00+00','2024-04-01 00:00+00')$q$],
+
+        -- Проекция: ошибки видны и при неизменном количестве строк.
+        ['01', 'пропуск себестоимости и пропуск рейтинга меняют вычисляемые поля', '2',
+         'SELECT least(count(*)-count(cost_price),count(*)-count(rating)) FROM products'],
+        ['01', 'в подписи могут отсутствовать середина, конец или сразу два поля', '2',
+         'SELECT least(count(*) FILTER (WHERE color IS NULL AND size_label IS NOT NULL),
+                       count(*) FILTER (WHERE color IS NOT NULL AND size_label IS NULL),
+                       count(*) FILTER (WHERE color IS NULL AND size_label IS NULL)) FROM product_variants'],
+        ['01', 'резерв меняет остаток и вторичный порядок при равном количестве', '2',
+         'SELECT count(*) FROM (SELECT stock_qty FROM product_variants GROUP BY 1
+             HAVING count(DISTINCT stock_reserved)>1) t'],
+        ['01', 'без учёта резерва ошибочно подтвердят отгрузку семи единиц', '2',
+         'SELECT count(*) FROM product_variants WHERE stock_qty>=7 AND stock_qty-stock_reserved<7'],
+        ['01', 'размер обязателен в обеих ветвях, а при их пересечении строка одна', '2',
+         'SELECT least(count(*) FILTER (WHERE size_label IS NULL AND NOT is_default AND stock_reserved>0),
+                       count(*) FILTER (WHERE size_label IS NULL AND stock_qty-stock_reserved>=20),
+                       count(*) FILTER (WHERE size_label IS NOT NULL AND NOT is_default AND stock_reserved>0
+                                         AND stock_qty-stock_reserved>=20)) FROM product_variants'],
+        ['01', 'в каждой из двух ветвей CASE есть активные и неактивные пользователи', '2',
+         'SELECT count(*) FROM (SELECT loyalty_points>=50 FROM users GROUP BY 1
+             HAVING count(DISTINCT is_active)=2) t'],
+        ['01', 'в обеих ветвях проверки рейтинга неизвестный результат меняет отрицание', '2',
+         'SELECT least(count(*) FILTER (WHERE rating IS NULL),
+                       count(*) FILTER (WHERE rating<4),count(*) FILTER (WHERE rating>=4)) FROM products'],
+        ['01', 'два исхода AND и OR рядом с неизвестным условием', '2',
+         'SELECT least(count(*) FILTER (WHERE stock_qty>=10),count(*) FILTER (WHERE stock_qty<10))
+          FROM product_variants WHERE color IS NULL'],
+        ['01', 'при неполных данных о себестоимости и рейтинге различимы ложь и неизвестность', '2',
+         'SELECT least(count(*) FILTER (WHERE (cost_price>=15 AND rating>=4) IS FALSE),
+                       count(*) FILTER (WHERE (cost_price>=15 AND rating>=4) IS UNKNOWN))
+          FROM products WHERE cost_price IS NULL OR rating IS NULL'],
+        ['01', 'среди платежей есть время без завершения и отсутствие времени', '2',
+         $q$SELECT least(count(*) FILTER (WHERE payment_status='pending' AND paid_at IS NOT NULL),
+                         count(*) FILTER (WHERE paid_at IS NULL)) FROM payments$q$],
+        ['01', 'Lamp в конце названия и разные позиции Desk в названии', '2',
+         $q$SELECT least(count(*) FILTER (WHERE product_name LIKE '%Lamp'),
+                         count(DISTINCT product_name LIKE 'Desk%') FILTER (WHERE product_name LIKE '%Desk%'))
+            FROM products$q$],
+        ['01', 'концевой пробел у варианта меняет точный суффикс', '2',
+         $q$SELECT count(*) FROM product_variants WHERE size_label LIKE '% '$q$],
+        ['01', 'после очистки размера часть дюймовых вариантов исключает суффикс кода', '2',
+         $q$SELECT least(count(*) FILTER (WHERE variant_code LIKE '%-BLK'),
+                         count(*) FILTER (WHERE variant_code NOT LIKE '%-BLK'))
+            FROM product_variants WHERE btrim(size_label) LIKE '%-inch'$q$],
+        ['01', 'период со смещением +05 меняет состав марта с обеих сторон', '2',
+         $q$SELECT least(count(*) FILTER (WHERE created_at>='2024-02-29 19:00+00' AND created_at<'2024-03-01 00:00+00'),
+                         count(*) FILTER (WHERE created_at>='2024-03-31 19:00+00' AND created_at<'2024-04-01 00:00+00'))
+            FROM orders$q$],
+        ['01', 'заказы за микросекунду до 18:00 и точно в 19:00 UTC', '2',
+         $q$SELECT least(count(*) FILTER (WHERE created_at='2024-03-31 17:59:59.999999+00'),
+                         count(*) FILTER (WHERE created_at='2024-03-31 19:00+00')) FROM orders$q$],
+        ['01', 'срок скидки может закончиться, длиться или не иметь верхней границы', '2',
+         $q$SELECT least(count(*) FILTER (WHERE ends_at<='2024-04-01 00:00+00'),
+                         count(*) FILTER (WHERE ends_at>'2024-04-01 00:00+00'),
+                         count(*) FILTER (WHERE ends_at IS NULL)) FROM discounts$q$],
+        ['01', 'начало срока в точности на правой границе марта и бессрочные сроки до левой', '2',
+         $q$SELECT least(count(*) FILTER (WHERE starts_at='2024-04-01 00:00+00'),
+                         count(*) FILTER (WHERE starts_at<'2024-03-01 00:00+00' AND ends_at IS NULL))
+            FROM discounts$q$],
+        ['01', 'у равных цен архивный флаг разделяет строки', '2',
+         'SELECT count(*) FROM (SELECT price FROM products GROUP BY 1 HAVING count(DISTINCT is_archived)>1) t'],
+        ['01', 'при равном рейтинге дополнительный ключ меняет порядок', '2',
+         'SELECT count(*) FROM (SELECT rating FROM products GROUP BY 1 HAVING count(DISTINCT product_id)>1) t'],
+        ['01', 'отзывы с одинаковой полезностью различаются признаком покупки', '2',
+         'SELECT count(*) FROM (SELECT helpful_votes FROM product_reviews GROUP BY 1
+             HAVING count(DISTINCT is_verified_purchase)=2) t'],
+        ['01', 'у двух срезов по популярности строка за границей делит место с последней', '2',
+         'SELECT count(*) FROM (SELECT row_number() OVER w AS pos, helpful_votes,
+                    lead(helpful_votes) OVER w AS following FROM product_reviews
+                    WINDOW w AS (ORDER BY helpful_votes DESC,review_id)) t
+            WHERE pos IN (4,7) AND helpful_votes=following'],
+        ['01', 'в начале двух страниц заказов состав зависит от порядка при равном времени', '2',
+         'SELECT count(*) FROM (SELECT row_number() OVER w AS pos, created_at,
+                    lead(created_at) OVER w AS following FROM orders
+                    WINDOW w AS (ORDER BY created_at,order_id)) t
+            WHERE pos IN (4,18,21,30) AND created_at=following'],
+        ['01', 'как минимум две дополнительные строки при ничьей за третье место по убыванию цены', '2',
+         'SELECT count(*)-3 FROM (SELECT product_id FROM products WHERE NOT is_archived
+              ORDER BY price DESC FETCH FIRST 3 ROWS WITH TIES) t'],
+        ['01', 'цена на четвёртом и шестом местах по возрастанию требует сравнения дат', '2',
+         'SELECT count(*) FROM (SELECT row_number() OVER w AS pos, price, released_on,
+                    lead(price) OVER w AS following, lead(released_on) OVER w AS other_date
+             FROM products WHERE NOT is_archived
+             WINDOW w AS (ORDER BY price,released_on DESC NULLS LAST,product_id)) t
+             WHERE pos IN (4,6) AND price=following AND released_on>other_date'],
+        ['01', 'продолжение после цены 320 и ключа 10 включает равную цену и исключает архив', '2',
+         'SELECT least(count(*) FILTER (WHERE NOT is_archived AND price=320 AND product_id>10),
+                       count(*) FILTER (WHERE is_archived AND price<320)) FROM products'],
+        ['01', 'у правых границ в отзывах равенство голосов с разным и одинаковым флагом покупки', '2',
+         'SELECT count(*) FROM (SELECT row_number() OVER w AS pos, helpful_votes, is_verified_purchase,
+                    lead(helpful_votes) OVER w AS following, lead(is_verified_purchase) OVER w AS other_flag
+             FROM product_reviews WINDOW w AS (ORDER BY helpful_votes DESC,is_verified_purchase DESC,review_id)) t
+             WHERE helpful_votes=following AND ((pos=4 AND is_verified_purchase=other_flag)
+                                              OR (pos=7 AND is_verified_purchase<>other_flag))'],
+        ['01', 'несколько групп неосновных вариантов конкурируют по свободному остатку после отбора цвета', '2',
+         'SELECT count(*) FROM (SELECT product_id FROM product_variants WHERE color IS NOT NULL AND NOT is_default
+             GROUP BY 1 HAVING count(DISTINCT stock_qty-stock_reserved)>1) t'],
 
         -- Правила приоритета: ключ обязан принимать оба значения внутри группы,
         -- иначе перепутанное направление ORDER BY не меняет ответ.
@@ -109,7 +206,7 @@ DECLARE
         ['01', 'NULL как отдельная группа ключа: inventory_events.warehouse_code', '2',
          'SELECT count(*) FROM inventory_events WHERE warehouse_code IS NULL'],
 
-        -- Строгость выражения при NULL под DISTINCT (practice-02, задача 20).
+        -- Строгость выражения при NULL под DISTINCT (01.07, задача 20).
         -- Наивная конкатенация обнуляет всю метку, и все такие строки схлопываются
         -- в одну. Чтобы потеря была видна, строк без примечания нужно несколько,
         -- и они обязаны различаться статусом: иначе схлопывание в одну строку
@@ -120,7 +217,7 @@ DECLARE
          'SELECT count(*) FROM (SELECT order_status FROM order_status_history GROUP BY 1 HAVING count(*) > count(note) AND count(note) > 0) t'],
 
         -- Правило приоритета «больший quantity, при равенстве — больший order_id»
-        -- (practice-02, задача 8). Нужны обе половины правила: группы, где quantity
+        -- (01.07, задача 8). Нужны обе половины правила: группы, где quantity
         -- различает строки, и группы, где по нему ничья и работает уже tie-breaker.
         -- Без вторых перепутанное направление order_id ответа не изменит.
         ['01', 'приоритет quantity внутри товара в order_items', '2',
@@ -131,7 +228,7 @@ DECLARE
              WHERE quantity=(SELECT max(x.quantity) FROM order_items x WHERE x.product_id=oi.product_id)
              GROUP BY 1 HAVING (array_agg(created_at ORDER BY order_id DESC))[1] < max(created_at)) t'],
 
-        -- Построчное сравнение кортежей (practice-02, задача 17).
+        -- Построчное сравнение кортежей (01.07, задача 17).
         -- Каждая фиксированная пара после DISTINCT встречается максимум один раз.
         -- При неизвестном цвете наивное отрицание теряет только (NULL, NULL):
         -- для известного размера UNKNOWN AND FALSE даёт FALSE.
@@ -379,6 +476,16 @@ DECLARE
          'SELECT count(*) FROM (SELECT product_id FROM price_history GROUP BY 1 HAVING count(DISTINCT price)>1) t'],
         ['07', 'несколько разделов с ничьими по цене товара', '2',
          'SELECT count(*) FROM (SELECT category_id FROM products GROUP BY 1 HAVING count(*)>count(DISTINCT price)) t'],
+        ['07', 'журнал 07.03: в обе стороны есть и разрывы больше двух, и три момента в пределах двух единиц', '2',
+         $q$WITH e(t) AS (VALUES (1),(1),(3),(5),(5),(6),(2),(4),(10),(10),(14),(15),(16)),
+                 gaps AS (
+                    SELECT t, t-lag(t) OVER w AS prev_gap, t-lag(t,2) OVER w AS prev_span,
+                              lead(t) OVER w-t AS next_gap, lead(t,2) OVER w-t AS next_span
+                    FROM e GROUP BY t WINDOW w AS (ORDER BY t)
+                 )
+            SELECT least(count(*) FILTER (WHERE prev_gap>2), count(*) FILTER (WHERE next_gap>2),
+                         count(*) FILTER (WHERE prev_span<=2), count(*) FILTER (WHERE next_span<=2))
+            FROM gaps$q$],
         ['07', 'контрольный конкурс 07.02: на границе второго места различимы все три правила отбора', '2',
          $q$WITH scores(cat,id,rating) AS (VALUES
              (91,1,5),(91,2,5),(91,3,5),(91,4,4),

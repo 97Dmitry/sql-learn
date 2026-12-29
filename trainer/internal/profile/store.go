@@ -50,17 +50,23 @@ func Open(dir string, c *course.Catalog) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("профиль недоступен. Закройте вторую копию SQL Learn или выберите -data: %w", err)
 	}
-	s := &Store{path: filepath.Join(dir, "profile.json"), lock: lock, base: c, active: c}
-	if err := s.load(); err != nil {
+	s := &Store{path: filepath.Join(dir, "profile-v2.json"), lock: lock, base: c, active: c}
+	// Never overwrite the original file. An existing, unreadable v2 must
+	// fail closed instead of silently falling back to an older snapshot.
+	source, format := s.path, currentFormat
+	if _, err := os.Lstat(source); errors.Is(err, os.ErrNotExist) {
+		source, format = filepath.Join(dir, "profile.json"), 1
+	}
+	if err := s.load(source, format); err != nil {
 		lock.Close()
-		return nil, fmt.Errorf("%s: %w. Файл сохранён без изменений; для чистого профиля используйте -data с другим каталогом", s.path, err)
+		return nil, fmt.Errorf("%s: %w. Файл сохранён без изменений; для чистого профиля используйте -data с другим каталогом", source, err)
 	}
 	return s, nil
 }
 
-func (s *Store) load() error {
-	file, err := os.Open(s.path)
-	if errors.Is(err, os.ErrNotExist) {
+func (s *Store) load(source string, format int) error {
+	file, err := os.Open(source)
+	if format == 1 && errors.Is(err, os.ErrNotExist) {
 		s.value.Profile = NewProgress()
 		return nil
 	}
@@ -73,9 +79,10 @@ func (s *Store) load() error {
 		return err
 	}
 	if len(b) > SizeLimit || strictjson.Decode(bytes.NewReader(b), &s.value) != nil ||
-		s.value.Revision > maxRevision {
+		s.value.Revision > maxRevision || s.value.Profile.Format != format {
 		return ErrInvalid
 	}
+	s.value.Profile = s.value.Profile.upgrade()
 	s.active, err = s.base.Extend(s.value.Profile.Units)
 	if err != nil {
 		return err
@@ -102,14 +109,14 @@ func (s *Store) Material() (Snapshot, *course.Catalog) {
 
 // Save takes ownership of the patch's maps and slices on success. The new
 // snapshot becomes visible only after the atomic file replacement succeeds.
-func (s *Store) Save(d Patch) (uint64, error) {
+func (s *Store) Save(d Patch) (Snapshot, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if d.Revision != s.value.Revision {
-		return 0, ErrConflict
+		return Snapshot{}, ErrConflict
 	}
 	if d.Revision == maxRevision {
-		return 0, ErrInvalid // Never write a revision that load would reject.
+		return Snapshot{}, ErrInvalid // Never write a revision that load would reject.
 	}
 	next := Snapshot{d.Revision + 1, s.value.Profile.apply(d)}
 	active := s.active
@@ -117,23 +124,23 @@ func (s *Store) Save(d Patch) (uint64, error) {
 		var err error
 		active, err = s.base.Extend(next.Profile.Units)
 		if err != nil {
-			return 0, ErrInvalid
+			return Snapshot{}, ErrInvalid
 		}
 	}
 	if !next.Profile.valid(active) {
-		return 0, ErrInvalid
+		return Snapshot{}, ErrInvalid
 	}
 	raw, err := json.Marshal(next)
 	if err != nil {
-		return 0, err
+		return Snapshot{}, err
 	}
 	if len(raw) > SizeLimit {
-		return 0, ErrFull
+		return Snapshot{}, ErrFull
 	}
 	if err = platform.WritePrivate(s.path, raw); err != nil {
-		return 0, err
+		return Snapshot{}, err
 	}
 	s.value = next
 	s.active = active
-	return next.Revision, nil
+	return next, nil
 }

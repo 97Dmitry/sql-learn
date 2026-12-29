@@ -20,92 +20,95 @@
 
 | Тема | Статус | Где |
 | --- | --- | --- |
-| `SELECT` как слой конструирования результата | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md) |
-| Подпись: `concat_ws`, вывод даты при `DateStyle`, разделители | введено | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#формат-подписи-и-части-строки) |
-| Выражения в `SELECT`, арифметика, конкатенация | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#в-select-можно-и-нужно-делать-больше) |
-| `CASE` (searched и simple), производные признаки | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#условные-значения-case) |
-| `CASE`: порядок веток, неявный `ELSE NULL`, `NULL` в simple `CASE` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#logical-model) |
-| `NULL` в вычисляемых выражениях, строгость `||` и арифметики, `concat()` vs `||` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#null-в-вычисляемых-выражениях) |
-| Alias и правила видимости | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#advanced-note-alias-visibility) |
-| Контракт результата: поля, кардинальность, порядок | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/10-result-contract.md) |
-| Канонический каркас запроса | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/01-query-skeleton.md) |
-| Логическая модель обработки запроса | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/02-logical-model.md) · [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#logical-model) |
+| `SELECT` как слой конструирования результата | разобрано | [01.01](module-01/lesson-01-select-core/lecture/03-select-expressions.md) |
+| Подпись: `concat_ws`, вывод даты при `DateStyle`, разделители | введено | [01.01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#формат-подписи-и-части-строки) |
+| Выражения в `SELECT`, арифметика, конкатенация | разобрано | [01.01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#в-select-можно-и-нужно-делать-больше) |
+| `CASE` (searched и simple), производные признаки | разобрано | [01.01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#условные-значения-case) |
+| `CASE`: порядок веток, неявный `ELSE NULL`, `NULL` в simple `CASE` | разобрано | [01.01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#logical-model) |
+| `NULL` в вычисляемых выражениях, строгость `||` и арифметики, `concat()` vs `||` | разобрано | [01.01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#null-в-вычисляемых-выражениях) |
+| Alias и правила видимости | разобрано | [01.01](module-01/lesson-01-select-core/lecture/03-select-expressions.md#advanced-note-видимость-псевдонимов) |
+| Контракт результата: поля, кардинальность, порядок | разобрано | [01.01](module-01/lesson-01-select-core/lecture/05-result-contract.md) |
+| Канонический каркас запроса | разобрано | [01.01](module-01/lesson-01-select-core/lecture/01-query-skeleton.md) |
+| Логическая модель обработки запроса | разобрано | [01.01](module-01/lesson-01-select-core/lecture/02-logical-model.md) · [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#logical-model) |
 
 ## Фильтрация
 
 | Тема | Статус | Где |
 | --- | --- | --- |
-| `WHERE` и трехзначная логика | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/04-where-and-null.md) |
-| `NULL`, `IS NULL`, `IS NOT NULL` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/04-where-and-null.md#пример-с-null) |
-| `NULL` при удалении дубликатов | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md#distinct-и-null) |
-| Булевы поля в условиях | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/04-where-and-null.md#булевы-поля) |
-| `AND`, `OR`, `NOT` и приоритет операторов | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/04-where-and-null.md#составные-условия-and-or-not) |
-| Скобки вокруг `OR`-группы в составном предикате | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/04-where-and-null.md#практическое-правило-скобки-вокруг-or-группы) |
-| Таблицы истинности `AND` / `OR` с `UNKNOWN` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/04-where-and-null.md#трехзначная-логика-в-составных-условиях) |
-| `NOT` над `UNKNOWN`; `<>` не включает `NULL` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/04-where-and-null.md#not-и-null) |
-| `LIKE`, `ILIKE`, чувствительность к регистру | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/05-text-matching.md) |
-| Экранирование `%` и `_`, символ по умолчанию, клауза `ESCAPE` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/05-text-matching.md#экранирование--и-_) |
-| `BETWEEN` и включение границ | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/06-ranges.md) |
-| Порядок границ `BETWEEN`, пустой результат при перестановке, `BETWEEN SYMMETRIC` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/06-ranges.md#перевернутые-границы-between-их-не-сортирует) |
-| `NOT BETWEEN` и его поведение при `NULL` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/06-ranges.md#not-between-и-null) |
-| `NULL` в границе, `FALSE AND UNKNOWN` | разобрано | [01.01](module-01/lesson-01-select-core/lecture/06-ranges.md#not-between-и-null) |
-| `LIKE` и недетерминированная collation в PostgreSQL 18 | упомянуто | [01.01](module-01/lesson-01-select-core/lecture/05-text-matching.md#advanced-notes) |
-| `FETCH NEXT`, порядок отбора и порядок показа при ничьей | разобрано | [01.01](module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#практическое-правило) |
-| Полуинтервалы для `timestamp` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/06-ranges.md#где-лучше-писать-явные-границы) |
-| Граница из `date` по `timestamptz` зависит от часового пояса сессии | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/06-ranges.md#оговорка-граница-из-date-зависит-от-часового-пояса-сессии) |
+| `WHERE` и трехзначная логика, `IS UNKNOWN`, `IS NOT TRUE` | разобрано | [01.02](module-01/lesson-02-where-null/lecture/01-where-and-null.md) |
+| `NULL`, `IS NULL`, `IS NOT NULL` | разобрано | [01.02](module-01/lesson-02-where-null/lecture/01-where-and-null.md#пример-с-null) |
+| `NULL` при удалении дубликатов | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md#distinct-и-null) |
+| Булевы поля в условиях | разобрано | [01.02](module-01/lesson-02-where-null/lecture/01-where-and-null.md#булевы-поля) |
+| `AND`, `OR`, `NOT` и приоритет операторов | разобрано | [01.02](module-01/lesson-02-where-null/lecture/02-compound.md#составные-условия-and-or-not) |
+| Скобки вокруг `OR`-группы в составном предикате | разобрано | [01.02](module-01/lesson-02-where-null/lecture/02-compound.md#практическое-правило-скобки-вокруг-or-группы) |
+| Таблицы истинности `AND` / `OR` с `UNKNOWN` | разобрано | [01.02](module-01/lesson-02-where-null/lecture/02-compound.md#трехзначная-логика-в-составных-условиях) |
+| `NOT` над `UNKNOWN`; `<>` не включает `NULL` | разобрано | [01.02](module-01/lesson-02-where-null/lecture/02-compound.md#not-и-null) |
+| `LIKE`, `ILIKE`, чувствительность к регистру | разобрано | [01.03](module-01/lesson-03-text-patterns/lecture/01-matching.md) |
+| Экранирование `%` и `_`, символ по умолчанию, клауза `ESCAPE` | разобрано | [01.03](module-01/lesson-03-text-patterns/lecture/02-escape.md#экранирование--и-_) |
+| `BETWEEN` и включение границ | разобрано | [01.04](module-01/lesson-04-ranges/lecture/01-bounds.md) |
+| Порядок границ `BETWEEN`, пустой результат при перестановке, `BETWEEN SYMMETRIC` | разобрано | [01.04](module-01/lesson-04-ranges/lecture/01-bounds.md#перевернутые-границы-between-их-не-сортирует) |
+| `NOT BETWEEN` и его поведение при `NULL` | разобрано | [01.04](module-01/lesson-04-ranges/lecture/01-bounds.md#not-between-и-null) |
+| `NULL` в границе, `FALSE AND UNKNOWN` | разобрано | [01.04](module-01/lesson-04-ranges/lecture/01-bounds.md#not-between-и-null) |
+| `LIKE` и недетерминированная collation в PostgreSQL 18 | упомянуто | [01.03](module-01/lesson-03-text-patterns/lecture/02-escape.md#advanced-notes) |
+| `FETCH NEXT`, порядок отбора и порядок показа при ничьей | разобрано | [01.06](module-01/lesson-06-pagination/lecture/02-with-ties.md#практическое-правило) |
+| Полуинтервалы для `timestamp` | разобрано | [01.04](module-01/lesson-04-ranges/lecture/02-periods.md#где-лучше-писать-явные-границы) |
+| Пересечение периодов, касание, пустой полуинтервал и срок без ограничения | разобрано | [01.04](module-01/lesson-04-ranges/lecture/02-periods.md#когда-два-периода-пересекаются) |
+| Граница из `date` по `timestamptz` зависит от часового пояса сессии | разобрано | [01.04](module-01/lesson-04-ranges/lecture/02-periods.md#оговорка-граница-из-date-зависит-от-часового-пояса-сессии) |
 
 ## Сортировка и ограничение результата
 
 | Тема | Статус | Где |
 | --- | --- | --- |
-| `ORDER BY`, многоключевая сортировка | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md) |
-| Порядок значений внутри типа при сортировке (`FALSE < TRUE`, даты, collation текста) | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#порядок-значений-внутри-типа) |
-| `NULLS FIRST` / `NULLS LAST` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#куда-попадает-null-при-сортировке) |
-| Умолчания размещения `NULL`: `ASC` = `NULLS LAST`, `DESC` = `NULLS FIRST` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#куда-попадает-null-при-сортировке) |
-| Детерминизм и tie-breaker | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#детерминированный-top-n) |
-| `FETCH FIRST ... WITH TIES` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#advanced-note-tie-breaker-уничтожает-with-ties) |
-| Несовместимость tie-breaker и `WITH TIES` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#advanced-note-tie-breaker-уничтожает-with-ties) |
-| `LIMIT`, `OFFSET`, `FETCH FIRST ... ROWS ONLY` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/08-limit-fetch-offset.md) |
+| `ORDER BY`, многоключевая сортировка | разобрано | [01.05](module-01/lesson-05-ordering/lecture/01-order-by.md) |
+| Имя результата или входной столбец, порядковый номер и `COLLATE "C"` | разобрано | [01.05](module-01/lesson-05-ordering/lecture/02-sort-expressions.md) |
+| Неполная страница, продолжение по ключу, сдвиг `OFFSET` при изменении данных | разобрано | [01.06](module-01/lesson-06-pagination/lecture/03-pages.md) |
+| Порядок значений внутри типа при сортировке (`FALSE < TRUE`, даты, collation текста) | разобрано | [01.05](module-01/lesson-05-ordering/lecture/01-order-by.md#порядок-значений-внутри-типа) |
+| `NULLS FIRST` / `NULLS LAST` | разобрано | [01.05](module-01/lesson-05-ordering/lecture/01-order-by.md#куда-попадает-null-при-сортировке) |
+| Умолчания размещения `NULL`: `ASC` = `NULLS LAST`, `DESC` = `NULLS FIRST` | разобрано | [01.05](module-01/lesson-05-ordering/lecture/01-order-by.md#куда-попадает-null-при-сортировке) |
+| Детерминизм и tie-breaker | разобрано | [01.06](module-01/lesson-06-pagination/lecture/02-with-ties.md#детерминированный-top-n) |
+| `FETCH FIRST ... WITH TIES` | разобрано | [01.06](module-01/lesson-06-pagination/lecture/02-with-ties.md#advanced-note-tie-breaker-уничтожает-with-ties) |
+| Как дополнительный ключ меняет группу `WITH TIES` | разобрано | [01.06](module-01/lesson-06-pagination/lecture/02-with-ties.md#advanced-note-tie-breaker-уничтожает-with-ties) |
+| `LIMIT`, `OFFSET`, `FETCH FIRST ... ROWS ONLY` | разобрано | [01.06](module-01/lesson-06-pagination/lecture/01-limit-fetch.md) |
 
 ## Дубликаты
 
 | Тема | Статус | Где |
 | --- | --- | --- |
-| Что считается дубликатом результата | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#definitions) |
-| Ключ дедупликации = весь `SELECT`-список | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#ключ-дедупликации-весь-select-список) |
-| Повтор той же колонки в `SELECT DISTINCT` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#повтор-той-же-колонки-ключ-не-расширяет) |
-| Репрезентативная строка на группу | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#репрезентативная-строка) |
-| `DISTINCT`: синтаксис и whole-row semantics | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md) |
-| `SELECT ALL` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md#syntax-and-forms) |
-| `DISTINCT` на выражениях | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md#distinct-на-выражениях) |
-| Ограничение `ORDER BY` для plain `DISTINCT` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md#order-by-при-plain-distinct) |
-| `DISTINCT` не гарантирует порядок вывода | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md#distinct-не-сортирует) |
-| `DISTINCT` вместе с `LIMIT`; когда tie-breaker не нужен | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md#distinct-и-limit) |
-| Дедупликация сравнивает по равенству типа (`25.50` = `25.5`) | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md#сравнение-идет-по-равенству-типа-а-не-по-внешнему-виду) |
-| `DISTINCT` — модификатор строки, а не функция | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md#distinct-не-является-функцией) |
-| `DISTINCT ON` (PostgreSQL-specific) | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md) |
-| Модель выполнения `DISTINCT ON` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#logical-model) |
-| Правило левого префикса `ORDER BY` для `DISTINCT ON` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#правило-левого-префикса-order-by) |
-| Направление сортировки в левом префиксе `DISTINCT ON` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#правило-про-выражения-а-не-про-направление) |
-| Итоговая сортировка результата `DISTINCT ON` требует подзапроса | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#следствие-итоговая-сортировка-не-свободна) |
-| Tie-breaker и детерминизм в `DISTINCT ON` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#tie-breaker-и-детерминизм) |
-| `NULL` в `ORDER BY` при `DISTINCT ON` определяет выжившую строку | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#null-в-order-by-определяет-состав-ответа) |
-| `NULL`-значения ключа `DISTINCT ON` как одна группа | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/04-is-distinct-from.md#связь-с-дедупликацией) |
-| Ключ `DISTINCT ON` вне `SELECT`-списка и в виде выражения | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#advanced-notes) |
-| `DISTINCT ON` без `ORDER BY` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#distinct-on-без-order-by) |
-| `DISTINCT ON` против `LIMIT 1` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#почему-не-limit-1) |
-| `IS DISTINCT FROM` / `IS NOT DISTINCT FROM` | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/04-is-distinct-from.md) |
-| Отрицание, сохраняющее `NULL`-группу | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/04-is-distinct-from.md#отрицание-которое-сохраняет-null-группу) |
-| `NOT IN` со скрытым `NULL` в списке | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/04-is-distinct-from.md#not-in-со-скрытым-null) |
-| Выбор между `DISTINCT`, `DISTINCT ON` и группировкой | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/05-when-not-to-use.md#выбор-конструкции) |
+| Что считается дубликатом результата | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#definitions) |
+| Ключ дедупликации = весь `SELECT`-список | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#ключ-дедупликации-весь-select-список) |
+| Повтор той же колонки в `SELECT DISTINCT` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#повтор-той-же-колонки-ключ-не-расширяет) |
+| Репрезентативная строка на группу | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/01-duplicates-and-projection.md#репрезентативная-строка) |
+| `DISTINCT`: синтаксис и whole-row semantics | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md) |
+| `SELECT ALL` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md#syntax-and-forms) |
+| `DISTINCT` на выражениях | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md#distinct-на-выражениях) |
+| Ограничение `ORDER BY` для plain `DISTINCT` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md#order-by-при-plain-distinct) |
+| `DISTINCT` не гарантирует порядок вывода | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md#distinct-не-сортирует) |
+| `DISTINCT` вместе с `LIMIT`; когда tie-breaker не нужен | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md#distinct-и-limit) |
+| Дедупликация сравнивает по равенству типа (`25.50` = `25.5`) | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md#сравнение-идет-по-равенству-типа-а-не-по-внешнему-виду) |
+| `DISTINCT` — модификатор строки, а не функция | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md#distinct-не-является-функцией) |
+| `DISTINCT ON` (PostgreSQL-specific) | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md) |
+| Модель выполнения `DISTINCT ON` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#logical-model) |
+| Правило левого префикса `ORDER BY` для `DISTINCT ON` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#правило-левого-префикса-order-by) |
+| Направление сортировки в левом префиксе `DISTINCT ON` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#правило-про-выражения-а-не-про-направление) |
+| Независимая сортировка результата `DISTINCT ON` во внешнем запросе | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#следствие-итоговая-сортировка-не-свободна) |
+| Tie-breaker и детерминизм в `DISTINCT ON` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#tie-breaker-и-детерминизм) |
+| `NULL` в `ORDER BY` при `DISTINCT ON` определяет выжившую строку | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#null-в-order-by-определяет-состав-ответа) |
+| `NULL`-значения ключа `DISTINCT ON` как одна группа | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/04-is-distinct-from.md#связь-с-дедупликацией) |
+| Ключ `DISTINCT ON` вне `SELECT`-списка и в виде выражения | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#advanced-notes) |
+| `DISTINCT ON` без `ORDER BY` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#distinct-on-без-order-by) |
+| `DISTINCT ON` против `LIMIT 1` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#почему-не-limit-1) |
+| `IS DISTINCT FROM` / `IS NOT DISTINCT FROM` | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/04-is-distinct-from.md) |
+| Отрицание, сохраняющее `NULL`-группу | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/04-is-distinct-from.md#отрицание-которое-сохраняет-null-группу) |
+| `NOT IN` со скрытым `NULL` в списке | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/04-is-distinct-from.md#not-in-со-скрытым-null) |
+| Выбор между `DISTINCT`, `DISTINCT ON` и группировкой | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/05-when-not-to-use.md#выбор-конструкции) |
 
 ## Инженерная дисциплина
 
 | Тема | Статус | Где |
 | --- | --- | --- |
-| Самодостаточность SQL-файла, `search_path` | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/09-sql-file-discipline.md) |
-| Скрытые ловушки и антипаттерны выборки | разобрано | [урок 01](module-01/lesson-01-select-core/lecture/11-pitfalls-and-antipatterns.md) |
-| Антипаттерны дедупликации | разобрано | [урок 02](module-01/lesson-02-distinct-and-duplicates/lecture/05-when-not-to-use.md#counterexamples-and-anti-patterns) |
+| Самодостаточность SQL-файла, `search_path` | разобрано | [01.01](module-01/lesson-01-select-core/lecture/04-sql-file-discipline.md) |
+| Скрытые ловушки и антипаттерны выборки | разобрано | [01.01](module-01/lesson-01-select-core/lecture/06-pitfalls.md) |
+| Антипаттерны дедупликации | разобрано | [01.07](module-01/lesson-07-distinct-and-duplicates/lecture/05-when-not-to-use.md#counterexamples-and-anti-patterns) |
 
 ## 02. Типы данных и выражения
 
@@ -214,6 +217,7 @@
 - [07.02 · Ровно столько строк или все победители](module-07/lesson-02-ranking/lecture/01-peers.md) — `row_number`, `rank`, `dense_rank`
 - [07.02 · Позиция в распределении и корзины](module-07/lesson-02-ranking/lecture/02-distribution.md) — `ntile`, `percent_rank`, `cume_dist`
 - [07.03 · Три единицы отсчета](module-07/lesson-03-frames/lecture/01-units.md) — `ROWS`, `GROUPS`, `RANGE`
+- [07.03 · Когда разные границы дают один ответ](module-07/lesson-03-frames/lecture/01-units.md#когда-разные-границы-дают-один-ответ) — плотные серии и разрывы между группами
 - [07.03 · Накопление списка](module-07/lesson-03-frames/lecture/01-units.md#список-с-начала-истории) — `array_agg` и `OVER`
 - [07.03 · Кого исключить после выбора границ](module-07/lesson-03-frames/lecture/02-exclusions.md) — `EXCLUDE`
 - [07.04 · Смещение относительно текущей позиции](module-07/lesson-04-navigation/lecture/01-offsets.md) — `lag`, `lead`

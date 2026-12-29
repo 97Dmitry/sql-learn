@@ -39,9 +39,9 @@ assert.deepEqual(project.map(k => parts[k].length),[1,4,4,2,1,1])
 const active = [...Object.keys(checks),...Object.keys(parts)]
 assert.equal(new Set(active).size,active.length)
 assert.deepEqual([...new Set(active.map(k => k.slice(0,8)))].sort(), Object.keys(practices).sort())
-assert.equal(Object.keys(practices).length,45)
-assert.equal(Object.keys(checks).length,445)
-assert.equal(Object.keys(parts).length,100)
+assert.equal(Object.keys(practices).length,49)
+assert.equal(Object.keys(checks).length,484)
+assert.equal(Object.keys(parts).length,105)
 const coverage = {}
 for (const id of active) {
   const count = coverage[id.slice(0,2)] ??= [0,0]
@@ -49,15 +49,39 @@ for (const id of active) {
   count[1] += parts[id]?.length ?? 1
 }
 assert.deepEqual(coverage, {
-  '01':[70,71], '02':[99,108], '03':[66,70], '04':[81,96],
+  '01':[114,120], '02':[99,108], '03':[66,70], '04':[81,96],
   '05':[83,95], '06':[57,69], '07':[83,98], '15':[6,13],
 })
-assert.deepEqual(checks['01.01.02.14'].keys,[2])
-assert.equal(checks['01.02.02.09'].bags.length,80)
+assert.deepEqual(checks['01.05.01.03'].keys,[1])
+assert.equal(checks['01.07.01.09'].bags.length,80)
 assert.equal(parts['03.04.01.05'][0].orders.length,4)
 assert.equal(checks['07.02.01.07'].orders.length,4)
-assert.equal(parts['01.01.02.11'].length,2)
-assert.ok(!active.includes('01.02.02.16'))
+const frames = ['02','03','08'].map(n => checks[`07.03.01.${n}`])
+assert.ok(frames.every(rule => rule.count === 13))
+assert.equal(new Set(frames.flatMap(rule => rule.bags)).size,3)
+for (let lesson=1;lesson<=6;lesson++) {
+  const practice = `01.0${lesson}.01.`
+  assert.equal(active.filter(id => id.startsWith(practice)).length,16)
+  assert.equal(parts[practice+'16'].length,2)
+}
+assert.ok(!active.includes('01.07.01.16') && !active.includes('01.07.01.20'))
+// New foundation tasks must exercise distinct results on the course data.
+// A single task can explicitly compare two orderings of the same rows.
+const foundations = new Map()
+for (const id of active.filter(id => id.startsWith('01.'))) {
+  for (const output of parts[id] ?? [checks[id]]) {
+    if (!output.count) continue
+    for (const hash of output.bags) {
+      const previous = foundations.get(hash)
+      assert.ok(!previous || previous === id, `Совпали строки заданий ${previous} и ${id}`)
+      foundations.set(hash,id)
+    }
+  }
+}
+const [byOutput,byInput] = parts['01.05.01.16']
+assert.deepEqual(byInput.bags,byOutput.bags)
+assert.deepEqual([byOutput.keys,byInput.keys],[[0],[0]])
+assert.notDeepEqual(byInput.orders,byOutput.orders)
 const sample = [['a','10.00'],['b','8.00']]
 const report = {columns:['code','net'],count:2,bags:[bag(sample)]}
 const section = rows => ({rows,count:rows.length,columns:report.columns.map(name => ({name}))})

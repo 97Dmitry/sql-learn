@@ -1,6 +1,6 @@
 # Справка: форма запроса
 
-[Синтаксический каркас `SELECT`](../module-01/lesson-01-select-core/lecture/01-query-skeleton.md) · [Требования к сдаче](../module-01/lesson-01-select-core/lecture/09-sql-file-discipline.md)
+[Синтаксический каркас `SELECT`](../module-01/lesson-01-select-core/lecture/01-query-skeleton.md) · [Требования к сдаче](../module-01/lesson-01-select-core/lecture/04-sql-file-discipline.md)
 
 Быстрый lookup по каркасу `SELECT`, порядку обработки и видимости имен.
 
@@ -38,7 +38,7 @@ FROM -> WHERE -> SELECT -> DISTINCT -> ORDER BY -> LIMIT
 
 ```text
 WITH -> FROM -> WHERE -> GROUP BY -> HAVING -> окна -> SELECT -> DISTINCT
-     -> UNION/INTERSECT/EXCEPT -> ORDER BY -> LIMIT/OFFSET/FETCH
+     -> UNION/INTERSECT/EXCEPT -> ORDER BY -> OFFSET -> LIMIT или FETCH
 ```
 
 Это логическая модель, а не план выполнения: планировщик волен переставлять шаги, пока результат совпадает.
@@ -58,12 +58,12 @@ WITH -> FROM -> WHERE -> GROUP BY -> HAVING -> окна -> SELECT -> DISTINCT
 | Где | Виден |
 | --- | --- |
 | `WHERE` | нет |
-| `ORDER BY` | да |
+| `ORDER BY` | да, отдельным именем, вне выражения |
 | другое выражение того же `SELECT` | нет |
 
 Обход: повторить выражение целиком либо вынести в подзапрос (модуль 05).
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/03-select-expressions.md#advanced-note-alias-visibility)
+→ [разбор](../module-01/lesson-01-select-core/lecture/03-select-expressions.md#advanced-note-видимость-псевдонимов)
 
 ## Дисциплина SELECT-списка
 - Выбирать только нужные поля; `SELECT *` в учебных заданиях запрещен по умолчанию.
@@ -71,7 +71,7 @@ WITH -> FROM -> WHERE -> GROUP BY -> HAVING -> окна -> SELECT -> DISTINCT
 - Результат строится для человека или отчета, а не выгружается сырым.
 - Состав, порядок колонок и сортировка — часть контракта результата, а не оформление.
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/03-select-expressions.md#что-считается-хорошей-дисциплиной-select) · [контракт результата](../module-01/lesson-01-select-core/lecture/10-result-contract.md)
+→ [разбор](../module-01/lesson-01-select-core/lecture/03-select-expressions.md#что-считается-хорошей-дисциплиной-select) · [контракт результата](../module-01/lesson-01-select-core/lecture/05-result-contract.md)
 
 ## CASE
 ```sql
@@ -91,4 +91,4 @@ CASE expression WHEN value THEN value [...] [ELSE value] END -- simple
 - `SET search_path` задается в файле явно, а не кликом в pgAdmin.
 - Каждый запрос отделяется комментарием с номером задачи.
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/09-sql-file-discipline.md#самодостаточность)
+→ [разбор](../module-01/lesson-01-select-core/lecture/04-sql-file-discipline.md#самодостаточность)

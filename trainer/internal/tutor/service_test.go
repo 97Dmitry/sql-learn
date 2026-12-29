@@ -56,7 +56,7 @@ func checkPracticeInstructions(t *testing.T, request llm.Request) {
 
 func TestValidationBeforeDisclosure(t *testing.T) {
 	service, store, model := setup(t)
-	rev, err := store.Save(profile.Patch{Current: taskID})
+	saved, err := store.Save(profile.Patch{Current: taskID})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestValidationBeforeDisclosure(t *testing.T) {
 	if _, err := service.GenerateLesson(t.Context(), q); err != profile.ErrConflict {
 		t.Fatalf("stale lesson: %v", err)
 	}
-	s.Revision, s.ID = rev, "01.01.01"
+	s.Revision, s.ID = saved.Revision, "01.01.01"
 	if _, err := service.Review(t.Context(), s); err != course.ErrAnswers {
 		t.Fatalf("incomplete practice: %v", err)
 	}
@@ -84,13 +84,13 @@ func TestValidationBeforeDisclosure(t *testing.T) {
 func TestReviewUsesCourseAndOnlySelectedAnswers(t *testing.T) {
 	service, store, model := setup(t)
 	const other = "01.01.01.02"
-	rev, err := store.Save(profile.Patch{Tasks: map[string]*profile.Work{
+	saved, err := store.Save(profile.Patch{Tasks: map[string]*profile.Work{
 		other: {Code: "unrelated-draft", History: []profile.Version{}},
 	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := tutor.Submission{Revision: rev, ID: taskID, Answers: map[string]string{taskID: "SELECT 12"}}
+	s := tutor.Submission{Revision: saved.Revision, ID: taskID, Answers: map[string]string{taskID: "SELECT 12"}}
 	model.text = `{"feedback":"Отзыв","next":"Чтение","scores":[],"blockers":[],
 		"items":[{"id":"01.01.01.01","status":"ok","note":"Верно"}]}`
 	got, err := service.Review(t.Context(), s)
@@ -114,7 +114,7 @@ func TestReviewUsesCourseAndOnlySelectedAnswers(t *testing.T) {
 			t.Fatalf("unexpected verdict: %v", err)
 		}
 	}
-	if store.Read().Revision != rev {
+	if store.Read().Revision != saved.Revision {
 		t.Fatal("review committed a profile change")
 	}
 }

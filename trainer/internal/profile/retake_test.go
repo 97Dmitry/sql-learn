@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"encoding/json"
 	"testing"
 
 	"sqllearn/trainer/internal/course"
@@ -22,6 +23,24 @@ func TestRetakeHistoryMustMatchOriginal(t *testing.T) {
 	if err != nil || !p.valid(active) {
 		t.Fatal("linked attempt should survive after five newer attempts", err)
 	}
+	t.Run("detach only the obsolete parent on upgrade", func(t *testing.T) {
+		old := p
+		old.Format = 1
+		old.Current = "P01.01.02"
+		raw, err := json.Marshal(old)
+		if err != nil {
+			t.Fatal(err)
+		}
+		next := old.upgrade()
+		catalog, err := c.Extend(next.Units)
+		if err != nil || !next.valid(catalog) || next.Current != old.Current || len(next.Practices) != 0 ||
+			next.Units[0].Kind != "lesson" || len(next.Units[0].Content.Tasks) != 12 {
+			t.Fatal("lost personal work or kept an obsolete reference", err)
+		}
+		if after, err := json.Marshal(old); err != nil || string(raw) != string(after) {
+			t.Fatal("upgrade mutated its source", err)
+		}
+	})
 	for _, modify := range []func(*course.Unit){
 		func(v *course.Unit) { v.AttemptAt = 2 },
 		func(v *course.Unit) { v.AttemptAt = 100 },

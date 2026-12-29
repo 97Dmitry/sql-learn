@@ -2,6 +2,7 @@ package profile
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -25,8 +26,8 @@ func TestProfilePersistence(t *testing.T) {
 	old := db.Read()
 	data := Patch{Current: "01.01.01.01", Read: map[string]bool{"lesson.md": true},
 		Tasks: map[string]*Work{"01.01.01.01": {Code: "-- ответ по-русски", History: []Version{{Kind: "save", Code: "SELECT 1"}}}}}
-	if rev, err := db.Save(data); err != nil || rev != 1 {
-		t.Fatal(rev, err)
+	if saved, err := db.Save(data); err != nil || saved.Revision != 1 {
+		t.Fatal(saved.Revision, err)
 	}
 	if len(old.Profile.Tasks) != 0 || len(old.Profile.Read) != 0 {
 		t.Fatal("read snapshot was mutated")
@@ -133,6 +134,62 @@ func TestCompletionCountsValidation(t *testing.T) {
 	}
 }
 
+func TestUpgradeWritesOnlyTheNewProfile(t *testing.T) {
+	dir, c := t.TempDir(), testkit.Catalog(t)
+	legacy := filepath.Join(dir, "profile.json")
+	p := NewProgress()
+	p.Format, p.Current = 1, "01.01.01.01"
+	p.Tasks[p.Current] = Work{Code: "old", Done: true, History: []Version{}}
+	p.Tasks["warmup"] = Work{Code: "warm", History: []Version{}}
+	p.Read["course/module-01/lesson-01-select-core/summary.md"] = true
+	p.Read["lesson.md"] = true
+	p.Settings.CompletionCounts = map[string]uint32{"keyword:select": 5}
+	raw, err := json.Marshal(Snapshot{Revision: 8, Profile: p})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacy, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := Open(dir, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := store.Read()
+	if got.Revision != 8 || got.Profile.Format != 2 || got.Profile.Current != "warmup" ||
+		len(got.Profile.Read) != 1 || !got.Profile.Read["lesson.md"] || got.Profile.Settings.CompletionCounts["keyword:select"] != 5 ||
+		len(got.Profile.Tasks) != 1 || got.Profile.Tasks["warmup"].Code != "warm" {
+		t.Fatal("wrong migrated snapshot")
+	}
+	if _, err := os.Stat(store.Path()); !os.IsNotExist(err) {
+		t.Fatal("premature write", err)
+	}
+	if _, err := store.Save(Patch{Revision: 8, Current: p.Current, Tasks: map[string]*Work{
+		p.Current: {Code: "new", History: []Version{}},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	store.Close()
+	reopened, err := Open(dir, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restarted := reopened.Read()
+	reopened.Close()
+	if restarted.Revision != 9 || restarted.Profile.Tasks[p.Current].Code != "new" {
+		t.Fatal("new profile ignored after restart")
+	}
+	if err := os.WriteFile(store.Path(), raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Open(dir, c); !errors.Is(err, ErrInvalid) {
+		t.Fatal("unexpected format in v2 file must not fall back to v1", err)
+	}
+	if data, err := os.ReadFile(legacy); err != nil || !bytes.Equal(raw, data) {
+		t.Fatal("legacy profile overwritten", err)
+	}
+}
+
 func TestCorruptProfileNeverOverwritten(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "profile.json")
@@ -178,8 +235,8 @@ func TestFailedReplacePreservesRevisionAndCatalog(t *testing.T) {
 	if err := os.Remove(store.Path()); err != nil {
 		t.Fatal(err)
 	}
-	if rev, err := store.Save(change); err != nil || rev != 1 {
-		t.Fatalf("retry with the original revision: rev=%d err=%v", rev, err)
+	if saved, err := store.Save(change); err != nil || saved.Revision != 1 {
+		t.Fatalf("retry with the original revision: rev=%d err=%v", saved.Revision, err)
 	}
 }
 

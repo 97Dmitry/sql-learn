@@ -17,7 +17,7 @@ export type Version = {
 export type Assessment = {at: number; review: Verdict; answers: Record<string, string>}
 export type Work = {code: string; star: boolean; done: boolean; updated: number; history: Version[]}
 export type Profile = {
-  format: 1; current: string; settings: Settings; read: Record<string, boolean>
+  format: 1 | 2; current: string; settings: Settings; read: Record<string, boolean>
   tasks: Record<string, Work>; practices: Record<string, Assessment[]>
   units?: Unit[]
 }
