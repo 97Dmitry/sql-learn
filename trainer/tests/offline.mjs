@@ -2,7 +2,10 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
+import {spawnSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {discrepancy} from '../src/entities/course/model/offline.ts'
+import {limitRows} from '../src/shared/sql/index.ts'
 
 const fingerprint = data => createHash('sha256').update(JSON.stringify(data)).digest('hex')
 const bag = rows => fingerprint(rows.map(r => JSON.stringify(r)).sort())
@@ -11,8 +14,8 @@ const a = ['x','12.5',null]
 const b = ['y','12.5','']
 const c = ['z','9999999999999999999999.9','☃']
 const rule = {
-  columns, count: 4, bags: [bag([a,a,b,c]), bag([a,b,b,c])], keys: [1],
-  order: fingerprint([a,a,b,c].map(r => [r[1]])),
+  columns, count: 4, bags: [bag([a,a,b,c]), bag([a,b,b,c])], keys: [1], decimal: [1],
+  orders: [fingerprint([a,a,b,c].map(r => [r[1]]))],
 }
 const grid = rows => ({rows, count: rows.length, columns: columns.map(name => ({name}))})
 for (const rows of [[a,a,b,c],[b,a,b,c],[b,a,['x','12.500',null],c]]) {
@@ -25,15 +28,73 @@ assert.match(await discrepancy(rule,grid([a,a,b,c,c])), /больше/)
 assert.match(await discrepancy(rule,grid([a,a,['y','12.5',null],c])), /значения/)
 assert.match(await discrepancy(rule,grid([a,a,b,['z','9999999999999999999999.8','☃']])), /значения/)
 assert.match(await discrepancy(rule,{...grid([a,a,b,c]),clipped:true}), /сокращён/)
+assert.match(await discrepancy(rule,{...grid([a,a,b]),count:4}), /сокращён/)
+assert.match(await discrepancy(rule,grid([a,a,b,c.slice(0,2)])), /сокращён/)
+assert.match(await discrepancy({...rule,decimal:undefined},grid([a,a,['y','12.50',''],c])), /значения/)
 assert.match(await discrepancy(rule,{...grid([a,a,b,c]),columns:columns.toReversed().map(name=>({name}))}), /Столбец/)
-const {checks,parts} = JSON.parse(await readFile(new URL('../offline.json',import.meta.url),'utf8'))
-assert.equal(Object.keys(checks).length,46)
-assert.deepEqual(Object.keys(parts).sort(),[1,2,3,4,5,6].map(n => `15.08.01.0${n}`))
-assert.deepEqual(Object.keys(parts).sort().map(k => parts[k].length),[1,4,4,2,1,1])
+const {checks,parts,practices} = JSON.parse(await readFile(new URL('../offline.json',import.meta.url),'utf8'))
+const project = Object.keys(parts).filter(id => id.startsWith('15.08.')).sort()
+assert.deepEqual(project,[1,2,3,4,5,6].map(n => `15.08.01.0${n}`))
+assert.deepEqual(project.map(k => parts[k].length),[1,4,4,2,1,1])
+const active = [...Object.keys(checks),...Object.keys(parts)]
+assert.equal(new Set(active).size,active.length)
+assert.deepEqual([...new Set(active.map(k => k.slice(0,8)))].sort(), Object.keys(practices).sort())
+assert.equal(Object.keys(practices).length,45)
+assert.equal(Object.keys(checks).length,445)
+assert.equal(Object.keys(parts).length,100)
+const coverage = {}
+for (const id of active) {
+  const count = coverage[id.slice(0,2)] ??= [0,0]
+  count[0]++
+  count[1] += parts[id]?.length ?? 1
+}
+assert.deepEqual(coverage, {
+  '01':[70,71], '02':[99,108], '03':[66,70], '04':[81,96],
+  '05':[83,95], '06':[57,69], '07':[83,98], '15':[6,13],
+})
+assert.deepEqual(checks['01.01.02.14'].keys,[2])
+assert.equal(checks['01.02.02.09'].bags.length,80)
+assert.equal(parts['03.04.01.05'][0].orders.length,4)
+assert.equal(checks['07.02.01.07'].orders.length,4)
+assert.equal(parts['01.01.02.11'].length,2)
+assert.ok(!active.includes('01.02.02.16'))
 const sample = [['a','10.00'],['b','8.00']]
 const report = {columns:['code','net'],count:2,bags:[bag(sample)]}
 const section = rows => ({rows,count:rows.length,columns:report.columns.map(name => ({name}))})
 assert.equal(await discrepancy(report,section(sample.toReversed())), '')
 assert.match(await discrepancy(report,section([['a','10.01'],['b','7.99']])), /значения/)
 assert.match(await discrepancy(report,section([['a','10'],['b','8']])), /значения/)
-console.log('Сверка: порядок, равенства, дубликаты, точные числа, NULL, неполный результат, 13 выдач проекта.')
+const empty = {columns:['code','net'],count:0,bags:[bag([])]}
+assert.equal(await discrepancy(empty,section([])), '')
+assert.match(await discrepancy(empty,section([[null,null]])), /больше/)
+const script = fileURLToPath(new URL('../../scripts/fingerprint-results.mjs',import.meta.url))
+const run = input => spawnSync(process.execPath,['--experimental-strip-types',script],{input,encoding:'utf8'})
+const source = {columns,variants:[[a,a,b,c],[a,b,b,c]],keys:[1],decimal:[1]}
+const alternate = {columns,variants:[[a,b,c],[b,a,c]],keys:[0]}
+const result = run(JSON.stringify([source,{columns:empty.columns,variants:[[]]},alternate]))
+assert.equal(result.status,0,result.stderr)
+const [first,second,ordered] = JSON.parse(result.stdout)
+assert.deepEqual([first,second],[rule,empty])
+assert.deepEqual(ordered.orders,alternate.variants.map(rows => fingerprint(rows.map(r => [r[0]]))))
+for (const rows of alternate.variants) assert.equal(await discrepancy(ordered,grid(rows)), '')
+assert.match(await discrepancy(ordered,grid([a,c,b])),/порядок/)
+assert.match(await discrepancy(ordered,grid([a,a,c])),/значения/)
+const full = [['x','12','ы'.repeat(16384)]]
+assert.equal(run(JSON.stringify([{...source,variants:[full]}])).status,0)
+const firstGrid = limitRows([[null,'абв']],6)
+assert.equal(firstGrid.budget,2)
+assert.deepEqual(limitRows([['abc']],firstGrid.budget).rows,[['ab…']])
+for (const bad of [
+  {sql:'private_marker'}, {decimal:[true]}, {keys:[2,2]}, {keys:[3]}, {columns:['code','code','x']},
+  {variants:[[a],[b,b]]}, {variants:[[a,b],[a,b]]}, {variants:[[a,c],[c,b]]},
+  {variants:[[['private_marker',12.5,null]]]}, {variants:[[a.slice(0,2)]]},
+  {variants:[Array(501).fill(a)]}, {variants:[[['x','12','ы'.repeat(16385)]]]},
+  {variants:[Array(62).fill(full[0])]}, {variants:[[a,b],[b,a]]},
+]) {
+  const error = run(JSON.stringify([source,{...source,...bad}]))
+  assert.equal(error.status,1)
+  assert.equal(error.stdout,'')
+  assert.doesNotMatch(error.stderr,/private_marker/)
+}
+assert.doesNotMatch(run('{"private_marker":').stderr,/private_marker/)
+console.log(`Сверка: ${active.length} заданий. Проверены порядок, варианты, дубликаты, точность, NULL, неполный вывод и подготовка правил.`)

@@ -19,6 +19,26 @@ export type Run = Fragment & {
   id: string; code: string; answer: Answer; sandbox: boolean
 }
 
+// The browser shares one text budget across grids. Reference results must
+// fit the same limits, including the UTF-16 length of non-ASCII values.
+export function limitRows(input: Cell[][], budget = 1_000_000) {
+  const rows: Cell[][] = []
+  let clipped = false
+  for (const row of input) {
+    if (budget <= 0 || rows.length >= 500) break
+    rows.push(row.map(v => {
+      if (v === null) return v
+      const s = String(v)
+      const max = Math.max(0, Math.min(16384, budget))
+      budget -= s.length + 1
+      if (s.length <= max) return s
+      clipped = true
+      return s.slice(0, max) + '…'
+    }))
+  }
+  return {rows, clipped: clipped || rows.length < input.length, budget}
+}
+
 // PostgreSQL counts Unicode code points from one. CodeMirror uses UTF-16
 // offsets from zero. Include the start of the selection as well.
 export function problemFor(run?: Run) {
