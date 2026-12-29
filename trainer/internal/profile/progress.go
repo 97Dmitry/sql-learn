@@ -9,13 +9,14 @@ import (
 )
 
 type Options struct {
-	Theme    string `json:"theme"`
-	FontSize int    `json:"fontSize"`
-	Wrap     bool   `json:"wrap"`
-	Suggest  bool   `json:"suggest"`
-	Indent   int    `json:"indent"`
-	Model    string `json:"model"`
-	Effort   string `json:"effort"`
+	Theme            string            `json:"theme"`
+	FontSize         int               `json:"fontSize"`
+	Wrap             bool              `json:"wrap"`
+	Suggest          bool              `json:"suggest"`
+	Indent           int               `json:"indent"`
+	Model            string            `json:"model"`
+	Effort           string            `json:"effort"`
+	CompletionCounts map[string]uint32 `json:"completionCounts,omitempty"`
 }
 
 type Version struct {

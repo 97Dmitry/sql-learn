@@ -44,11 +44,17 @@ await launch(async ({page, start}) => {
       .filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className))
     assert.deepEqual(bad, [], 'Переполнение ' + name)
   }
-  // The task and the Docker session share only the text the user explicitly transfers.
+  // Completion preferences are shared. Transferring SQL still requires a separate action.
   await page.getByRole('button',{name:'К практике',exact:true}).click()
   assert.equal(await page.locator('.workbench .filename').innerText(), '01.01.01.01.sql')
   const draft = 'SELECT current_user, count(*) AS products FROM academy.products;'
+  const selected = page.locator('.cm-tooltip-autocomplete li[aria-selected=true] .cm-completionLabel')
   await page.locator('.workbench .cm-content').click()
+  await page.keyboard.press('Control+a')
+  await page.keyboard.insertText('SELE')
+  await page.keyboard.press('Control+Space')
+  assert.equal(await selected.textContent(), 'SELECT')
+  await page.keyboard.press('Tab')
   await page.keyboard.press('Control+a')
   await page.keyboard.insertText(draft)
   await page.getByRole('button',{name:'Docker',exact:true}).click()
@@ -65,6 +71,10 @@ await launch(async ({page, start}) => {
   await lab.locator('.results-table tbody').getByText('sql_student').waitFor()
   const a = await pid()
   assert.equal(await lab.locator('.results-table tbody td:last-child').innerText(), '18')
+  await type('s')
+  await page.keyboard.press('Control+Space')
+  assert.equal(await selected.textContent(), 'SELECT')
+  await page.keyboard.press('Escape')
   await type(draft + ' -- Docker A')
   await page.keyboard.press('Control+s')
   await decide('Сохранить в задание')

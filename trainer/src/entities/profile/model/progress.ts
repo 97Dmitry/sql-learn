@@ -72,6 +72,15 @@ export class Progress {
     if (this.get(id).code !== code) this.update(id, {code, done: false}, 400)
   }
 
+  recordCompletion(key: string) {
+    const settings = this.value.settings
+    const counts = settings.completionCounts ?? {}
+    const hits = counts[key] ?? 0
+    // Match the profile limits even when a backup already contains old entries.
+    if (hits >= 1_000_000 || (!hits && Object.keys(counts).length >= 2048)) return
+    this.change({settings: {...settings, completionCounts: {...counts, [key]: hits + 1}}}, 400)
+  }
+
   record(id: string, version: Omit<Version, 'at'>, fields: Partial<Work> = {}) {
     const prev = this.get(id).history
     const v = {at: Date.now(), ...version}

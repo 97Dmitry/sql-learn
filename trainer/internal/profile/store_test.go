@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"sqllearn/trainer/internal/course"
@@ -54,6 +55,82 @@ func TestProfilePersistence(t *testing.T) {
 		t.Fatal("could not reset profile", err)
 	}
 	db.Close()
+}
+
+func TestCompletionCounts(t *testing.T) {
+	dir, c := t.TempDir(), testkit.Catalog(t)
+	db, err := Open(dir, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := db.Read().Profile.Settings
+	if s.CompletionCounts != nil {
+		t.Fatal("a new profile should have no completion history")
+	}
+	s.FontSize = 18
+	s.CompletionCounts = map[string]uint32{
+		"keyword:select": 1_000_000, "keyword:end-exec": 1, "function:date_bin": 3,
+		"table:academy.users": 4, "column:academy.users.user_id": 2, "column:academy.orders.user_id": 5,
+	}
+	if _, err := db.Save(Patch{Settings: &s, Current: "01.01.01.01"}); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	db, err = Open(dir, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	backup := db.Read()
+	if counts := backup.Profile.Settings.CompletionCounts; len(counts) != 6 || counts["column:academy.users.user_id"] != 2 ||
+		counts["column:academy.orders.user_id"] != 5 || counts["keyword:select"] != 1_000_000 {
+		t.Fatal("lost counts after restart", counts)
+	}
+	s.CompletionCounts = nil
+	if _, err := db.Save(Patch{Revision: 1, Settings: &s}); err != nil {
+		t.Fatal(err)
+	}
+	clean := db.Read()
+	if clean.Profile.Settings.CompletionCounts != nil || clean.Profile.Settings.FontSize != 18 || clean.Profile.Current != "01.01.01.01" {
+		t.Fatal("reset changed unrelated preferences or navigation")
+	}
+	if _, err := db.Save(Patch{Revision: 2, Replace: &backup.Profile}); err != nil || db.Read().Profile.Settings.CompletionCounts["function:date_bin"] != 3 {
+		t.Fatal("could not import the original counts", err)
+	}
+}
+
+func TestCompletionCountsValidation(t *testing.T) {
+	db, err := Open(t.TempDir(), testkit.Catalog(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	p := NewProgress()
+	full := make(map[string]uint32)
+	for i := range 2048 {
+		full["function:f"+strconv.Itoa(i)] = 1
+	}
+	p.Settings.CompletionCounts = full
+	if !p.Settings.valid() {
+		t.Fatal("rejected the maximum number of counters")
+	}
+	full["keyword:select"] = 1
+	for _, counts := range []map[string]uint32{
+		full, {"keyword:select": 0}, {"keyword:select": 1_000_001}, {"keyword:SELECT": 1},
+		{"function:sum()": 2}, {"table:sandbox.private": 1}, {"column:academy.users": 1},
+		{"column:academy.users.email.extra": 1}, {"alias:u": 3}, {"SELECT * FROM users": 1},
+		{"__proto__": 1}, {"keyword:" + string(bytes.Repeat([]byte{'x'}, 64)): 1},
+	} {
+		p.Settings.CompletionCounts = counts
+		for _, edit := range []Patch{{Settings: &p.Settings}, {Replace: &p}} {
+			if _, err := db.Save(edit); !errors.Is(err, ErrInvalid) {
+				t.Fatal("accepted invalid completion counts", err)
+			}
+		}
+	}
+	if db.Read().Revision != 0 {
+		t.Fatal("rejected edit changed the profile")
+	}
 }
 
 func TestCorruptProfileNeverOverwritten(t *testing.T) {

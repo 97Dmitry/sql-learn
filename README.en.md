@@ -8,7 +8,7 @@ SQL Learn is an offline SQL course built around a 17-table online store. You sta
 
 **[Windows x64](https://github.com/97Dmitry/sql-learn/releases/latest/download/sql-learn.exe)** · **[Linux x64](https://github.com/97Dmitry/sql-learn/releases/latest/download/sql-learn)** · [SHA-256 checksums](https://github.com/97Dmitry/sql-learn/releases/latest/download/SHA256SUMS) · [All release files](https://github.com/97Dmitry/sql-learn/releases/latest)
 
-[Version 1.2.0](https://github.com/97Dmitry/sql-learn/releases/tag/v1.2.0) includes local result checks for 52 exercises. Building `main` gives you checks for 545 exercises and a Docker shortcut in the workspace. The screenshots and demos use the source build.
+[Version 1.2.1](https://github.com/97Dmitry/sql-learn/releases/tag/v1.2.1) adds personalized SQL completions and expands local result checks to 545 exercises. Before upgrading, export your profile through **Настройки → Скачать копию** (Settings → Download a copy). Version 1.2.0 cannot read profiles that contain the new completion counters.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/trainer-dark.png">
@@ -40,7 +40,7 @@ The result is **2 bills, total 80**. Each bill ID must contribute once, even whe
 
 ## Demo 2: Verify three PostgreSQL sessions
 
-With Docker running locally, open **Настройки → Лаборатория Docker → Запустить в Docker** (Settings → Docker lab → Start). You can use it from the first lesson. The Docker lab runs PostgreSQL 18 with persistent storage. The main editor and local result checks still use PGlite. The databases start with the [same fixtures](db/init/) and evolve independently.
+With Docker running locally, click **Docker** next to the exercise, then **Запустить в Docker** (Start in Docker). You can use it from the first lesson. The Docker lab runs PostgreSQL 18 with persistent storage. The main editor and local result checks still use PGlite. The databases start with the [same fixtures](db/init/) and evolve independently.
 
 Run `SELECT pg_backend_pid();` in **Сеанс A** and **Сеанс B**. Keep both sessions open. In **Наблюдатель** (Observer), run:
 
@@ -67,7 +67,8 @@ Prefer `psql`? The [standalone Compose lab](https://github.com/97Dmitry/sql-lear
 
 - **Runtime boundaries.** A [Go executable](trainer/cmd/sql-learn/main.go) serves a React and CodeMirror client over loopback. Follow a query through the [browser worker](trainer/src/entities/database/model/postgres.worker.ts) or the [Docker session manager](trainer/internal/lab/manager.go). The [runtime diagram](trainer/ARCHITECTURE.md#где-выполняется-код) shows which state survives a restart.
 - **Concurrent edits.** If two tabs edit the same profile, a stale save receives `409 Conflict`. The tab keeps unsaved changes available for export. See the [sequence diagram](trainer/ARCHITECTURE.md#две-вкладки-сохраняют-разные-версии), [profile store](trainer/internal/profile/store.go) and [failure tests](trainer/internal/profile/store_test.go).
-- **Result checks.** `main` checks 620 result sets across 545 exercises, including 13 for the [financial reporting project](docs/capstone.md). The [comparator](trainer/src/entities/course/model/offline.ts) checks column names, multiplicities, `NULL` and required ordering. [Build-time checks](scripts/offline.py) bind the criteria to the exercise text and seed data. A matching result on these fixtures earns no automatic credit and cannot establish correctness on other inputs.
+- **SQL completions.** Accept `SELECT` with `Tab`, `Enter` or a click. Start a new statement with `s` or `S` to see it move up the list. The [editor](trainer/src/features/editor/lib/completion.ts) uses SQL context and local selection counts for SQL words, functions, tables and columns. Aliases, sandbox names and query text stay out of those counts. **Настройки → Сбросить рейтинг подсказок** (Settings → Reset completion ranking) clears only the counters.
+- **Result checks.** The trainer checks 620 result sets across 545 exercises, including 13 for the [financial reporting project](docs/capstone.md). The [comparator](trainer/src/entities/course/model/offline.ts) checks column names, multiplicities, `NULL` and required ordering. [Build-time checks](scripts/offline.py) bind the criteria to the exercise text and seed data. A matching result on these fixtures earns no automatic credit and cannot establish correctness on other inputs.
 - **Evidence.** The [course audit](docs/course-audit.md) covers data quality and negative controls. Of 386 reviewed lecture queries, 383 share expectations between PostgreSQL and PGlite. [Three session and connection checks](docs/trainer-audit.md) have environment-specific expectations.
 - **Privacy.** Drafts and progress live in a local profile. Optional review through [Codex CLI](trainer/internal/tutor/) requires internet access and authentication. The app shows what will be sent and asks for confirmation. Treat profile exports as private. They do not back up the Docker volume.
 
@@ -93,10 +94,11 @@ In `trainer/`, with the binary built above:
 
 ```bash
 npm run test:offline
+npm run test:completion
 npm run demo
 npm run test:examples
 ```
 
-The last two commands use a local Chromium browser and temporary profiles. Set `CHROMIUM` if the browser is outside the usual paths. To exercise the Docker demo as well, run `SQLLEARN_TEST_DOCKER_UI=1 go test -count=1 -run '^TestDockerBrowser$' ./internal/lab` with local Docker available. The test creates and removes its own lab.
+The last three commands use a local Chromium browser and temporary profiles. Set `CHROMIUM` if the browser is outside the usual paths. To exercise the Docker demo as well, run `SQLLEARN_TEST_DOCKER_UI=1 go test -count=1 -run '^TestDockerBrowser$' ./internal/lab` with local Docker available. The test creates and removes its own lab.
 
 From the repository root, `./scripts/check-course.sh --static --pristine` checks the course structure, links, catalog and reviewed query list without a running database. See the [verification guide](docs/verification.md) for the live PostgreSQL suite and [GitHub Actions](.github/workflows/ci.yml) for the Linux and Windows builds.

@@ -13,7 +13,8 @@ import {DatabaseSettings} from './DatabaseSettings'
 
 const shortcuts = [
   ['Ctrl + Enter', 'Выполнить запрос или выделенный фрагмент'],
-  ['Ctrl + Пробел', 'Подсказки по таблицам, полям и функциям'],
+  ['Ctrl + Пробел', 'Подсказки по словам SQL, функциям, таблицам и полям'],
+  ['Tab или Enter', 'Принять выбранную подсказку. Часто выбираемые варианты поднимаются в списке'],
   ['F1', 'Разбор слова или выделения в основном редакторе'],
   ['Alt + Shift + F', 'Форматировать SQL или выделенный фрагмент'],
   ['Ctrl + S', 'Сохранить отдельную версию ответа'],
@@ -41,7 +42,7 @@ function SettingsHome({replace, stop}: {replace: (p: Profile) => void; stop: () 
   const {profile} = useProgress()
   const {settings: s} = profile
   const {models, status} = useReviews()
-  const update = (patch: Partial<Settings>) => store.change({settings: {...s, ...patch}})
+  const update = (patch: Partial<Settings>) => store.change({settings: {...store.value.settings, ...patch}})
   const file = useRef<HTMLInputElement>(null)
   const [error, showError] = useState('')
   async function load(input: File) {
@@ -63,6 +64,11 @@ function SettingsHome({replace, stop}: {replace: (p: Profile) => void; stop: () 
       <option value="2">2 пробела</option><option value="4">4 пробела</option></select></label>
     <label className="setting">Перенос длинных строк<input type="checkbox" checked={s.wrap} onChange={e => update({wrap: e.target.checked})}/></label>
     <label className="setting">Автоподсказки при вводе<input type="checkbox" checked={s.suggest} onChange={e => update({suggest: e.target.checked})}/></label>
+    <button className="setting-row" disabled={!Object.keys(s.completionCounts ?? {}).length} onClick={async () => {
+      if (await confirm({title: 'Сбросить рейтинг подсказок?', text: 'Счётчики выбора слов, функций, таблиц и полей будут удалены. Решения, оценки и остальные настройки сохранятся.', accept: 'Сбросить рейтинг'})) {
+        update({completionCounts: undefined})
+      }
+    }}><Trash2 size={17}/><span>Сбросить рейтинг подсказок<small>Частота выбора хранится в локальном профиле</small></span></button>
     <hr/>
     <button className="setting-row" onClick={() => panel('codex')}><Bot size={19}/><span>Codex · модель и effort
       <small>{status === 'ready' ? choice(s, models).label : 'Вход и параметры проверки'}</small></span><ChevronRight size={17}/></button>

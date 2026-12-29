@@ -29,7 +29,7 @@ await launch(async ({page, start, url}) => {
   }
   const setup = async () => {
     await click('Настройки')
-    await find('.setting-row').first().click()
+    await page.getByRole('button', {name:/^Codex · модель и effort/}).click()
     await find('.codex-settings').waitFor()
   }
   await setup()
