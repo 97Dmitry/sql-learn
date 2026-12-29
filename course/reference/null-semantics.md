@@ -18,7 +18,7 @@
 
 `WHERE` пропускает строку **только** при `TRUE`. `UNKNOWN` отбрасывается наравне с `FALSE` — в этом источник большинства ловушек ниже.
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/04-where-and-null.md#where-и-трехзначная-логика)
+→ [разбор](../module-01/lesson-02-where-null/lecture/01-where-and-null.md#where-и-трехзначная-логика)
 
 ## Трехзначная логика
 ### AND
@@ -40,7 +40,7 @@
 - `NOT UNKNOWN` → `UNKNOWN`, а **не** `TRUE`.
 - `OR` сам по себе строку с `NULL` не спасает — только честный `TRUE` в какой-то ветви.
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/04-where-and-null.md#трехзначная-логика-в-составных-условиях)
+→ [разбор](../module-01/lesson-02-where-null/lecture/02-compound.md#трехзначная-логика-в-составных-условиях)
 
 ## Отрицание не дополняет выборку
 `WHERE cond` и `WHERE NOT cond` вместе **не** покрывают таблицу: строки с `NULL` не попадают ни туда, ни туда.
@@ -51,11 +51,11 @@
 | `NOT (col > value)` | то же: `NULL`-строки уходят |
 | `col IS DISTINCT FROM value` | все, кроме `value`, **включая** `NULL`-строки |
 | `col <> value OR col IS NULL` | то же самое, длиннее |
-| `NOT IN (..., NULL, ...)` | пустой результат целиком |
+| `x NOT IN (..., NULL, ...)` | при обычном скалярном сравнении нет `TRUE`: совпадение даёт `FALSE`, иначе `UNKNOWN` |
 
 Выбор записи — это выбор бизнес-смысла: нужна ли в ответе группа «значение неизвестно».
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/04-where-and-null.md#not-и-null) · [`IS DISTINCT FROM`](../module-01/lesson-02-distinct-and-duplicates/lecture/04-is-distinct-from.md)
+→ [разбор](../module-01/lesson-02-where-null/lecture/02-compound.md#not-и-null) · [`IS DISTINCT FROM`](../module-01/lesson-07-distinct-and-duplicates/lecture/04-is-distinct-from.md)
 
 ## NULL в вычисляемых колонках
 Операторы строгие: один `NULL` в выражении обнуляет результат целиком, вместе с известными частями.
@@ -83,11 +83,11 @@
 
 Одна `NULL`-строка в результате `DISTINCT` не означает один `NULL` в источнике.
 
-→ [разбор](../module-01/lesson-02-distinct-and-duplicates/lecture/02-distinct.md)
+→ [разбор](../module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md)
 
 ## Когда об этом можно не думать
 Если колонка объявлена `NOT NULL`, трехзначная логика по ней не возникает и `<>` ведет себя привычно.
 
 Проверять по `\d table` в `psql`, а не по выдаче: nullable-колонка, в которой сейчас нет пропусков, дает точно такую же чистую выдачу.
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/04-where-and-null.md#когда-на-это-можно-не-смотреть)
+→ [разбор](../module-01/lesson-02-where-null/lecture/02-compound.md#когда-на-это-можно-не-смотреть)

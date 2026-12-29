@@ -1,6 +1,6 @@
 # Справка: сортировка
 
-[Синтаксис и примеры `LIMIT`, `OFFSET`, `FETCH`](../module-01/lesson-01-select-core/lecture/08-limit-fetch-offset.md)
+[Синтаксис и примеры `LIMIT`, `OFFSET`, `FETCH`](../module-01/lesson-06-pagination/lecture/01-limit-fetch.md)
 
 Быстрый lookup по `ORDER BY`. Только правила и таблицы; объяснения — по ссылкам.
 
@@ -22,7 +22,7 @@
 Два флага противоположной полярности требуют **разных** направлений при одинаковой на слух постановке:
 «основной адрес важнее» → `is_primary DESC`; «неархивный товар важнее» → `is_archived` без `DESC`.
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#порядок-значений-внутри-типа)
+→ [разбор](../module-01/lesson-05-ordering/lecture/01-order-by.md#порядок-значений-внутри-типа)
 
 ## NULL в сортировке
 | Направление | Умолчание |
@@ -36,10 +36,10 @@
 - В `LIMIT`-выборке и при выборе строки на группу — меняет **состав ответа**.
 - `ORDER BY rating DESC` ставит товары без рейтинга на первые места. Нужен `NULLS LAST`.
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#куда-попадает-null-при-сортировке)
+→ [разбор](../module-01/lesson-05-ordering/lecture/01-order-by.md#куда-попадает-null-при-сортировке)
 
 ## Текст и collation
-База стенда: `en_US.utf8`. Это **не** байтовый порядок.
+Пример для `en_US.utf8` на стенде Docker. В PGlite по умолчанию используется `C`. Уточни настройку своего сеанса и [способ сравнения ключа](../module-01/lesson-05-ordering/lecture/02-sort-expressions.md#порядок-текста).
 
 ```text
 ORDER BY x              ORDER BY x COLLATE "C"
@@ -52,7 +52,7 @@ ORDER BY x              ORDER BY x COLLATE "C"
 ```
 
 - `en_US.utf8`: регистр — вторичный признак, пробелы и пунктуация на первом проходе игнорируются.
-- `C`: сравнение по байтам, все заглавные раньше всех строчных.
+- `C`: для `text` в UTF-8 порядок по байтам, заглавные ASCII раньше строчных ASCII.
 - `char(n)` игнорирует хвостовые пробелы при сравнении, `text` — нет: `'ab'::char(3) = 'ab '::char(3)` → `TRUE`, для `text` → `FALSE`.
 - Полный разбор collation — модуль 02.
 
@@ -65,11 +65,11 @@ ORDER BY x              ORDER BY x COLLATE "C"
 | `SELECT DISTINCT` по одной колонке + `LIMIT` | нет: после дедупликации значения уникальны |
 | `SELECT DISTINCT` по двум и более колонкам + `LIMIT` | да |
 
-Tie-breaker обязан быть **уникальным** ключом (обычно PK). Неуникальный (`price`, `created_at`) ничью не закрывает — просто делает ее реже.
+Для полного порядка строк на фиксированном входе достаточно стабильной уникальной **комбинации** ключей. Отдельные значения последнего ключа могут повторяться.
 
 Правило приоритета из постановки задает бизнес-смысл, но не гарантирует уникальность.
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/07-order-by-and-determinism.md#детерминированный-top-n) · [tie-breaker в `DISTINCT ON`](../module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md#tie-breaker-и-детерминизм)
+→ [разбор](../module-01/lesson-06-pagination/lecture/02-with-ties.md#детерминированный-top-n) · [tie-breaker в `DISTINCT ON`](../module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md#tie-breaker-и-детерминизм)
 
 ## Как проверить себя, не доверяя выдаче
 Правдоподобный результат не доказывает, что `ORDER BY` записан верно: если в данных не нашлось группы,
@@ -99,17 +99,20 @@ ORDER BY key, priority_expr,      unique_tie_breaker   -- инвертирова
 ## Формы ограничения строк
 | Форма | Смысл |
 | --- | --- |
-| `LIMIT n` | ровно `n` строк (или меньше, если их нет) |
+| `LIMIT n` | до `n` строк после смещения |
+| `OFFSET m ROWS` | пропустить первые `m` строк, в том числе часть группы равных |
 | `FETCH FIRST n ROWS ONLY` | то же, стандартный SQL |
 | `FETCH FIRST n ROWS WITH TIES` | `n` строк плюс все, равные последней по **всему** `ORDER BY` |
 
 `FETCH FIRST` и `FETCH NEXT` равнозначны. `WITH TIES` требует `ORDER BY`; уникальный ключ отбора исключает ничьи. Нельзя гарантировать ровно N строк при ничьей между N и N+1 с сохранением всей группы или при коротком входе.
 
+→ [Правая граница](../module-01/lesson-06-pagination/lecture/02-with-ties.md) · [Сдвиг страниц и продолжение от последней пары ключей](../module-01/lesson-06-pagination/lecture/03-pages.md)
+
 ## Что ORDER BY принимает
 | Форма | Работает |
 | --- | --- |
 | колонка, выражение | да |
-| выходной alias из `SELECT` | да (в `WHERE` — нет) |
+| выходной alias из `SELECT` | да как отдельный ключ; в выражении ищется входное имя |
 | номер колонки (`ORDER BY 2`) | да, но хрупко при рефакторинге |
 | колонка, отсутствующая в `SELECT` | да — но **не** при `DISTINCT` |
 

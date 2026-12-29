@@ -309,9 +309,7 @@ END $$;
 -- ---------------------------------------------------------------------------
 -- predicates.md :: Текстовое сопоставление / Экранирование
 -- ---------------------------------------------------------------------------
--- Заведено после того, как лекция 05-text-matching.md больше года утверждала
--- обратное: что без клаузы ESCAPE процент всегда остается wildcard. Утверждение
--- было ложным, а поймать его было нечем — LIKE не проверялся здесь вообще.
+-- В PostgreSQL знак экранирования действует и без явной клаузы ESCAPE.
 DO $$
 BEGIN
     IF NOT ('скидка 50% на всё' LIKE '%50\%%') THEN
@@ -344,6 +342,35 @@ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------------------
+-- ordering.md :: имя результата, границы и равенство ключей
+-- ---------------------------------------------------------------------------
+DO $$
+BEGIN
+    IF ARRAY(SELECT -n AS n FROM (VALUES (2),(1)) AS t(n) ORDER BY n) <> ARRAY[-2,-1]
+       OR ARRAY(SELECT -n AS n FROM (VALUES (2),(1)) AS t(n) ORDER BY n+0) <> ARRAY[-1,-2] THEN
+        RAISE EXCEPTION 'ordering.md: разрешение отдельного имени и имени внутри выражения';
+    END IF;
+    IF ARRAY(SELECT points FROM (VALUES (1),(1),(2),(2),(3)) AS t(points)
+             ORDER BY points OFFSET 1 FETCH FIRST 2 ROWS WITH TIES) <> ARRAY[1,2,2]
+       OR ARRAY(SELECT points FROM (VALUES (1,1),(1,2),(2,3),(2,4)) AS t(points,id)
+                ORDER BY points,id OFFSET 1 FETCH FIRST 2 ROWS WITH TIES) <> ARRAY[1,2] THEN
+        RAISE EXCEPTION 'ordering.md: смещение слева и расширение по всему ключу справа';
+    END IF;
+    BEGIN
+        PERFORM 1 LIMIT -1;
+        RAISE EXCEPTION 'errors.md: отрицательный LIMIT принят';
+    EXCEPTION WHEN SQLSTATE '2201W' THEN
+        IF SQLERRM <> 'LIMIT must not be negative' THEN RAISE; END IF;
+    END;
+    BEGIN
+        PERFORM 1 OFFSET -1;
+        RAISE EXCEPTION 'errors.md: отрицательный OFFSET принят';
+    EXCEPTION WHEN SQLSTATE '2201X' THEN
+        IF SQLERRM <> 'OFFSET must not be negative' THEN RAISE; END IF;
+    END;
+END $$;
+
+-- ---------------------------------------------------------------------------
 -- deduplication.md :: механика DISTINCT и DISTINCT ON
 -- ---------------------------------------------------------------------------
 DO $$
@@ -357,6 +384,12 @@ BEGIN
     END IF;
     -- DISTINCT ON без ORDER BY легален
     PERFORM (SELECT count(*) FROM (SELECT DISTINCT ON (product_id) product_id, variant_id FROM product_variants) t);
+    IF ARRAY(SELECT DISTINCT ON (a,b) v FROM (VALUES (1,2,6),(1,2,7),(2,1,8)) AS t(a,b,v)
+             ORDER BY b,a,v DESC) <> ARRAY[8,7]
+       OR (SELECT count(*) FROM (SELECT DISTINCT ON (a,b) a,b
+           FROM (VALUES (1,2),(1,2),(2,2)) AS t(a,b) ORDER BY b) d) <> 2 THEN
+        RAISE EXCEPTION 'deduplication.md: начальный набор выражений DISTINCT ON';
+    END IF;
 END $$;
 
 -- ---------------------------------------------------------------------------
@@ -372,6 +405,8 @@ DECLARE
          'SELECT DISTINCT ON expressions must match initial ORDER BY expressions'],
         ['SELECT product_name FROM academy.products FETCH FIRST 2 ROWS WITH TIES',
          'WITH TIES cannot be specified without ORDER BY clause'],
+        ['SELECT DISTINCT ON (a,b) v FROM (VALUES (1,2,3)) AS t(a,b,v) ORDER BY b,v,a',
+         'SELECT DISTINCT ON expressions must match initial ORDER BY expressions'],
         ['SELECT price * 1.1 AS pm FROM academy.products WHERE pm > 100',
          'column "pm" does not exist']
     ];

@@ -9,7 +9,7 @@
 
 ## Core Examples
 
-Внутренний порядок нужен [для выбора версии](../../../module-01/lesson-02-distinct-and-duplicates/lecture/03-distinct-on.md), порядок внутри [агрегата](../../../module-04/lesson-06-collections/lecture/01-ordered-input.md) — для потребителя списка.
+Внутренний порядок нужен [для выбора версии](../../../module-01/lesson-07-distinct-and-duplicates/lecture/03-distinct-on.md), порядок внутри [агрегата](../../../module-04/lesson-06-collections/lecture/01-ordered-input.md) — для потребителя списка.
 
 <!-- check:read -->
 ```sql

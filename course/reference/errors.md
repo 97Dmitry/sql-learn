@@ -1,6 +1,6 @@
 # Справка: сигнатуры ошибок PostgreSQL
 
-[Подробный разбор логических ошибок без SQLSTATE](../module-01/lesson-01-select-core/lecture/11-pitfalls-and-antipatterns.md)
+[Подробный разбор логических ошибок без SQLSTATE](../module-01/lesson-01-select-core/lecture/06-pitfalls.md)
 
 Пришел с текстом ошибки — найди строку, прочитай причину, примени фикс.
 
@@ -14,10 +14,12 @@
 | Текст | Причина | Фикс |
 | --- | --- | --- |
 | `for SELECT DISTINCT, ORDER BY expressions must appear in select list` | при `DISTINCT` сортировка идет по колонке, которой нет в `SELECT`-списке. После дедупликации у строки результата больше нет одного значения этой колонки — сортировать нечем | добавить колонку в `SELECT` (изменит ключ дедупликации!) или отказаться от `DISTINCT` |
-| `SELECT DISTINCT ON expressions must match initial ORDER BY expressions` | ключ `DISTINCT ON` не является начальным выражением `ORDER BY`, поэтому строки одной группы не идут подряд | поставить ключ первым в `ORDER BY`; направление и размещение `NULL` свободны |
-| `WITH TIES cannot be specified without ORDER BY clause` | `WITH TIES` определяет peers по `ORDER BY`, без него понятие ничьей не существует | добавить `ORDER BY` либо заменить на `ROWS ONLY` |
+| `SELECT DISTINCT ON expressions must match initial ORDER BY expressions` | постороннее выражение прервало начальный набор ключей `DISTINCT ON` | поместить все выражения группировки перед приоритетами внутри группы |
+| `WITH TIES cannot be specified without ORDER BY clause` | `WITH TIES` определяет равенство по `ORDER BY`, без него понятие ничьей не определено | добавить `ORDER BY` либо заменить на `ROWS ONLY` |
+| `2201W` · `LIMIT must not be negative` | отрицательный лимит | задать неотрицательный размер |
+| `2201X` · `OFFSET must not be negative` | отрицательное смещение | начать отсчёт с нуля |
 
-→ [карточка «сортировка»](ordering.md) · [карточка «дедупликация»](deduplication.md)
+→ [карточка «сортировка»](ordering.md) · [карточка «дедупликация»](deduplication.md) · [ограничения](../module-01/lesson-06-pagination/lecture/01-limit-fetch.md)
 
 ## Имена и видимость
 | Текст | Причина | Фикс |

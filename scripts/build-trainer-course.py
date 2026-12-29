@@ -91,7 +91,10 @@ def check_help(modules, docs):
     for ref, terms in json.loads(read(TRAINER / "src/entities/database/model/sqlHelp.json")):
         if ref not in paths or not terms:
             raise ValueError(f"F1: неизвестная или пустая глава {ref}")
-        body = docs[paths[ref]].split("[Оглавление]")[0].lower()
+        # Chapters can have navigation both above and below the material.
+        # A term in the title of an adjacent chapter is not coverage here.
+        body = "\n".join(line for line in docs[paths[ref]].splitlines()
+                         if not line.startswith(("[Оглавление]", "[← Оглавление лекции]"))).lower()
         for word in terms.split(" "):
             if word in seen or not re.fullmatch(r"[a-z][a-z_0-9]*", word):
                 raise ValueError(f"F1: повтор или недопустимый термин: {word!r}")
@@ -144,10 +147,9 @@ def bundle(*, check_only=False, preview=None):
             chapters = [document(p) for p in sorted(lecture.glob("[0-9][0-9]-*.md"))]
             chapters.append(document(directory / "summary.md"))
             chapters.append(document(directory / "topics.md"))
-            # В историческом 01.02 первая постановка имеет задокументированные дефекты.
             practices = [practice(p, lid) for p in sorted(
                 (directory / "practices").glob("practice-[0-9][0-9].md")
-            ) if (lid, p.name) != ("01.02", "practice-01.md")]
+            )]
             if not chapters or not practices:
                 raise ValueError(f"неполный урок {lid}")
             lessons.append({"id": lid, "title": name, "path": key(lecture / "README.md"),

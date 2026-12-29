@@ -40,66 +40,68 @@ DECLARE
         ['06-set-plans: число строк рекурсии и порядок результата',
          'WITH RECURSIVE path(i) AS (VALUES (1) UNION ALL SELECT i+1 FROM path WHERE i<4)
           SELECT array_agg(i ORDER BY i DESC) FROM path', '{4,3,2,1}'],
-        -- урок 01.01
-        ['07-order-by: top-5 с WITH TIES дает 6 строк',
-         'SELECT count(*) FROM (SELECT product_id FROM products ORDER BY price DESC FETCH FIRST 5 ROWS WITH TIES) t', '6'],
-        ['07-order-by: уникальный tie-breaker вырождает WITH TIES в 5 строк',
-         'SELECT count(*) FROM (SELECT product_id FROM products ORDER BY price DESC, product_id FETCH FIRST 5 ROWS WITH TIES) t', '5'],
-        ['07-order-by: неуникальный ключ ничью не разрывает, снова 6 строк',
+        -- 01.06: граница позиции и состав победителей.
+        ['01.06/02-with-ties: top-5 с WITH TIES включает четыре товара по 320.00',
+         'SELECT array_agg(product_id ORDER BY price DESC, product_id) FROM
+              (SELECT product_id, price FROM products WHERE NOT is_archived ORDER BY price DESC FETCH FIRST 5 ROWS WITH TIES) t', '{2,1,7,10,12,17}'],
+        ['01.06/02-with-ties: разрешение ничьей по product_id оставляет пять строк',
+         'SELECT array_agg(product_id ORDER BY price DESC, product_id) FROM
+              (SELECT product_id, price FROM products WHERE NOT is_archived ORDER BY price DESC, product_id FETCH FIRST 5 ROWS WITH TIES) t', '{2,1,7,10,12}'],
+        ['01.06/02-with-ties: is_archived не разрывает ничью, снова 6 строк',
          'SELECT count(*) FROM (SELECT product_id FROM products ORDER BY price DESC, is_archived FETCH FIRST 5 ROWS WITH TIES) t', '6'],
-        ['07-order-by: четыре товара с ценой 320.00',
+        ['01.06/02-with-ties: четыре товара с ценой 320.00',
          'SELECT count(*) FROM products WHERE price = 320.00', '4'],
-        ['07-order-by: архивные первыми, затем по коду',
+        ['01.05/01-order-by: архивные первыми, затем по коду',
          'SELECT array_agg(product_id ORDER BY is_archived DESC, product_id) FROM
               (SELECT product_id, is_archived FROM products ORDER BY is_archived DESC, product_id LIMIT 3) t', '{4,8,11}'],
-        ['07-order-by / 02-distinct: три товара без рейтинга',
+        ['01.05/01-order-by и 01.07/02-distinct: три товара без рейтинга',
          'SELECT count(*) FROM products WHERE rating IS NULL', '3'],
-        ['04-where-and-null: rating > 4',
+        ['01.02/02-compound: rating > 4',
          'SELECT count(*) FROM products WHERE rating > 4', '13'],
-        ['04-where-and-null: NOT (rating > 4) дает 2, а не 5',
+        ['01.02/02-compound: NOT (rating > 4) дает 2, а не 5',
          'SELECT count(*) FROM products WHERE NOT (rating > 4)', '2'],
-        ['04-where-and-null: rating <> 4.90',
+        ['01.02/02-compound: rating <> 4.90',
          'SELECT count(*) FROM products WHERE rating <> 4.90', '13'],
-        ['04-where-and-null: rating IS DISTINCT FROM 4.90',
+        ['01.02/02-compound: rating IS DISTINCT FROM 4.90',
          'SELECT count(*) FROM products WHERE rating IS DISTINCT FROM 4.90', '16'],
-        ['04-where-and-null: OR-группа без скобок дает 5 строк',
+        ['01.02/02-compound: OR-группа без скобок дает 5 строк',
          'SELECT count(*) FROM users WHERE birth_date IS NULL OR loyalty_points = 0 AND is_active', '5'],
-        ['04-where-and-null: OR-группа в скобках дает 4 строки',
+        ['01.02/02-compound: OR-группа в скобках дает 4 строки',
          'SELECT count(*) FROM users WHERE (birth_date IS NULL OR loyalty_points = 0) AND is_active', '4'],
 
-        -- 06-ranges: порядок границ и NOT BETWEEN при NULL.
-        ['06-ranges: price BETWEEN 20 AND 320 — 13 товаров',
+        -- 01.04/01-bounds: порядок границ и NOT BETWEEN при NULL.
+        ['01.04/01-bounds: price BETWEEN 20 AND 320 — 13 товаров',
          'SELECT count(*) FROM products WHERE price BETWEEN 20 AND 320', '13'],
-        ['06-ranges: перевернутые границы дают пустой результат без ошибки',
+        ['01.04/01-bounds: перевернутые границы дают пустой результат без ошибки',
          'SELECT count(*) FROM products WHERE price BETWEEN 320 AND 20', '0'],
-        ['06-ranges: SYMMETRIC восстанавливает те же 13 товаров',
+        ['01.04/01-bounds: SYMMETRIC восстанавливает те же 13 товаров',
          'SELECT count(*) FROM products WHERE price BETWEEN SYMMETRIC 320 AND 20', '13'],
-        ['06-ranges: rating BETWEEN 4 AND 5 — 13 товаров',
+        ['01.04/01-bounds: rating BETWEEN 4 AND 5 — 13 товаров',
          'SELECT count(*) FROM products WHERE rating BETWEEN 4 AND 5', '13'],
-        ['06-ranges: NOT BETWEEN дает 2, а не 5 — NULL не дополняет выборку',
+        ['01.04/01-bounds: NOT BETWEEN дает 2, а не 5 — NULL не дополняет выборку',
          'SELECT count(*) FROM products WHERE rating NOT BETWEEN 4 AND 5', '2'],
 
-        -- 06-ranges: граница из date зависит от часового пояса сессии.
+        -- 01.04/02-periods: граница из date зависит от часового пояса сессии.
         -- Границы записаны явными моментами, а не через DATE-литерал: проверка обязана
         -- давать один и тот же ответ независимо от TimeZone того, кто ее запускает.
         -- Первые две строки — это ровно те два числа, что стоят в таблице лекции.
-        ['06-ranges: март по границам UTC — 17 заказов',
+        ['01.04/02-periods: март по границам UTC — 17 заказов',
          'SELECT count(*) FROM orders WHERE created_at >= TIMESTAMPTZ ''2024-03-01 00:00:00+00'' AND created_at < TIMESTAMPTZ ''2024-04-01 00:00:00+00''', '17'],
-        ['06-ranges: март по границам -10 — 18 заказов',
+        ['01.04/02-periods: март по границам -10 — 18 заказов',
          'SELECT count(*) FROM orders WHERE created_at >= TIMESTAMPTZ ''2024-03-01 00:00:00-10'' AND created_at < TIMESTAMPTZ ''2024-04-01 00:00:00-10''', '18'],
-        ['06-ranges: при переходе UTC → Гонолулу из марта выбывает 23, добавляются 14 и 29',
+        ['01.04/02-periods: при переходе UTC → Гонолулу из марта выбывает 23, добавляются 14 и 29',
          $q$SELECT array_agg(order_id ORDER BY created_at) FROM orders
              WHERE (created_at >= '2024-03-01 00:00+00' AND created_at < '2024-03-01 00:00-10')
                 OR (created_at >= '2024-04-01 00:00+00' AND created_at < '2024-04-01 00:00-10')$q$, '{23,29,14}'],
-        ['06-ranges: заказ 14 стоит ровно на зазоре между зонами',
+        ['01.04/02-periods: заказ 14 стоит ровно на зазоре между зонами',
          'SELECT count(*) FROM orders WHERE order_id = 14 AND created_at = TIMESTAMPTZ ''2024-04-01 07:20:00+00''', '1'],
-        ['06-ranges: в academy 21 колонка timestamptz',
+        ['01.04/02-periods: в academy 21 колонка timestamptz',
          'SELECT count(*) FROM information_schema.columns WHERE table_schema = ''academy'' AND data_type = ''timestamp with time zone''', '21'],
-        ['06-ranges: в academy 2 колонки date',
+        ['01.04/02-periods: в academy 2 колонки date',
          'SELECT count(*) FROM information_schema.columns WHERE table_schema = ''academy'' AND data_type = ''date''', '2'],
-        ['06-ranges: в academy нет timestamp без часового пояса',
+        ['01.04/02-periods: в academy нет timestamp без часового пояса',
          'SELECT count(*) FROM information_schema.columns WHERE table_schema = ''academy'' AND data_type = ''timestamp without time zone''', '0'],
-        -- урок 01.02
+        -- урок 01.07
         ['01-duplicates / 02-distinct: в products 18 строк',
          'SELECT count(*) FROM products', '18'],
         ['01-duplicates: 17 уникальных product_name',
@@ -110,6 +112,8 @@ DECLARE
          'SELECT count(*) FROM addresses', '18'],
         ['01-duplicates / 02-distinct: 7 уникальных городов',
          'SELECT count(*) FROM (SELECT DISTINCT city FROM addresses) t', '7'],
+        ['02-distinct: 7 городов при явном сравнении и сортировке по C',
+         'SELECT count(*) FROM (SELECT DISTINCT city COLLATE "C" AS place FROM addresses ORDER BY place) t', '7'],
         ['01-duplicates: пара (city, postal_code) не дедуплицирует ничего',
          'SELECT count(*) FROM (SELECT DISTINCT city, postal_code FROM addresses) t', '18'],
         ['02-distinct: 15 пользователей стенда',

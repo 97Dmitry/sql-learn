@@ -313,7 +313,7 @@ docker compose down -v        # полный сброс вместе с данн
 Сгенерировать рабочий шаблон сдачи из практики (условия задач попадают в `.sql` комментариями):
 
 ```bash
-scripts/gen-submission.py course/module-01/lesson-02-distinct-and-duplicates/practices/practice-02.md --stdout
+scripts/gen-submission.py course/module-01/lesson-07-distinct-and-duplicates/practices/practice-01.md --stdout
 ```
 
 Не запускай целиком файлы сдачи. Разрешённые для автоматической проверки выборки перечислены в `scripts/lecture-examples.sha256`.
