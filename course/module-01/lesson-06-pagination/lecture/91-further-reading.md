@@ -4,25 +4,23 @@
 
 ---
 
-## Long Read
+Прочитай [раздел 7.6 о LIMIT и OFFSET](https://postgrespro.ru/docs/postgresql/18/queries-limit). Выясни, как размер страницы влияет на выбор плана и почему без `ORDER BY` смена плана может изменить порядок строк. Сравни объём работы при `LIMIT 10` и `LIMIT 10 OFFSET 100000` в таблице из миллиона строк.
 
-Сравни раздел `LIMIT` в описании `SELECT` с главой о постраничной выдаче. Найди ограничение совместного применения `WITH TIES` и `SKIP LOCKED`. Объясни, почему сервер должен найти и пропущенные при большом смещении строки.
+В описании `SELECT` найди стандартную форму `FETCH`. Проверь, что означает отсутствие числа, как определяется ничья и какое ограничение действует для `SKIP LOCKED`. В разделе о сравнении строк проследи, почему в примере `ROW(1,2,NULL) < ROW(1,3,0)` результат известен.
 
-## Sources
+## Источники
 
-PostgreSQL 18:
+- [Ограничение числа строк и смещение](https://postgrespro.ru/docs/postgresql/18/queries-limit) · [Оригинал раздела 7.6](https://www.postgresql.org/docs/18/queries-limit.html).
+- [SELECT: синтаксис OFFSET и FETCH](https://postgrespro.ru/docs/postgresql/18/sql-select) · [Оригинал описания SELECT](https://www.postgresql.org/docs/18/sql-select.html).
+- [Порядок сравнения нескольких ключей](https://www.postgresql.org/docs/18/queries-order.html).
+- [Сравнение строк по отдельным полям](https://www.postgresql.org/docs/18/functions-comparisons.html#ROW-WISE-COMPARISON).
+- [Подзапрос в FROM и фильтрация в WHERE](https://www.postgresql.org/docs/18/queries-table-expressions.html).
+- [Коды ошибок PostgreSQL 18](https://www.postgresql.org/docs/18/errcodes-appendix.html).
 
-- [Синтаксис и обработка SELECT](https://www.postgresql.org/docs/18/sql-select.html).
-- [Границы выдачи и стоимость смещения](https://www.postgresql.org/docs/18/queries-limit.html).
-- [Ключи сортировки и их разрешение](https://www.postgresql.org/docs/18/queries-order.html).
-- [Сравнение конструкторов строк](https://www.postgresql.org/docs/18/functions-comparisons.html#ROW-WISE-COMPARISON).
-- [Источники строк и отбор](https://www.postgresql.org/docs/18/queries-table-expressions.html).
-- [Коды ошибок PostgreSQL](https://www.postgresql.org/docs/18/errcodes-appendix.html).
+## Размер страницы и число возвращённых строк
 
-## Self-Study Prompts
-
-1. Сравни `LIMIT ALL`, `LIMIT NULL`, `OFFSET NULL` и нулевую квоту на одном маленьком наборе.
-2. Построй шкалу, на которой границы страницы и группы совпадают, затем измени ровно одно значение. Какие обещания интерфейса придётся пересмотреть?
+1. На одном наборе из трёх строк сравни `LIMIT ALL`, `LIMIT NULL`, `OFFSET NULL` и `LIMIT 0`. В каких случаях меняется число строк? Затем сравни `LIMIT NULL OFFSET 1` и `LIMIT 1 OFFSET NULL`. Объясни, почему перестановка значений меняет результат.
+2. Разбей список цен `10, 20, 20, 30, 40, 50` на страницы по три строки. Замени 30 на 20. Можно ли по-прежнему сохранять все одинаковые цены на одной странице, заполнять первую страницу и не превышать её размер?
 
 ---
 

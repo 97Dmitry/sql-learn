@@ -1,17 +1,19 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Подзапрос или массив в ANY
 
-Прочитай Subquery Expressions рядом с Row and Array Comparisons. Сравни три состояния: ноль строк, одна строка с пустым массивом, отсутствующий массив. Какие операторы применимы к каждому типу?
+Сопоставь описания `ANY` в главах о подзапросах и массивах. Сравни число 7 с пустой выборкой целых чисел, пустым массивом `ARRAY[]::int[]` и неизвестным массивом `NULL::int[]`. Предскажи ответы и проверь их.
 
-## Sources
+Теперь пусть подзапрос возвращает одну строку с пустым массивом. С чем в таком случае PostgreSQL попытается сравнить число 7? Объясни, почему нужно различать тип столбца подзапроса и тип элемента массива.
 
-- [PostgreSQL 18 · `functions-subquery`](https://www.postgresql.org/docs/18/functions-subquery.html)
-- [PostgreSQL 18 · `functions-comparisons`](https://www.postgresql.org/docs/18/functions-comparisons.html)
-- [PostgreSQL 18 · `functions-logical`](https://www.postgresql.org/docs/18/functions-logical.html)
+## Отрицание равенства
 
-## Self-Study Prompts
+Подбери набор чисел, для которого `x NOT IN (...)` и `NOT (x = ANY (...))` дают одинаковый ответ, а `x <> ANY (...)` даёт противоположный ответ для каждого `x` из набора. Сколько разных чисел для этого достаточно?
 
-Построй данные, где `NOT IN` и отрицание `= ANY` совпадают, но `<> ANY` дает противоположное решение для каждого известного члена.
+## Источники
+
+- [PostgreSQL 18 · Условия с подзапросами](https://www.postgresql.org/docs/18/functions-subquery.html)
+- [PostgreSQL 18 · Сравнение строк и массивов](https://www.postgresql.org/docs/18/functions-comparisons.html)
+- [PostgreSQL 18 · Таблицы истинности AND, OR и NOT](https://www.postgresql.org/docs/18/functions-logical.html)
 
 [К оглавлению](README.md)

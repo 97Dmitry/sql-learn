@@ -1,20 +1,19 @@
-# Дальнейшее чтение
+# Типы результатов и частичные суммы
 
-## Long Read
+В таблице General-Purpose Aggregate Functions сравни типы результатов `sum` и `avg` для целых и приближённых чисел. Найди столбец Partial Mode. Он показывает, можно ли объединять результаты частичных вычислений. Это свойство функции ещё не означает, что конкретный запрос будет выполнен параллельно.
 
-В таблице General-Purpose Aggregate Functions сопоставь возвращаемые типы `sum` и `avg`. По свойству Partial Mode выясни, почему разные планы способны менять последние разряды сумм с плавающей точкой.
+Раздели слагаемые `10¹⁶`, `1`, `−10¹⁶` между двумя частичными суммами двумя способами. В первом случае объедини большие числа, во втором сначала сложи положительные. Почему последние разряды итога в `double precision` могут зависеть от распределения строк?
 
-## Sources
+## Средняя маржа и разность средних
 
-- [PostgreSQL 18 · точные и приближённые числа](https://www.postgresql.org/docs/18/datatype-numeric.html)
+Подбери цены и себестоимости так, чтобы `avg(price) - avg(cost_price)` оказалось отрицательным, хотя средняя известная маржа положительна. Выпиши строки, участвующие в каждом среднем. Возможно ли такое расхождение, если обе величины известны для всех товаров и вычисления точны?
 
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `tutorial-agg`](https://www.postgresql.org/docs/18/tutorial-agg.html)
-- [PostgreSQL 18 · `functions-conditional`](https://www.postgresql.org/docs/18/functions-conditional.html)
+## Источники
 
-## Self-Study Prompts
-
-Построй пример, где результат `avg(price)-avg(cost)` отрицателен, а средняя известная маржа положительна. Объясни причину на уровне строк.
+- [PostgreSQL 18: Точные и приближённые числа](https://www.postgresql.org/docs/18/datatype-numeric.html)
+- [PostgreSQL 18: Агрегатные функции и типы результатов](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18: Агрегатные выражения и порядок вычисления](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18: Примеры группировки и фильтрации](https://www.postgresql.org/docs/18/tutorial-agg.html)
+- [PostgreSQL 18: CASE, COALESCE и NULLIF](https://www.postgresql.org/docs/18/functions-conditional.html)
 
 [К оглавлению](README.md)

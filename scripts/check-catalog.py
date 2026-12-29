@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 COURSE = ROOT / "course"
 GEN = runpy.run_path(str(ROOT / "scripts/gen-submission.py"))
 BUILD = runpy.run_path(str(ROOT / "scripts/build-trainer-course.py"))
-TOPICS = ("Prerequisites", "Covered Now", "Adjacent Concepts", "Explicitly Deferred",
-          "Persistent Risk Areas", "Ready For Next")
+TOPICS = ("Предварительные знания", "Темы урока", "Смежные темы", "За рамками урока",
+          "Типичные ошибки", "Что нужно уметь после урока")
 
 
 def text(path: Path) -> str:
@@ -59,6 +59,7 @@ def check_practice(md: Path, body: str, lesson_id: str) -> int:
     key = md.relative_to(COURSE)
     prefix = f"{lesson_id}.{md.stem[-2:]}"
     general, blocks, tasks = [], {}, []
+    code = re.compile(r"`[^`\n]*`")
     # Границы разделов и чекбоксов берём из исходного Markdown. Не используем
     # parsed для ожидаемых текстов: иначе оба потребителя теряют одно и то же.
     for part in re.split(r"(?m)(?=^## )", body.split("\n", 1)[1]):
@@ -70,14 +71,20 @@ def check_practice(md: Path, body: str, lesson_id: str) -> int:
         if parts[0].strip():
             blocks[title] = parts[0].strip()
         for n, text in zip(parts[1::2], parts[2::2]):
-            statement = " ".join(line.strip() for line in text.strip().splitlines())
+            paragraphs = re.split(r"\n(?:[ \t]*\n)+", text.strip())
+            statement = "\n\n".join(" ".join(line.strip() for line in p.splitlines()) for p in paragraphs)
+            if re.search(r"(?<!\n\n)\bВопросы?:", code.sub("_", statement)):
+                raise ValueError(f"{key}, задание {n}: начни вопрос с отдельного абзаца")
             tasks.append({"id": f"{prefix}.{int(n):02}", "number": int(n),
                           "block": title, "text": statement})
     intro = "".join(general).strip()
     headings = re.findall(r"(?m)^## (.+)$", intro)
-    for section in ("Контекст", "Правила сдачи", "Контракт результата", "Оценка|Оценивание"):
-        if sum(bool(re.fullmatch(section, h)) for h in headings) != 1:
+    for section in ("Контекст", "Правила сдачи", "Требования к результату", "Оценка"):
+        if headings.count(section) != 1:
             raise ValueError(f"{key}: нужен один раздел «{section}»")
+    # Именно этот фрагмент тренажёр показывает в «Контексте практики».
+    if not intro.startswith("## Контекст\n") or headings[:2] != ["Контекст", "Правила сдачи"]:
+        raise ValueError(f"{key}: начни с разделов «Контекст» и «Правила сдачи»")
     for part in general:
         if part.startswith("## ") and not part.partition("\n")[2].strip():
             raise ValueError(f"{key}: пустой раздел «{part[3:].strip()}»")
@@ -97,7 +104,6 @@ def check_practice(md: Path, body: str, lesson_id: str) -> int:
     actual = [line[3:] for line in sql.splitlines() if line.startswith(("--   ", "-- Блок ", "-- task "))]
     if " ".join(actual).split() != " ".join(expected).split():
         raise ValueError(f"{key}: условия и задания шаблона .sql расходятся с Markdown")
-    code = re.compile(r"`[^`\n]*`")
     if code.findall("\n".join(actual)) != code.findall("\n".join(expected)):
         raise ValueError(f"{key}: изменился или разорван фрагмент кода в шаблоне .sql")
     return len(tasks)
@@ -131,10 +137,11 @@ def check(pristine: bool) -> None:
                 raise ValueError(f"{key}: нет ссылки на лекцию в модуле")
             outline = links(toc)
             text(lesson / "summary.md")
-            headings = re.findall(r"^## (.*)$", text(lesson / "topics.md"), re.M)
+            sections = re.split(r"(?m)^## (.*)$", text(lesson / "topics.md"))
+            headings = sections[1::2]
             for heading in TOPICS:
-                if heading not in headings:
-                    raise ValueError(f"{key}: нет «{heading}» в topics.md")
+                if headings.count(heading) != 1 or not sections[2::2][headings.index(heading)].strip():
+                    raise ValueError(f"{key}: в topics.md нужен один непустой раздел «{heading}»")
             files = sorted(toc.parent.glob("[0-9][0-9]-*.md"))
             chapters = [p for p in files if 0 < int(p.name[:2]) < 90]
             if not chapters or set(files) - outline:

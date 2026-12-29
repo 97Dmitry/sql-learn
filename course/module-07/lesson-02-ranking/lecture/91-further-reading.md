@@ -1,18 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Ранг гипотетической строки
 
-Сопоставь гипотетические агрегаты и оконные функции одного имени. Исследуй, входит ли гипотетическая строка в знаменатель и как правило влияет на результат для одного исходного наблюдения.
+В разделе об агрегатах гипотетического набора сравни `rank` и `cume_dist` с одноимёнными оконными функциями. В наборе одна оценка 7. Как изменится знаменатель накопленной доли при добавлении гипотетической оценки 8? Сверь результат с расчётом по двум реальным строкам.
 
-## Sources
+## Три способа ограничить результат
 
-- [PostgreSQL 18 · `functions-window`](https://www.postgresql.org/docs/18/functions-window.html)
-- [PostgreSQL 18 · `tutorial-window`](https://www.postgresql.org/docs/18/tutorial-window.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
+Подбери самый короткий ряд баллов, на котором отбор по позиции, месту и номеру группы при одном и том же пороге даст три разных количества строк. Возможно ли это при пороге 1? Объясни, почему более короткий ряд не подойдёт.
 
-## Self-Study Prompts
+## Источники
 
-Построй минимальный набор, где при одном пороге число отобранных строк у всех трех способов различно. Можно ли это сделать при пороге 1?
+- [PostgreSQL 18 · Оконные функции, их аргументы и типы результатов](https://www.postgresql.org/docs/18/functions-window.html)
+- [PostgreSQL 18 · Введение в оконные функции](https://www.postgresql.org/docs/18/tutorial-window.html)
+- [PostgreSQL 18 · Синтаксис оконных вызовов и границ рамки](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18 · Агрегаты и гипотетические наборы](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [Антон Жиянов · Ранжирование строк (на английском)](https://antonz.org/sql-window-functions-ranking/)
 
 [К оглавлению](README.md)

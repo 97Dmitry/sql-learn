@@ -1,18 +1,18 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Нумерация строк табличной функции
 
-Сопоставь раздел о `LATERAL` в Table Expressions с описанием табличных функций и `WITH ORDINALITY`. Восстанови порядок для нескольких массивов неодинаковой длины.
+Прочитай о `LATERAL`, табличных функциях и `WITH ORDINALITY`. Проверь, как `unnest` разворачивает одновременно два массива: в первом два элемента, во втором три. Что появится напротив третьего элемента второго массива? Чем этот случай отличается от `NULL` в самом массиве?
 
-## Sources
+## Два последних дня с заказами
 
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `functions-srf`](https://www.postgresql.org/docs/18/functions-srf.html)
-- [PostgreSQL 18 · `queries-limit`](https://www.postgresql.org/docs/18/queries-limit.html)
+Для одного клиента есть три заказа за 10 апреля, один за 8 апреля и два за 5 апреля. Нужны все заказы за два последних дня, в которые клиент делал заказы. Определи даты в UTC. Сравни нужный результат с выбором двух строк по убыванию календарной даты с `WITH TIES`. Что нужно отбирать до обращения к отдельным заказам?
 
-## Self-Study Prompts
+## Источники
 
-Как изменится выбор, если для каждого покупателя важны два последних различных календарных дня, а число заказов в них не ограничено?
+- [PostgreSQL 18 · Табличные выражения, соединения и LATERAL](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Синтаксис и правила выполнения SELECT](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18 · Функции, возвращающие множества, и WITH ORDINALITY](https://www.postgresql.org/docs/18/functions-srf.html)
+- [PostgreSQL 18 · Ограничение числа строк и смещение](https://www.postgresql.org/docs/18/queries-limit.html)
 
 [К оглавлению](README.md)

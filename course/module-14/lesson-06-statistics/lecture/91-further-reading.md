@@ -1,21 +1,21 @@
-# Дальнейшее чтение
+# Документация и самостоятельная работа
 
-## Long Read
+## Частота значений за пределами списка MCV
 
-Проследи, как `most_common_freqs` и `null_frac` делят оставшуюся массу. Сравни оценку редкого значения вне MCV с предположением о равенстве частот и измерь отклонение.
+В описании `pg_stats` выясни, от какого числа строк отсчитываются `null_frac` и частоты `most_common_freqs`. Пусть в таблице 10 000 строк, доля `NULL` равна 0,1, а два самых частых значения занимают 0,6 всех строк. Какую частоту получит каждое из десяти остальных значений при равномерном распределении остатка? Сравни с наблюдением, что одно из них встречается всего 12 раз.
 
-## Sources
+## Выбор между повторным анализом и расширенной статистикой
 
-- [PostgreSQL 18 · `sql-analyze`](https://www.postgresql.org/docs/18/sql-analyze.html)
-- [PostgreSQL 18 · `planner-stats`](https://www.postgresql.org/docs/18/planner-stats.html)
-- [PostgreSQL 18 · `view-pg-stats`](https://www.postgresql.org/docs/18/view-pg-stats.html)
-- [PostgreSQL 18 · `routine-vacuuming`](https://www.postgresql.org/docs/18/routine-vacuuming.html)
-- [PostgreSQL 18 · `runtime-config-query`](https://www.postgresql.org/docs/18/runtime-config-query.html)
-- [PostgreSQL 18 · `sql-altertable`](https://www.postgresql.org/docs/18/sql-altertable.html)
-- [PostgreSQL 18 · `monitoring-stats`](https://www.postgresql.org/docs/18/monitoring-stats.html)
+Для фильтра по двум столбцам оценки по каждому условию отдельно почти точны, а совместная оценка завышена в десятки раз. По разделу о статистике планировщика выясни, какие сведения о зависимости признаков могут помочь. Что изменится, если тот же промах наблюдается при соединении двух таблиц? Когда достаточно пересмотреть расписание анализа?
 
-## Self-Study Prompts
+## Источники
 
-Когда достаточно изменить расписание ANALYZE и почему рост статистической цели не устранит плохую оценку соединения?
+- [PostgreSQL 18 · ANALYZE: сбор статистики и выборка](https://www.postgresql.org/docs/18/sql-analyze.html)
+- [PostgreSQL 18 · Как планировщик использует статистику](https://www.postgresql.org/docs/18/planner-stats.html)
+- [PostgreSQL 18 · Распределение значений в pg_stats](https://www.postgresql.org/docs/18/view-pg-stats.html)
+- [PostgreSQL 18 · Регламентная очистка и обновление статистики](https://www.postgresql.org/docs/18/routine-vacuuming.html)
+- [PostgreSQL 18 · Настройки планировщика запросов](https://www.postgresql.org/docs/18/runtime-config-query.html)
+- [PostgreSQL 18 · ALTER TABLE: изменение свойств таблиц и столбцов](https://www.postgresql.org/docs/18/sql-altertable.html)
+- [PostgreSQL 18 · Текущая активность и накопительная статистика](https://www.postgresql.org/docs/18/monitoring-stats.html)
 
 [К оглавлению](README.md)

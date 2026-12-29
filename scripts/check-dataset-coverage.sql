@@ -112,6 +112,10 @@ DECLARE
         ['01', 'отзывы с одинаковой полезностью различаются признаком покупки', '2',
          'SELECT count(*) FROM (SELECT helpful_votes FROM product_reviews GROUP BY 1
              HAVING count(DISTINCT is_verified_purchase)=2) t'],
+        ['01', 'при равном числе голосов приоритет подтверждённой покупки меняет порядок отзывов', '2',
+         'SELECT count(*) FROM (SELECT helpful_votes FROM product_reviews GROUP BY helpful_votes
+            HAVING max(review_id) FILTER (WHERE NOT is_verified_purchase)
+                 > min(review_id) FILTER (WHERE is_verified_purchase)) t'],
         ['01', 'у двух срезов по популярности строка за границей делит место с последней', '2',
          'SELECT count(*) FROM (SELECT row_number() OVER w AS pos, helpful_votes,
                     lead(helpful_votes) OVER w AS following FROM product_reviews
@@ -529,9 +533,21 @@ DECLARE
         ['08', 'события для поправок и последняя версия дают разные величины', '2',
          'SELECT count(*) FROM (SELECT id FROM (VALUES (1,1,4),(1,2,-1),(2,3,6),(2,4,-3)) d(id,seq,v)
            GROUP BY id HAVING sum(v)<>(array_agg(v ORDER BY seq DESC))[1]) t'],
+        ['08', 'при равенстве последних версий максимальный номер сообщения относится к старой версии', '2',
+         'WITH input(id,rev,seq,qty) AS (VALUES (1,2,3,9),(1,2,4,8),(1,1,7,11),(2,2,5,4),(2,2,6,6),(2,1,8,12)),
+               ranked AS (SELECT *, max(rev) OVER (PARTITION BY id) AS latest FROM input)
+          SELECT count(*) FROM (SELECT id FROM ranked GROUP BY id
+            HAVING count(DISTINCT qty) FILTER (WHERE rev=latest)>1
+               AND (array_agg(qty ORDER BY rev DESC,seq DESC))[1]<>(array_agg(qty ORDER BY seq DESC))[1]) t'],
         ['08', 'равная ревизия с разным содержимым нарушает контракт поставки', '2',
          'SELECT count(*) FROM (SELECT id,rev FROM (VALUES (1,2,3),(1,2,4),(2,1,6),(2,1,7)) d(id,rev,qty)
            GROUP BY id,rev HAVING count(DISTINCT qty)>1) t'],
+        ['08', 'внутри партии противоречий нет, но количество не совпадает с сохранённой версией', '2',
+         $q$WITH saved(code,rev,qty) AS (VALUES ('a',4,5),('e',1,1)),
+                  incoming(batch,code,rev,qty) AS (VALUES (3,'z',1,9),(3,'a',4,6),(4,'z',1,9),(4,'e',1,2))
+            SELECT count(*) FROM (SELECT batch FROM incoming i LEFT JOIN saved s USING(code,rev)
+               GROUP BY batch HAVING count(DISTINCT (code,rev))=count(*)
+                 AND bool_or(i.qty<>s.qty) AND bool_or(code='z' AND s.code IS NULL)) t$q$],
         ['08', 'текстовый импорт отделяет ошибки типа от отрицательного количества', '2',
          $q$SELECT least(count(*) FILTER(WHERE NOT pg_input_is_valid(s,'integer')),
                     count(*) FILTER(WHERE CASE WHEN pg_input_is_valid(s,'integer') THEN s::int<0 END))
@@ -592,6 +608,14 @@ DECLARE
              WHERE to_tsvector('english',concat_ws(' ',review_title,review_body)) @@ q
                AND NOT (to_tsvector('english',coalesce(review_title,'')) @@ q
                      OR to_tsvector('english',coalesce(review_body,'')) @@ q)$q$],
+        ['11', 'при пропуске одного поля поиск в другом даёт совпадения и несовпадения', '2',
+         $q$WITH fields(title,body) AS (VALUES ('Office mouse',NULL),(NULL,'Mouse for the office'),
+                                                ('Office',NULL),(NULL,'Mouse')),
+                  matches AS (SELECT to_tsvector('english',concat_ws(' ',title,body)) @@ q AS found,
+                                     to_tsvector('english',title || ' ' || body) @@ q AS strict_match
+                              FROM fields, plainto_tsquery('english','office mouse') q)
+            SELECT least(count(*) FILTER (WHERE found AND strict_match IS NULL),
+                         count(*) FILTER (WHERE NOT found)) FROM matches$q$],
         ['11', 'поиск по всему отзыву и по полям: лишние и потерянные ключи', '2',
          $q$WITH matches AS (
                 SELECT to_tsvector('english',concat_ws(' ',review_title,review_body)) @@ q AS combined,
@@ -641,6 +665,15 @@ DECLARE
          $q$SELECT count(*) FROM products WHERE price>=100 AND status='active'$q$],
         ['12', 'наборы связей с разной мощностью для чтения loops', '2',
          'SELECT count(DISTINCT n) FROM (SELECT order_id,count(*) n FROM order_items GROUP BY 1) t'],
+        ['12', 'внутри товара есть отзывы с равными голосами и нумерация отличается от общей', '2',
+         'WITH positions AS (
+             SELECT product_id, helpful_votes,
+                    row_number() OVER (PARTITION BY product_id ORDER BY helpful_votes DESC,review_id) AS within_product,
+                    row_number() OVER (ORDER BY helpful_votes DESC,review_id) AS overall
+             FROM product_reviews)
+          SELECT count(DISTINCT product_id) FROM (
+             SELECT product_id,helpful_votes FROM positions GROUP BY product_id,helpful_votes
+             HAVING count(*)>1 AND bool_or(within_product<>overall)) t'],
         ['12', 'разбиение OR: пересечение и неизвестное первое условие при доставке', '2',
          $q$SELECT least(count(*) FILTER (WHERE discount_id=3),count(*) FILTER (WHERE discount_id IS NULL))
             FROM orders WHERE order_status='delivered'$q$],
@@ -667,6 +700,9 @@ DECLARE
         ['13', 'обычное неравенство теряет обе смены известности остатка в журнале', '2',
          'SELECT count(*) FROM (VALUES (NULL,5),(5,NULL),(5,5),(2,5)) a(x,y)
            WHERE (x<>y) IS UNKNOWN AND x IS DISTINCT FROM y'],
+        ['13', 'скидка на позицию и скидка на каждую единицу дают разные суммы заказа', '2',
+         'SELECT count(DISTINCT order_id) FROM order_items
+          WHERE order_id IN (5,6) AND quantity>1 AND line_discount>0'],
         ['13', 'две порции имеют равные цены на стыке при самостоятельной пагинации', '2',
          'SELECT count(*) FROM (SELECT price,lead(price) OVER w AS following,row_number() OVER w AS n FROM products
             WHERE category_id=3 WINDOW w AS (ORDER BY price,product_id)) t WHERE price=following AND n%2=0'],

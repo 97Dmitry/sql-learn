@@ -1,19 +1,17 @@
-# Дальнейшее чтение
+# Повторное использование плана
 
-## Long Read
+В разделе об изменчивости найди пример с подготовленным планом. Проследи, что произойдёт, если ошибочно объявить функцию `IMMUTABLE`, вычислить её с константой при планировании, а затем изменить данные, от которых зависит результат.
 
-Изучи, как переиспользуемый план удерживает преждевременно вычисленное значение и почему проверки параллельной безопасности не выводятся автоматически из текста.
+## Достаточно ли увидеть SELECT в теле функции
 
-## Sources
+Подбери два вызова внутри `SELECT`, результаты которых могут меняться в пределах команды по разным причинам. По разделу о параллельном выполнении выясни, почему PostgreSQL не определяет безопасность пользовательской функции по её тексту. Когда более строгий режим повлияет только на скорость?
 
-- [PostgreSQL 18 · `xfunc-volatility`](https://www.postgresql.org/docs/18/xfunc-volatility.html)
-- [PostgreSQL 18 · `sql-createfunction`](https://www.postgresql.org/docs/18/sql-createfunction.html)
-- [PostgreSQL 18 · `parallel-safety`](https://www.postgresql.org/docs/18/parallel-safety.html)
-- [PostgreSQL 18 · `catalog-pg-proc`](https://www.postgresql.org/docs/18/catalog-pg-proc.html)
-- [PostgreSQL 18 · `functions-datetime`](https://www.postgresql.org/docs/18/functions-datetime.html)
+## Источники
 
-## Self-Study Prompts
-
-Может ли функция только с `SELECT` оставаться изменчивой? Дай два разных источника изменчивости. В каких случаях консервативный выбор ухудшит только скорость?
+- [PostgreSQL 18 · Категории изменчивости и снимки данных](https://www.postgresql.org/docs/18/xfunc-volatility.html)
+- [PostgreSQL 18 · Создание и замена функции](https://www.postgresql.org/docs/18/sql-createfunction.html)
+- [PostgreSQL 18 · Ограничения параллельного выполнения](https://www.postgresql.org/docs/18/parallel-safety.html)
+- [PostgreSQL 18 · Атрибуты функций в каталоге pg_proc](https://www.postgresql.org/docs/18/catalog-pg-proc.html)
+- [PostgreSQL 18 · Функции даты и времени](https://www.postgresql.org/docs/18/functions-datetime.html)
 
 [К оглавлению](README.md)

@@ -1,18 +1,20 @@
 # Дальнейшее чтение
 
-## Long Read
+## Проверка отдельного поля и всей строки
 
-Прочитай раздел о joined tables и примеры проверки составных значений. Найди предикат, который превращает дополненный пропуск в `TRUE`, и сравни результат с null-rejecting предикатом.
+В документации о сравнениях найди правила `IS NULL` и `IS NOT NULL` для составных значений. Сопоставь три случая: попытка оплаты с номером и датой, попытка с номером без даты и строка без совпадения после `LEFT JOIN`. Чем различаются результаты проверок даты, идентификатора и всей пары полей?
 
-## Sources
+## Когда для поиска пропусков подходит необязательный столбец
 
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `functions-comparison`](https://www.postgresql.org/docs/18/functions-comparison.html)
-- [PostgreSQL 18 · `functions-conditional`](https://www.postgresql.org/docs/18/functions-conditional.html)
+Пусть столбец `kind` справа допускает `NULL`, а в `ON` наряду с равенством идентификаторов обязательно `kind = 'sale'`. Может ли у совпавшей строки `kind` оказаться равным `NULL`? Можно ли после такого соединения искать отсутствие продажи по `kind IS NULL`?
 
-## Self-Study Prompts
+Повтори рассуждение, заменив проверку вида записи на `(kind = 'sale' OR kind IS NULL)`. Сравни оба случая с требованием «нет ни одной подходящей записи», которое в уроке 05.03 выразим через `NOT EXISTS`.
 
-Как доказать эквивалентность с `NOT EXISTS`, если проверяемая справа колонка nullable по схеме, но сама связь требует ее равенства непустой константе?
+## Источники
+
+- [PostgreSQL 18 · Табличные выражения, соединения и псевдонимы](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Синтаксис и порядок обработки SELECT](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18 · Сравнения и проверка на NULL](https://www.postgresql.org/docs/18/functions-comparison.html)
+- [PostgreSQL 18 · Условные выражения CASE и COALESCE](https://www.postgresql.org/docs/18/functions-conditional.html)
 
 [К оглавлению](README.md)

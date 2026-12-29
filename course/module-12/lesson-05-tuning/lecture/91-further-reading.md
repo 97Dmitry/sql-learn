@@ -1,24 +1,24 @@
 # Дальнейшее чтение
 
-## Long Read
+## Число групп при параллельном подсчёте
 
-Сравни примеры многомерной статистики с описанием частичной агрегации. Установи, почему один и тот же `GROUP BY` создает разную нагрузку при трех и при ста тысячах групп.
+Сопоставь пример `ndistinct` с планом частичной агрегации. Пусть каждый из четырёх участников видит одни и те же три группы. Сколько промежуточных состояний придётся объединить? Повтори расчёт для ста тысяч групп, если каждая группа встречается только у одного участника. Почему для прогноза нагрузки недостаточно общего числа групп?
 
-## Sources
+## Допустимость и стоимость параллельного плана
 
-- [PostgreSQL 18 · `planner-stats`](https://www.postgresql.org/docs/18/planner-stats.html)
-- [PostgreSQL 18 · `multivariate-statistics-examples`](https://www.postgresql.org/docs/18/multivariate-statistics-examples.html)
-- [PostgreSQL 18 · `sql-createstatistics`](https://www.postgresql.org/docs/18/sql-createstatistics.html)
-- [PostgreSQL 18 · `view-pg-stats-ext`](https://www.postgresql.org/docs/18/view-pg-stats-ext.html)
-- [PostgreSQL 18 · `runtime-config-resource`](https://www.postgresql.org/docs/18/runtime-config-resource.html)
-- [PostgreSQL 18 · `runtime-config-query`](https://www.postgresql.org/docs/18/runtime-config-query.html)
-- [PostgreSQL 18 · `how-parallel-query-works`](https://www.postgresql.org/docs/18/how-parallel-query-works.html)
-- [PostgreSQL 18 · `parallel-plans`](https://www.postgresql.org/docs/18/parallel-plans.html)
-- [PostgreSQL 18 · `jit-decision`](https://www.postgresql.org/docs/18/jit-decision.html)
-- [PostgreSQL 18 · `sql-set`](https://www.postgresql.org/docs/18/sql-set.html)
+Сравни причины отсутствия параллельной части: слишком дорогой запуск процессов и вызов функции, запрещающей параллельное выполнение. Какие сведения можно получить из самого плана? Как проверить свойства функции без изменения её определения? Отдельно выясни, какие пороги регулируют компиляцию и оптимизацию машинного кода.
 
-## Self-Study Prompts
+## Источники
 
-Чем отличается отказ от параллелизма из-за малой стоимости от запрета из-за свойств функции? Какие подтверждения потребуются?
+- [PostgreSQL 18 · Статистика планировщика](https://www.postgresql.org/docs/18/planner-stats.html)
+- [PostgreSQL 18 · Примеры многомерной статистики](https://www.postgresql.org/docs/18/multivariate-statistics-examples.html)
+- [PostgreSQL 18 · Создание объектов статистики](https://www.postgresql.org/docs/18/sql-createstatistics.html)
+- [PostgreSQL 18 · Поля представления `pg_stats_ext`](https://www.postgresql.org/docs/18/view-pg-stats-ext.html)
+- [PostgreSQL 18 · Память и другие ресурсы сервера](https://www.postgresql.org/docs/18/runtime-config-resource.html)
+- [PostgreSQL 18 · Параметры планировщика](https://www.postgresql.org/docs/18/runtime-config-query.html)
+- [PostgreSQL 18 · Как выполняется параллельный запрос](https://www.postgresql.org/docs/18/how-parallel-query-works.html)
+- [PostgreSQL 18 · Узлы параллельного плана](https://www.postgresql.org/docs/18/parallel-plans.html)
+- [PostgreSQL 18 · Критерии выбора JIT](https://www.postgresql.org/docs/18/jit-decision.html)
+- [PostgreSQL 18 · Область действия `SET` и `SET LOCAL`](https://www.postgresql.org/docs/18/sql-set.html)
 
 [К оглавлению](README.md)

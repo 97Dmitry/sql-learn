@@ -123,7 +123,7 @@ func (l Content) validateText(sources []string) error {
 	raw, err := json.Marshal(l)
 	if err != nil || len(raw) > ContentLimit || !prose(l.Title, 3, 100) || strings.ContainsAny(l.Title, "\n\r") ||
 		!prose(l.Objective, 15, 1500) || !prose(l.Prerequisites, 10, 1500) || !prose(l.Context, 20, 5000) {
-		return errors.New("проверь название, цель, входные знания и условие практики; текст урока должен уместиться в 192 КиБ")
+		return errors.New("проверь название, цель, предварительные знания и условия практики; размер урока не должен превышать 192 КиБ")
 	}
 	if !listOK(l.Focus, 2, 8) || !listOK(l.Questions, 3, 8) || !listOK(l.Rules, 2, 8) || !listOK(l.Blockers, 2, 8) {
 		return errors.New("нужны разные цели, вопросы самопроверки, правила и блокирующие ошибки")
@@ -192,7 +192,7 @@ func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 		counts[t.Block]++
 	}
 	if counts["A"] < 2 || counts["B"] < 2 || counts["C"] < 2 || counts["D"] < 1 || counts["E"] < 1 {
-		return errors.New("не хватает заданий на базу, перенос, ловушки, документацию или синтез")
+		return errors.New("в блоках A, B и C должно быть не меньше двух заданий, а в D и E — не меньше одного")
 	}
 	if len(needed) > 0 {
 		return errors.New("пересдача не охватила все проблемные задания")

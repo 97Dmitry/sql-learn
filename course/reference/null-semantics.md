@@ -1,13 +1,8 @@
 # Справка: семантика NULL
 
-Быстрый lookup по поведению `NULL`. Только правила и таблицы; объяснения — по ссылкам.
+## Что означает NULL
 
-**Канон — файлы лекций.** Эта карточка производная: при расхождении верить лекции и сообщить о расхождении.
-
----
-
-## Что такое NULL
-`NULL` — не значение, а его отсутствие. Он не равен ничему, включая самого себя, и несравним: любое сравнение с ним дает `UNKNOWN`, а не `TRUE`/`FALSE`.
+`NULL` обозначает отсутствие значения. Результат обычного сравнения числа с `NULL` неизвестен. В таблицах истинности такой результат обозначают `UNKNOWN`; в SQL это `NULL` логического типа.
 
 | Выражение | Результат |
 | --- | --- |
@@ -16,78 +11,69 @@
 | `NULL IS NULL` | `TRUE` |
 | `NULL IS NOT DISTINCT FROM NULL` | `TRUE` |
 
-`WHERE` пропускает строку **только** при `TRUE`. `UNKNOWN` отбрасывается наравне с `FALSE` — в этом источник большинства ловушек ниже.
+`WHERE` оставляет только строки с результатом `TRUE`.
 
-→ [разбор](../module-01/lesson-02-where-null/lecture/01-where-and-null.md#where-и-трехзначная-логика)
+[Сравнения и проверка на NULL](../module-01/lesson-02-where-null/lecture/01-where-and-null.md)
 
-## Трехзначная логика
-### AND
-| | `TRUE` | `FALSE` | `UNKNOWN` |
+## Трёхзначная логика
+
+| `a` | `b` | `a AND b` | `a OR b` |
 | --- | --- | --- | --- |
-| **`TRUE`** | `TRUE` | `FALSE` | `UNKNOWN` |
-| **`FALSE`** | `FALSE` | `FALSE` | `FALSE` |
-| **`UNKNOWN`** | `UNKNOWN` | `FALSE` | `UNKNOWN` |
+| `TRUE` | `TRUE` | `TRUE` | `TRUE` |
+| `TRUE` | `FALSE` | `FALSE` | `TRUE` |
+| `TRUE` | `UNKNOWN` | `UNKNOWN` | `TRUE` |
+| `FALSE` | `TRUE` | `FALSE` | `TRUE` |
+| `FALSE` | `FALSE` | `FALSE` | `FALSE` |
+| `FALSE` | `UNKNOWN` | `FALSE` | `UNKNOWN` |
+| `UNKNOWN` | `TRUE` | `UNKNOWN` | `TRUE` |
+| `UNKNOWN` | `FALSE` | `FALSE` | `UNKNOWN` |
+| `UNKNOWN` | `UNKNOWN` | `UNKNOWN` | `UNKNOWN` |
 
-### OR
-| | `TRUE` | `FALSE` | `UNKNOWN` |
-| --- | --- | --- | --- |
-| **`TRUE`** | `TRUE` | `TRUE` | `TRUE` |
-| **`FALSE`** | `TRUE` | `FALSE` | `UNKNOWN` |
-| **`UNKNOWN`** | `TRUE` | `UNKNOWN` | `UNKNOWN` |
+`NOT TRUE` даёт `FALSE`, `NOT FALSE` даёт `TRUE`, `NOT UNKNOWN` остаётся `UNKNOWN`.
 
-- `FALSE AND UNKNOWN` → `FALSE`: ложь одной части решает исход.
-- `TRUE OR UNKNOWN` → `TRUE`: истина одной части решает исход.
-- `NOT UNKNOWN` → `UNKNOWN`, а **не** `TRUE`.
-- `OR` сам по себе строку с `NULL` не спасает — только честный `TRUE` в какой-то ветви.
-
-→ [разбор](../module-01/lesson-02-where-null/lecture/02-compound.md#трехзначная-логика-в-составных-условиях)
+[Составные условия](../module-01/lesson-02-where-null/lecture/02-compound.md)
 
 ## Отрицание не дополняет выборку
-`WHERE cond` и `WHERE NOT cond` вместе **не** покрывают таблицу: строки с `NULL` не попадают ни туда, ни туда.
 
-| Запись | Что вернет |
+Строка, для которой условие `p` даёт `UNKNOWN`, не попадает ни в `WHERE p`, ни в `WHERE NOT p`. Чтобы получить все строки, не прошедшие проверку `WHERE p`, используй `WHERE p IS NOT TRUE`.
+
+| Условие для числового столбца `x` | Какие строки пройдут отбор |
 | --- | --- |
-| `col <> value` | известные значения, не равные `value`; `NULL`-строки уходят |
-| `NOT (col > value)` | то же: `NULL`-строки уходят |
-| `col IS DISTINCT FROM value` | все, кроме `value`, **включая** `NULL`-строки |
-| `col <> value OR col IS NULL` | то же самое, длиннее |
-| `x NOT IN (..., NULL, ...)` | при обычном скалярном сравнении нет `TRUE`: совпадение даёт `FALSE`, иначе `UNKNOWN` |
+| `x <> 5` | Известные значения, кроме 5 |
+| `NOT (x > 5)` | Известные значения, не превышающие 5 |
+| `x IS DISTINCT FROM 5` | Все, кроме 5, включая `NULL` |
+| `x <> 5 OR x IS NULL` | Те же строки, что и для `x IS DISTINCT FROM 5` |
+| `x NOT IN (2, 5, NULL)` | Ни одной: для 2 и 5 условие ложно, в остальных случаях результат неизвестен |
 
-Выбор записи — это выбор бизнес-смысла: нужна ли в ответе группа «значение неизвестно».
+[Отрицание условий](../module-01/lesson-02-where-null/lecture/02-compound.md) · [Сравнение с учётом NULL](../module-01/lesson-07-distinct-and-duplicates/lecture/04-is-distinct-from.md)
 
-→ [разбор](../module-01/lesson-02-where-null/lecture/02-compound.md#not-и-null) · [`IS DISTINCT FROM`](../module-01/lesson-07-distinct-and-duplicates/lecture/04-is-distinct-from.md)
-
-## NULL в вычисляемых колонках
-Операторы строгие: один `NULL` в выражении обнуляет результат целиком, вместе с известными частями.
+## Вычисления с NULL
 
 | Выражение | Результат |
 | --- | --- |
 | `'a' \|\| NULL \|\| 'b'` | `NULL` |
-| `concat('a', NULL, 'b')` | `'ab'` — функция игнорирует `NULL` |
-| `price - cost_price` при `cost_price IS NULL` | `NULL`, а не `price` |
-| `CASE` без `ELSE`, ни одна ветка не совпала | `NULL` |
-| `CASE x WHEN NULL THEN ...` | никогда не срабатывает: сравнение через `=` |
+| `concat('a', NULL, 'b')` | `'ab'` |
+| `concat_ws(':', 'a', NULL, 'b')` | `'a:b'` |
+| `concat_ws(NULL, 'a', 'b')` | `NULL` |
+| `price - cost_price` при `cost_price IS NULL` | `NULL` |
+| `CASE` без `ELSE`, если ни одно условие не истинно | `NULL` |
 
-Ветку для отсутствующего значения пишут явно: `CASE WHEN col IS NULL THEN ... ELSE col END`.
+В простой форме `CASE x WHEN NULL THEN …` сравнение на равенство с `NULL` не даст `TRUE`. Для пропущенного значения используй `CASE WHEN x IS NULL THEN …`.
 
-Ошибки не будет — будет пустая ячейка в отчете. Под `DISTINCT` все такие строки схлопнутся в одну.
+[Строгие функции и объединение текста](../module-01/lesson-01-select-core/lecture/03-select-expressions.md#null-в-вычисляемых-выражениях)
 
-→ [разбор](../module-01/lesson-01-select-core/lecture/03-select-expressions.md#null-в-вычисляемых-выражениях)
+## Повторы и сортировка
 
-## NULL при дедупликации и сортировке
-| Контекст | Поведение |
+| Конструкция | Как учитывается `NULL` |
 | --- | --- |
-| `SELECT DISTINCT` | несколько `NULL` схлопываются в одну строку: сравнение идет по `IS NOT DISTINCT FROM` |
-| `DISTINCT ON (k)` | все строки с `NULL` в ключе образуют **одну** группу |
-| `ORDER BY` | место `NULL` задается отдельным правилом → [карточка «сортировка»](ordering.md#null-в-сортировке) |
+| `SELECT DISTINCT a, b` | Из двух строк `(NULL, 1)` останется одна. Строки `(NULL, 1)` и `(NULL, 2)` различаются. |
+| `DISTINCT ON (k)` | Все строки с `k IS NULL` входят в одну группу. |
+| `ORDER BY` | Положение `NULL` задаётся для каждого выражения [отдельно](ordering.md#null-в-сортировке). |
 
-Одна `NULL`-строка в результате `DISTINCT` не означает один `NULL` в источнике.
+[Сравнение строк при удалении повторов](../module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md)
 
-→ [разбор](../module-01/lesson-07-distinct-and-duplicates/lecture/02-distinct.md)
+## Ограничение NOT NULL
 
-## Когда об этом можно не думать
-Если колонка объявлена `NOT NULL`, трехзначная логика по ней не возникает и `<>` ведет себя привычно.
+`NOT NULL` запрещает хранить `NULL` в столбце таблицы. При [внешнем соединении](../module-03/README.md) в результате на месте этого столбца всё же может оказаться `NULL`, если соответствующая строка не найдена.
 
-Проверять по `\d table` в `psql`, а не по выдаче: nullable-колонка, в которой сейчас нет пропусков, дает точно такую же чистую выдачу.
-
-→ [разбор](../module-01/lesson-02-where-null/lecture/02-compound.md#когда-на-это-можно-не-смотреть)
+[Как проверить определение столбца](../module-01/lesson-01-select-core/lecture/03-select-expressions.md#null-в-вычисляемых-выражениях)

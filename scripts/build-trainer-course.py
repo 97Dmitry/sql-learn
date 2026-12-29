@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import posixpath
 import re
 import runpy
 import subprocess
@@ -107,6 +108,14 @@ def check_help(modules, docs):
     print(f"F1: проверено терминов: {len(seen)}.")
 
 
+def lesson_hint(path: str, topics: str) -> str:
+    """В редакторе подсказка выводится как обычный текст, без Markdown."""
+    match = re.match(r"^# .+\n\n> (\S[^\n]*)\n\n", topics)
+    if not match or re.search(r"[`*]|!\[|\]\(|<\w|^[-#>]\s|~~|__|\s$", match[1]):
+        raise ValueError(f"{path}: после заголовка нужна однострочная подсказка без разметки")
+    return match[1]
+
+
 def practice(path: Path, lesson: str) -> dict:
     source = read(path)
     if re.search(r"(?m)^\s*-\s+\[[xX]\]", source):
@@ -124,6 +133,45 @@ def practice(path: Path, lesson: str) -> dict:
                           "block": block, "text": text})
     return {"id": prefix, "path": key(path), "intro": data["intro"],
             "blockIntros": data["blockIntros"], "tasks": tasks}
+
+
+def check_reader_links(modules, docs):
+    """Проверить относительные ссылки по составу тренажёра, а не всего репозитория."""
+    links = runpy.run_path(str(ROOT / "scripts/check-links.py"))
+    # В оглавлениях приложения нет заголовков исходного README.
+    screens = {"course/00-overview.md", "course/reference/README.md"}
+    texts = docs.copy()
+    for module in modules:
+        screens.add(module["path"])
+        texts[module["path"]] = module["goals"]
+        for lesson in module["lessons"]:
+            screens.add(lesson["path"])
+            for practice in lesson["practices"]:
+                parts = [practice["intro"]]
+                block = None
+                for task in practice["tasks"]:
+                    if block != task["block"]:
+                        block = task["block"]
+                        parts.extend([f"## {block}", practice["blockIntros"].get(block, "")])
+                    parts.append(task["text"])
+                texts[practice["path"]] = "\n\n".join(parts)
+    anchors = {}
+    for path, body in texts.items():
+        for href in links["LINK_RE"].findall(links["strip_code_fences"](body)):
+            if href.startswith(("https://", "http://")):
+                continue
+            name, _, anchor = href.partition("#")
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(path), name)) if name else path
+            if target in screens and not anchor:
+                continue
+            if target in texts and target not in screens:
+                if not anchor:
+                    continue
+                if target not in anchors:
+                    anchors[target] = links["anchors_in"](texts[target])
+                if anchor in anchors[target]:
+                    continue
+            raise ValueError(f"{path}: ссылка не открывается в тренажёре: {href}")
 
 
 def bundle(*, check_only=False, preview=None):
@@ -146,20 +194,21 @@ def bundle(*, check_only=False, preview=None):
             name = re.sub(r"^# (?:Урок )?(?:\d{2}\.)?\d{2}\. ", "", heading)
             chapters = [document(p) for p in sorted(lecture.glob("[0-9][0-9]-*.md"))]
             chapters.append(document(directory / "summary.md"))
-            chapters.append(document(directory / "topics.md"))
+            topics = document(directory / "topics.md")
+            chapters.append(topics)
+            hint = lesson_hint(topics, docs[topics])
             practices = [practice(p, lid) for p in sorted(
                 (directory / "practices").glob("practice-[0-9][0-9].md")
             )]
             if not chapters or not practices:
                 raise ValueError(f"неполный урок {lid}")
             lessons.append({"id": lid, "title": name, "path": key(lecture / "README.md"),
-                            "chapters": chapters, "practices": practices})
-        start = "Назначение модуля" if mid == "01" else "Перед началом"
-        goals = [(start, section(overview, start)),
-                 ("Обязательные понятия", section(overview, "Обязательные понятия модуля")),
-                 ("Переход", section(overview, "Выход из модуля").split("\n\n")[0])]
+                            "chapters": chapters, "hint": hint, "practices": practices})
+        goals = [("Перед началом", section(overview, "Перед началом")),
+                 ("Темы уроков", section(overview, "Обязательные понятия модуля")),
+                 ("Самопроверка", section(overview, "Самопроверка").split("\n\n")[0])]
         if any(not text or "progress.md" in text for _, text in goals):
-            raise ValueError(f"проверь карту целей и перехода модуля {mid}")
+            raise ValueError(f"проверь введение, темы и самопроверку модуля {mid}")
         modules.append({"id": mid, "title": title, "path": key(module / "README.md"),
                         "goals": "\n\n".join(f"### {k}\n\n{v}" for k, v in goals),
                         "lessons": lessons})
@@ -172,11 +221,10 @@ def bundle(*, check_only=False, preview=None):
     )]
     guides.append(document(COURSE / "progression-policy.md"))
     guides.append(document(ROOT / "infra/README.md"))
-    setup = ROOT / "docs/local-setup.md"
-    # В справочник входят запуск и остановка стенда. Остальное относится к исходникам.
-    guide, _ = read(setup).split("\n<!-- end:trainer -->")
-    guides.append(document(setup, guide.rstrip()))
-    guides.append(document(ROOT / "db/README.md"))
+    # Вторая часть этих руководств описывает работу с исходниками и проверки курса.
+    for path in (ROOT / "docs/local-setup.md", ROOT / "db/README.md"):
+        guide, _ = read(path).split("\n<!-- end:trainer -->")
+        guides.append(document(path, guide.rstrip()))
     guides.append(document(ROOT / "scripts/check-lab-data.sql",
                            "# Проверка набора событий\n\n```sql\n"
                            + read(ROOT / "scripts/check-lab-data.sql") + "\n```"))
@@ -189,11 +237,12 @@ def bundle(*, check_only=False, preview=None):
     practices = [p for m in modules for lesson in m["lessons"] for p in lesson["practices"]]
     attach(practices, init, docs["course/module-15/lesson-08-capstone/lecture/01-policy.md"],
            read(TRAINER / "offline.json"), preview=preview)
-    if check_only or preview is not None:
-        return
     for p in [*files, ROOT / "infra/verify.compose.yml", ROOT / "infra/lab.compose.yml", ROOT / "docker-compose.yml",
               ROOT / "scripts/lab-session.sh", ROOT / "scripts/lecture-examples.sha256"]:
         document(p, f"# {key(p)}\n\n```{p.suffix[1:]}\n{read(p)}\n```")
+    check_reader_links(modules, docs)
+    if check_only or preview is not None:
+        return
     data = {"modules": modules, "docs": docs, "cards": cards, "guides": guides,
             "tables": json.loads(read(SCHEMA))}
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -210,8 +259,8 @@ def bundle(*, check_only=False, preview=None):
     (OUT / "init.sql").write_text(init, encoding="utf-8")
     lessons = [lesson for module in modules for lesson in module["lessons"]]
     total = sum(len(p["tasks"]) for l in lessons for p in l["practices"])
-    print(f"Тренажёр: {len(modules)} модулей, {len(lessons)} уроков, {total} заданий, "
-          f"{len(cards)} карточек, {len(data['tables'])} таблиц.")
+    print(f"Тренажёр: модулей — {len(modules)}, уроков — {len(lessons)}, заданий — {total}, "
+          f"карточек — {len(cards)}, таблиц — {len(data['tables'])}.")
 
 
 if __name__ == "__main__":

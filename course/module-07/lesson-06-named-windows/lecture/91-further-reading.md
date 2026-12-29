@@ -1,18 +1,18 @@
 # Дальнейшее чтение
 
-## Long Read
+## Порядок равных строк в нескольких окнах
 
-Прочти правила наследования `WINDOW` и гарантии обработки нескольких окон. Нарисуй две возможные последовательности сортировок для противоположных порядков. Укажи, какие свойства результата от этого не зависят.
+Прочитай правила копирования `WINDOW` в описании `SELECT` и гарантии порядка в разделе об обработке окон. Вычисли два накопительных итога с одинаковыми ключами и разными рамками. Затем поменяй направление сортировки в одном окне. В каком случае PostgreSQL гарантирует одинаковую последовательность равных строк в обоих вычислениях?
 
-## Sources
+## Страница за пределами результата
 
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `tutorial-window`](https://www.postgresql.org/docs/18/tutorial-window.html)
+Как вернуть общее число строк, если запрошенная страница пуста? Сравни два способа: отдельный запрос для подсчёта и одну строку с числом и массивом записей. Как будет выглядеть каждый результат при отсутствии данных? Вопрос о согласованности двух запросов при одновременной записи можно проверить после модуля 10.
 
-## Self-Study Prompts
+## Источники
 
-Как передать клиенту общий размер выборки при запросе страницы за концом? Сравни отдельный запрос и единственную строку с коллекцией результатов по согласованности и форме.
+- [PostgreSQL 18 · Порядок обработки SELECT и предложение WINDOW](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18 · Синтаксис оконных вызовов и границ рамки](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18 · Обработка окон после группировки](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Введение в оконные функции](https://www.postgresql.org/docs/18/tutorial-window.html)
 
 [К оглавлению](README.md)

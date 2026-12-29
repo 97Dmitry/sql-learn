@@ -1,21 +1,21 @@
 # Дальнейшее чтение
 
-## Long Read
+## Новая проверка у существующего домена
 
-Сопоставь разделы про `CREATE DOMAIN`, `ALTER DOMAIN`, `CREATE TYPE` и `ALTER TYPE`. Найди различие между валидацией старых значений и проверкой вновь приведенных выражений.
+Сопоставь `CREATE DOMAIN` и `ALTER DOMAIN`. Пусть верхнюю границу скидки снижают со 100 до 80, а в одной из таблиц осталась скидка 90. Выясни, как проверить значения сразу в нескольких таблицах и чем эта операция отличается от приведения одного выражения к домену.
 
-## Sources
+## Общий справочник для двух приложений
 
-- [PostgreSQL 18 · `sql-createdomain`](https://www.postgresql.org/docs/18/sql-createdomain.html)
-- [PostgreSQL 18 · `sql-alterdomain`](https://www.postgresql.org/docs/18/sql-alterdomain.html)
-- [PostgreSQL 18 · `rowtypes`](https://www.postgresql.org/docs/18/rowtypes.html)
-- [PostgreSQL 18 · `datatype-enum`](https://www.postgresql.org/docs/18/datatype-enum.html)
-- [PostgreSQL 18 · `sql-createtype`](https://www.postgresql.org/docs/18/sql-createtype.html)
-- [PostgreSQL 18 · `sql-altertype`](https://www.postgresql.org/docs/18/sql-altertype.html)
-- [PostgreSQL 18 · `typeconv-union-case`](https://www.postgresql.org/docs/18/typeconv-union-case.html)
+По `CREATE TYPE` и `ALTER TYPE` установи, какие изменения перечисления можно провести без замены типа. В двух приложениях есть метка `ready`, но в первом она означает готовность к отправке, во втором — к выдаче. Спроектируй переход к справочнику так, чтобы для старого события можно было восстановить исходную метку, её место в прежнем порядке и смысл в конкретном приложении.
 
-## Self-Study Prompts
+## Источники
 
-Смоделируй замену двух несовместимых перечислений общим справочником. Как сохранить исходную метку, порядок и возможность прочитать старые события?
+- [PostgreSQL 18 · Определение домена](https://www.postgresql.org/docs/18/sql-createdomain.html)
+- [PostgreSQL 18 · Изменение ограничений домена](https://www.postgresql.org/docs/18/sql-alterdomain.html)
+- [PostgreSQL 18 · Составные типы и обращение к полям](https://www.postgresql.org/docs/18/rowtypes.html)
+- [PostgreSQL 18 · Значения и порядок перечисления](https://www.postgresql.org/docs/18/datatype-enum.html)
+- [PostgreSQL 18 · Объявление типа](https://www.postgresql.org/docs/18/sql-createtype.html)
+- [PostgreSQL 18 · Изменение типа и добавление меток](https://www.postgresql.org/docs/18/sql-altertype.html)
+- [PostgreSQL 18 · Выбор общего типа в UNION и CASE](https://www.postgresql.org/docs/18/typeconv-union-case.html)
 
 [К оглавлению](README.md)

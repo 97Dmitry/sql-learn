@@ -1,19 +1,21 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Скобки и выбор общего типа
 
-Прочитай в Type Conversion пример с несколькими `UNION` и определи, в каком поддереве выражения фиксируется тип. Затем изучи ограничения `ORDER BY` у составной выборки.
+Найди в главе о приведении типов пример с двумя `NULL` и целым числом. В какой паре запросов фиксируется тип `text`? Переставь скобки так, чтобы первым с целым числом объединялся один `NULL`. Предскажи тип и проверь его через `pg_typeof`.
 
-## Sources
+В главе об объединении запросов найди пример с `LIMIT`. Сравни, какие строки будут отобраны, если добавить `ORDER BY` и ограничить только второй запрос или весь результат.
 
-- [PostgreSQL 18 · `queries-union`](https://www.postgresql.org/docs/18/queries-union.html)
-- [PostgreSQL 18 · `typeconv-union-case`](https://www.postgresql.org/docs/18/typeconv-union-case.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `queries-order`](https://www.postgresql.org/docs/18/queries-order.html)
-- [PostgreSQL 18 · `queries-limit`](https://www.postgresql.org/docs/18/queries-limit.html)
+## Симметрическая разность с повторами
 
-## Self-Study Prompts
+Для каждого значения выведи столько копий, на сколько число его вхождений в одном списке превышает число в другом. Проверь на значении, встречающемся пять раз слева и три справа. Поменяй списки местами. Как должен измениться результат, если дополнительно указывать источник лишних копий?
 
-Можно ли построить симметрическую разность с сохранением избытка повторов? Проверь случай, когда на обоих входах один ключ и разные числа записей.
+## Источники
+
+- [PostgreSQL 18 · Объединение, пересечение и разность](https://www.postgresql.org/docs/18/queries-union.html)
+- [PostgreSQL 18 · Выбор общего типа в UNION и CASE](https://www.postgresql.org/docs/18/typeconv-union-case.html)
+- [PostgreSQL 18 · Синтаксис и правила выполнения SELECT](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18 · Сортировка результата](https://www.postgresql.org/docs/18/queries-order.html)
+- [PostgreSQL 18 · Ограничение числа строк и смещение](https://www.postgresql.org/docs/18/queries-limit.html)
 
 [К оглавлению](README.md)

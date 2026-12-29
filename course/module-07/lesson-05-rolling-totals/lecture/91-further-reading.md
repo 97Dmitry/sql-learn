@@ -1,19 +1,22 @@
 # Дальнейшее чтение
 
-## Long Read
+## Число наблюдений в среднем
 
-Сравни определение `avg`, `sum` и `count` на пустом наборе и при фильтрации аргументов. Изучи обработку смещений по дате и `timestamptz` вокруг смены часового пояса.
+Сравни описания `sum`, `avg` и `count`. Проверь три случая: пустая рамка, рамка только с `NULL` и рамка, в которой ни одна строка не прошла `FILTER`. Какие счётчики нужны, чтобы различить их?
 
-## Sources
+В разделе об операциях с датами найди пример с переходом на летнее время. Проверь, останется ли местный час прежним при добавлении суток и при добавлении 24 часов.
 
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
-- [PostgreSQL 18 · `functions-window`](https://www.postgresql.org/docs/18/functions-window.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `functions-datetime`](https://www.postgresql.org/docs/18/functions-datetime.html)
-- [PostgreSQL 18 · `functions-srf`](https://www.postgresql.org/docs/18/functions-srf.html)
+## Что можно восстановить из дневных итогов
 
-## Self-Study Prompts
+Какие два дневных показателя позволяют восстановить среднее по событиям за месяц? Придумай два журнала за одни и те же даты с одинаковым числом покупателей в каждый день, но с разным числом уникальных покупателей за весь период.
 
-Какие первичные показатели достаточно хранить по дням, чтобы восстановить среднее по событиям за любой период? Получится ли тем же способом восстановить число различных покупателей?
+## Источники
+
+- [PostgreSQL 18 · Агрегаты и гипотетические наборы](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18 · Оконные функции, их аргументы и типы результатов](https://www.postgresql.org/docs/18/functions-window.html)
+- [PostgreSQL 18 · Синтаксис оконных вызовов и границ рамки](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18 · Операции с датами, временем и интервалами](https://www.postgresql.org/docs/18/functions-datetime.html)
+- [PostgreSQL 18 · Построение последовательностей с generate_series](https://www.postgresql.org/docs/18/functions-srf.html)
+- [Антон Жиянов · Скользящие агрегаты (на английском)](https://antonz.org/sql-window-functions-rolling-aggregates/)
 
 [К оглавлению](README.md)

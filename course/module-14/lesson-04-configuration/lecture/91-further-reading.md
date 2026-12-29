@@ -1,22 +1,22 @@
-# Дальнейшее чтение
+# Документация и самостоятельная работа
 
-## Long Read
+## Последовательность переопределений work_mem
 
-Прочти `config-setting` в порядке источников. На бумаге проведи значение от файла и `ALTER ROLE` до локального эксперимента внутри транзакции.
+В файле задано 4 МиБ, для роли 8 МиБ. После входа пользователь установил 16 МиБ через `SET`, а в новой транзакции 2 МиБ через `SET LOCAL`. По описанию `SET` предскажи значения после `COMMIT`, последующего `RESET` и нового входа. Как проверить источник на каждом шаге, не читая файлы сервера?
 
-## Sources
+## Временные файлы и задержки на диске
 
-- [PostgreSQL 18 · `view-pg-settings`](https://www.postgresql.org/docs/18/view-pg-settings.html)
-- [PostgreSQL 18 · `config-setting`](https://www.postgresql.org/docs/18/config-setting.html)
-- [PostgreSQL 18 · `sql-set`](https://www.postgresql.org/docs/18/sql-set.html)
-- [PostgreSQL 18 · `sql-altersystem`](https://www.postgresql.org/docs/18/sql-altersystem.html)
-- [PostgreSQL 18 · `runtime-config-resource`](https://www.postgresql.org/docs/18/runtime-config-resource.html)
-- [PostgreSQL 18 · `runtime-config-query`](https://www.postgresql.org/docs/18/runtime-config-query.html)
-- [PostgreSQL 18 · `runtime-config-wal`](https://www.postgresql.org/docs/18/runtime-config-wal.html)
-- [PostgreSQL 18 · `functions-admin`](https://www.postgresql.org/docs/18/functions-admin.html)
+Составь план наблюдений для сортировки, которая не помещается в память. Что в плане запроса покажет использование временных файлов? Какие измерения за тот же интервал помогут отличить рост объёма временных записей от увеличения очереди на диске или недостатка кэша?
 
-## Self-Study Prompts
+## Источники
 
-Как отличить нехватку памяти отдельной сортировки от очереди на диск и недостатка кэша, если все три случая увеличивают время запроса?
+- [PostgreSQL 18 · Значения параметров в pg_settings](https://www.postgresql.org/docs/18/view-pg-settings.html)
+- [PostgreSQL 18 · Способы задания параметров](https://www.postgresql.org/docs/18/config-setting.html)
+- [PostgreSQL 18 · SET и SET LOCAL](https://www.postgresql.org/docs/18/sql-set.html)
+- [PostgreSQL 18 · Изменение конфигурации через ALTER SYSTEM](https://www.postgresql.org/docs/18/sql-altersystem.html)
+- [PostgreSQL 18 · Память и другие ресурсы сервера](https://www.postgresql.org/docs/18/runtime-config-resource.html)
+- [PostgreSQL 18 · Настройки планировщика запросов](https://www.postgresql.org/docs/18/runtime-config-query.html)
+- [PostgreSQL 18 · Журнал предзаписи и контрольные точки](https://www.postgresql.org/docs/18/runtime-config-wal.html)
+- [PostgreSQL 18 · Функции управления конфигурацией](https://www.postgresql.org/docs/18/functions-admin.html)
 
 [К оглавлению](README.md)

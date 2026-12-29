@@ -1,18 +1,18 @@
-# Дальнейшее чтение
+# Что можно узнать по ключу группировки
 
-## Long Read
+В описании `SELECT` прочитай раздел Functional Dependencies. Сравни две ситуации: идентификатор уникален на сегодняшних данных и идентификатор объявлен первичным ключом. Почему PostgreSQL проверяет допустимость запроса, не просматривая для этого все строки таблицы?
 
-В `SELECT` прочитай Functional Dependencies и правила разрешения неоднозначности. Сопоставь `GROUP BY a+b` с `GROUP BY a,b`: можно ли из суммы восстановить каждый компонент?
+Сопоставь `GROUP BY a+b` и `GROUP BY a,b` для пар `(1,4)` и `(2,3)`. Какие значения можно однозначно восстановить из каждого ключа? Отдельно проверь правила выбора между именем исходного столбца и псевдонимом в `SELECT`.
 
-## Sources
+## Группировка текста при разных правилах сравнения
 
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `functions-datetime`](https://www.postgresql.org/docs/18/functions-datetime.html)
-- [PostgreSQL 18 · `ddl-constraints`](https://www.postgresql.org/docs/18/ddl-constraints.html)
+Изучи недетерминированные правила сравнения текста. Подбери две подписи, которые одно правило различает, а другое считает равными. Сравни группировку по подписи и по числовому идентификатору. Как изменится результат, если в ключ включить оба поля?
 
-## Self-Study Prompts
+## Источники
 
-Построй контрпример, где группировка по текстовой подписи меняется при смене collation, а по идентификатору остается стабильной.
+- [PostgreSQL 18: Группировка, HAVING и наборы группировки](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18: имена столбцов и функциональные зависимости в SELECT](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18: Часовые пояса и усечение дат](https://www.postgresql.org/docs/18/functions-datetime.html)
+- [PostgreSQL 18: Первичные ключи и уникальность](https://www.postgresql.org/docs/18/ddl-constraints.html)
 
 [К оглавлению](README.md)

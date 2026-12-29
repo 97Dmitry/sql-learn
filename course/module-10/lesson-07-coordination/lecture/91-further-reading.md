@@ -1,20 +1,22 @@
-# Дальнейшее чтение
+# Подписка и восстановление после сбоя
 
-## Long Read
+## Подключение слушателя
 
-Сопоставь правила очереди уведомлений, жизненный цикл подписки и ограничение на подготовку транзакции с `NOTIFY`. Почему слушатель должен иметь выделенное подключение?
+Сопоставь срок действия `LISTEN` со временем хранения уведомлений в очереди. Нарисуй последовательность, в которой отправитель фиксирует событие во время первого чтения заданий слушателем. При каком порядке подписки и чтения событие может встретиться дважды? Когда его можно пропустить?
 
-## Sources
+По документации выясни, почему слушателю удобно выделить отдельное подключение и какое ограничение накладывает `NOTIFY` на подготовку транзакции к двухфазной фиксации.
 
-- [PostgreSQL 18 · `explicit-locking`](https://www.postgresql.org/docs/18/explicit-locking.html)
-- [PostgreSQL 18 · `functions-admin`](https://www.postgresql.org/docs/18/functions-admin.html)
-- [PostgreSQL 18 · `sql-listen`](https://www.postgresql.org/docs/18/sql-listen.html)
-- [PostgreSQL 18 · `sql-notify`](https://www.postgresql.org/docs/18/sql-notify.html)
-- [PostgreSQL 18 · `sql-unlisten`](https://www.postgresql.org/docs/18/sql-unlisten.html)
-- [PostgreSQL 18 · `sql-insert`](https://www.postgresql.org/docs/18/sql-insert.html)
+## Срок хранения записей о приёме
 
-## Self-Study Prompts
+Получатель `stock` хранит ключи 30 дней, а `mail` — 7 дней. Через 10 дней диспетчер повторно отправляет старое событие. Что каждый получатель ещё может проверить по своему реестру? Как изменится ответ, если при повторе исправили ошибку в сумме, сохранив прежний ключ?
 
-Что изменится, если два независимых получателя имеют разные сроки хранения истории? Как корректно переотправить одно событие после обнаружения дефекта?
+## Источники
+
+- [Явные блокировки и взаимоблокировки](https://www.postgresql.org/docs/18/explicit-locking.html)
+- [Функции управления рекомендательными блокировками](https://www.postgresql.org/docs/18/functions-admin.html)
+- [`LISTEN`: регистрация слушателя](https://www.postgresql.org/docs/18/sql-listen.html)
+- [`NOTIFY`: доставка уведомлений](https://www.postgresql.org/docs/18/sql-notify.html)
+- [`UNLISTEN`: отмена подписки](https://www.postgresql.org/docs/18/sql-unlisten.html)
+- [`INSERT`: обработка конфликтов уникальности](https://www.postgresql.org/docs/18/sql-insert.html)
 
 [К оглавлению](README.md)

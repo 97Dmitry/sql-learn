@@ -4,81 +4,73 @@
 
 ## Урок 01
 
-- [Литерал, столбец и выбор оператора](../module-02/lesson-01-type-resolution/lecture/01-inference.md) — `pg_typeof` возвращает тип выражения; голый строковый литерал до разрешения контекста имеет тип `unknown`.
-- [Контекст приведения, typmod и точка потери](../module-02/lesson-01-type-resolution/lecture/02-cast-context.md) — Явное преобразование, присваивание и неявный переход в выражении допускают разные множества путей.
-- [Контролируемый разбор грязных строк](../module-02/lesson-01-type-resolution/lecture/03-validation.md) — `pg_input_is_valid(текст, имя_типа)` проверяет ввод для поддерживающих мягкие ошибки типов; это не общий перехват исключений.
+- [Тип выражения](../module-02/lesson-01-type-resolution/lecture/01-inference.md) — `pg_typeof` возвращает SQL-тип. Пока контекст не определил тип строкового литерала, его тип — `unknown`.
+- [Приведение типов](../module-02/lesson-01-type-resolution/lecture/02-cast-context.md) — явное приведение, присваивание и неявное преобразование в выражении допускают разные переходы между типами.
+- [Проверка текста](../module-02/lesson-01-type-resolution/lecture/03-validation.md) — `pg_input_is_valid(текст, имя_типа)` при неверном вводе возвращает `false`, если тип поддерживает мягкие ошибки. Иначе возможна ошибка запроса.
 
 ## Урок 02
 
-- [Остаток](../module-02/lesson-02-numeric/lecture/01-integers.md#что-осталось-после-деления) — ненулевой `mod(a,b)` имеет знак `a`; `int` равнозначен `integer`.
-- [Выбор точности](../module-02/lesson-02-numeric/lecture/03-approximate.md#что-задает-параметр-float) — `float(1..24)` → `real`, `float(25..53)` → `double precision`; параметр задан в битах.
-- [Тип вычисления](../module-02/lesson-02-numeric/lecture/02-decimals.md#точность-входа-и-точность-функции) — `decimal` = `numeric`; `sqrt(2)` → `double precision`, `sqrt(2::numeric)` → `numeric`.
-
-- [Целая арифметика и переполнение](../module-02/lesson-02-numeric/lecture/01-integers.md) — Деление двух целых отбрасывает дробную часть к нулю; позднее приведение не восстанавливает потерю.
-- [Десятичные деньги, масштаб и единица расчета](../module-02/lesson-02-numeric/lecture/02-decimals.md) — `numeric(p,s)` сначала округляет до масштаба `s`, затем проверяет вместимость; у `numeric` без параметров масштаб не фиксирован.
-- [Приближенные числа, допуски и особые значения](../module-02/lesson-02-numeric/lecture/03-approximate.md) — Для конечных приближенных измерений граница ошибки должна быть частью спецификации; `NaN` в PostgreSQL равен `NaN`.
+- [Деление целых](../module-02/lesson-02-numeric/lecture/01-integers.md) — дробная часть отбрасывается в сторону нуля. Приведение результата к `numeric` её не восстановит.
+- [Остаток от деления](../module-02/lesson-02-numeric/lecture/01-integers.md#знак-остатка-от-деления) — знак ненулевого `mod(a,b)` совпадает со знаком `a`. Имена `int` и `integer` равнозначны.
+- [Округление](../module-02/lesson-02-numeric/lecture/02-decimals.md) — `numeric(p,s)` сначала округляет до масштаба `s`, затем проверяет, помещается ли число в тип. У `numeric` без параметров масштаб не фиксирован.
+- [Тип результата `sqrt`](../module-02/lesson-02-numeric/lecture/02-decimals.md#как-тип-аргумента-влияет-на-результат-функции) — `sqrt(2)` возвращает `double precision`, `sqrt(2::numeric)` — `numeric`. Имена `decimal` и `numeric` равнозначны.
+- [Точность `float(p)`](../module-02/lesson-02-numeric/lecture/03-approximate.md#что-задает-параметр-float) — `p` задаётся в битах. При `p` от 1 до 24 выбирается `real`, от 25 до 53 — `double precision`.
+- [Приближённые значения](../module-02/lesson-02-numeric/lecture/03-approximate.md) — при сравнении конечных чисел с плавающей точкой учитывай допустимую погрешность. В PostgreSQL `NaN` равен `NaN`.
 
 ## Урок 03
 
-- [Срез](../module-02/lesson-03-text/lecture/01-storage.md#границы-среза-и-набор-удаляемых-символов) — `substr` считает позиции от 1, `trim` удаляет с краев символы заданного набора.
-- [Регистр](../module-02/lesson-03-text/lecture/02-collation.md#граница-слова-при-смене-регистра) — у `initcap` граница слова проходит по символам, которые не являются буквами или цифрами.
-- [Если совпадений нет](../module-02/lesson-03-text/lecture/03-patterns.md#позиция-совпадение-или-набор-строк) — для известной строки `strpos` и `regexp_count` → 0, `regexp_match` → `NULL`, `regexp_matches` → 0 строк.
-- [Длина подписи](../module-02/lesson-03-text/lecture/04-formatting.md#когда-преобразование-теряет-данные) — `lpad` и `rpad` обрезают лишнее **справа**.
-
-- [Регулярные выражения](../module-02/lesson-03-text/lecture/03-patterns.md) — `regexp_like(s, p, 'i')` проверяет совпадение без учета регистра.
-
-- [Символы, байты и дополнение пробелами](../module-02/lesson-03-text/lecture/01-storage.md) — `varchar(n)` ограничен числом символов; `char(n)` дополняется пробелами, которые при сравнении двух `char` несущественны.
-- [Нормализация Unicode, регистр и равенство](../module-02/lesson-03-text/lecture/02-collation.md) — В UTF-8 `normalize(s, NFC)` приводит канонически эквивалентные последовательности к общей форме; collation выбирается отдельно.
-- [Четыре режима сопоставления](../module-02/lesson-03-text/lecture/03-patterns.md) — `LIKE` и `SIMILAR TO` проверяют всю строку; POSIX `~` ищет фрагмент, пока границы не зафиксированы якорями.
-- [Сборка подписи и извлечение полей](../module-02/lesson-03-text/lecture/04-formatting.md) — `concat_ws` пропускает аргументы `NULL`, но оставляет пустые строки; `format('%s', NULL)` вставляет пустой текст.
+- [Длина в символах](../module-02/lesson-03-text/lecture/01-storage.md) — `varchar(n)` допускает до `n` символов. `char(n)` дополняется пробелами справа. При сравнении двух `char` конечные пробелы не учитываются.
+- [Подстрока и обрезка](../module-02/lesson-03-text/lecture/01-storage.md#выбор-подстроки-и-удаление-символов-по-краям) — `substr` нумерует символы с 1. `trim` удаляет с краёв символы из указанного набора.
+- [Нормализация Unicode](../module-02/lesson-03-text/lecture/02-collation.md) — в UTF-8 `normalize(s, NFC)` приводит канонически эквивалентные строки к общей форме. Правило сортировки задаётся отдельно.
+- [Начало слова](../module-02/lesson-03-text/lecture/02-collation.md#граница-слова-при-смене-регистра) — для `initcap` слова разделяет любой символ, кроме букв и цифр.
+- [Границы совпадения](../module-02/lesson-03-text/lecture/03-patterns.md) — `LIKE` и `SIMILAR TO` сопоставляют шаблон со всей строкой. Оператор `~` ищет фрагмент, если шаблон не закреплён якорями.
+- [Ограничение длины](../module-02/lesson-03-text/lecture/04-formatting.md#дополнение-и-обрезка-строк) — если строка длиннее заданной длины, `lpad` и `rpad` отбрасывают символы справа.
+- [Отсутствие совпадений](../module-02/lesson-03-text/lecture/03-patterns.md#позиция-совпадение-или-набор-строк) — при известных аргументах `strpos` и `regexp_count` вернут 0, `regexp_match` — `NULL`, `regexp_matches` — ни одной строки.
+- [Поиск без учёта регистра](../module-02/lesson-03-text/lecture/03-patterns.md) — `regexp_like(s, p, 'i')` проверяет, соответствует ли фрагмент строки регулярному выражению.
+- [Соединение строк](../module-02/lesson-03-text/lecture/04-formatting.md) — `concat_ws` пропускает `NULL` среди соединяемых значений и сохраняет пустые строки. `format('%s', NULL)` вставляет пустую строку.
 
 ## Урок 04
 
-- [Ветвление CASE и общий тип результата](../module-02/lesson-04-conditional/lecture/01-case.md) — У `CASE` выбирается первая истинная ветвь; без срабатывания и без `ELSE` возвращается типизированный `NULL`.
-- [Подстановка COALESCE и снятие маркера NULLIF](../module-02/lesson-04-conditional/lecture/02-coalesce.md) — `COALESCE` выбирает первый известный аргумент; `NULLIF(a,b)` дает `NULL` при истинном равенстве, иначе возвращает первый операнд сравнения.
-- [Экстремумы и полнота одной строки](../module-02/lesson-04-conditional/lecture/03-extrema.md) — В PostgreSQL `GREATEST` и `LEAST` игнорируют `NULL`, пока есть хотя бы один известный аргумент.
+- [Выбор ветви](../module-02/lesson-04-conditional/lecture/01-case.md) — `CASE` возвращает результат первой подходящей ветви. Если совпадений нет и `ELSE` опущен, результат — `NULL` общего типа ветвей.
+- [Замена значений](../module-02/lesson-04-conditional/lecture/02-coalesce.md) — `COALESCE` возвращает первый аргумент, отличный от `NULL`. `NULLIF(a,b)` возвращает `NULL` при истинном `a = b`, иначе — первый операнд сравнения.
+- [Минимум и максимум](../module-02/lesson-04-conditional/lecture/03-extrema.md) — в PostgreSQL `LEAST` и `GREATEST` пропускают `NULL` и возвращают `NULL` только тогда, когда все аргументы равны `NULL`.
 
 ## Урок 05
 
-- [Сборка момента](../module-02/lesson-05-time/lecture/03-arithmetic.md#дата-из-полей-текста-и-секунд) — `to_timestamp(число)` принимает секунды Unix; `make_timestamptz` без явной зоны использует `TimeZone`.
-- [Календарная дата](../module-02/lesson-05-time/lecture/04-series.md#чьи-сегодня-сутки) — `current_date` соответствует началу транзакции в зоне сеанса.
-
-- [Сетка времени](../module-02/lesson-05-time/lecture/03-arithmetic.md#интервалы-с-заданной-точкой-отсчета) — `date_bin(шаг, t, начало)` дает начало интервала, шаг положительный и без месяцев.
-
-- [Шкала времени и AT TIME ZONE](../module-02/lesson-05-time/lecture/01-instant.md) — `timestamp AT TIME ZONE zone` дает момент; `timestamptz AT TIME ZONE zone` дает показание местных часов без зоны.
-- [Местные сутки и перевод часов](../module-02/lesson-05-time/lecture/02-boundaries.md) — Для местного дня переводи в моменты две соседние календарные полуночи; правая граница исключается.
-- [Интервалы, усечение и возраст](../module-02/lesson-05-time/lecture/03-arithmetic.md) — В `interval` месяцы, дни и микросекунды хранятся раздельно; `age` дает календарную разницу.
-- [Шкала наблюдений и источник «сейчас»](../module-02/lesson-05-time/lecture/04-series.md) — `generate_series` включает достижимый конец; `now()` фиксируется в начале транзакции.
+- [Часовой пояс](../module-02/lesson-05-time/lecture/01-instant.md) — `timestamp AT TIME ZONE zone` даёт `timestamptz`, а `timestamptz AT TIME ZONE zone` — местное время типа `timestamp`.
+- [Местные сутки](../module-02/lesson-05-time/lecture/02-boundaries.md) — переведи две последовательные местные полуночи в моменты времени. Первую включи в период, вторую исключи.
+- [Момент времени](../module-02/lesson-05-time/lecture/03-arithmetic.md#дата-из-полей-текста-и-секунд) — `to_timestamp(число)` принимает секунды с начала эпохи Unix. Если в `make_timestamptz` не указать часовой пояс, используется `TimeZone`.
+- [Календарная разница](../module-02/lesson-05-time/lecture/03-arithmetic.md) — `interval` хранит месяцы, дни и микросекунды отдельно. `age` вычисляет разницу в календарных единицах.
+- [Начало интервала](../module-02/lesson-05-time/lecture/03-arithmetic.md#интервалы-с-заданной-точкой-отсчета) — `date_bin(шаг, t, начало)` возвращает начало интервала, содержащего `t`. Шаг должен быть положительным и не содержать месяцев или более крупных календарных единиц.
+- [Текущая дата](../module-02/lesson-05-time/lecture/04-series.md#текущая-дата-в-часовом-поясе-сеанса) — `current_date` — дата начала транзакции в часовом поясе сеанса.
+- [Последовательность и текущее время](../module-02/lesson-05-time/lecture/04-series.md) — `generate_series` включает конечное значение, если шаг приводит точно к нему. `now()` возвращает момент начала транзакции.
 
 ## Урок 06
 
-- [Агрегаты диапазонов](../module-02/lesson-06-ranges/lecture/03-algebra.md#совокупное-покрытие-и-общая-часть) — `range_agg` сохраняет разрывы покрытия, `range_intersect_agg` вычисляет общую часть.
-
-- [Подтип, границы и канонизация](../module-02/lesson-06-ranges/lecture/01-construction.md) — Конструктор из двух концов по умолчанию создает `[)`; у дискретных встроенных диапазонов есть каноническая форма.
-- [Пустота, неизвестность и бесконечность](../module-02/lesson-06-ranges/lecture/02-missing.md) — Пропущенный аргумент-значение `NULL` на месте конца снимает ограничение; `NULL::tstzrange` означает отсутствие всего диапазона.
-- [Принадлежность, смежность и multirange](../module-02/lesson-06-ranges/lecture/03-algebra.md) — `&&` проверяет общий элемент, `-|-` — смежность без пересечения; `*` вычисляет пересечение.
+- [Границы](../module-02/lesson-06-ranges/lecture/01-construction.md) — конструктор с двумя заданными границами по умолчанию использует `[)`. Для `int4range`, `int8range` и `daterange` это каноническая форма.
+- [Отсутствие границы](../module-02/lesson-06-ranges/lecture/02-missing.md) — `NULL` на месте границы снимает ограничение с этой стороны. `NULL::tstzrange` — неизвестный период, `empty` — период без единой точки.
+- [Смежность и пересечение](../module-02/lesson-06-ranges/lecture/03-algebra.md) — `&&` проверяет наличие общего элемента, `-|-` — смежность без пересечения, `*` возвращает само пересечение.
+- [Объединение и пересечение по строкам](../module-02/lesson-06-ranges/lecture/03-algebra.md#совокупное-покрытие-и-общая-часть) — `range_agg` сохраняет разрывы, `range_intersect_agg` оставляет общую часть. Обе функции пропускают `NULL`.
 
 ## Урок 07
 
-- [Вид значения](../module-02/lesson-07-json/lecture/01-representation.md#какой-тип-у-корня-документа) — `json_typeof('null')` → текст `null`, `json_typeof(NULL)` → SQL `NULL`.
-- [Создание по пути](../module-02/lesson-07-json/lecture/02-containment.md#как-собрать-новое-значение-по-пути) — `jsonb_set` не создает цепочку отсутствующих предков.
-- [Проверка пути](../module-02/lesson-07-json/lecture/03-path.md#разворачивание-объекта-и-проверка-условия) — `jsonb_path_exists` проверяет наличие элемента, `jsonb_path_match` — результат предиката.
-
-- [Представление и извлечение](../module-02/lesson-07-json/lecture/01-representation.md) — `->` и `#>` сохраняют JSON-тип; `->>` и `#>>` возвращают `text` и скрывают различие между отсутствующим путем и JSON `null`.
-- [Включение, ключи и сборка объекта](../module-02/lesson-07-json/lecture/02-containment.md) — `?` ищет ключ объекта или строковый элемент на верхнем уровне; `@>` проверяет структурное включение.
-- [Пути, последовательности и число строк](../module-02/lesson-07-json/lecture/03-path.md) — `jsonb_path_query` возвращает набор; `jsonb_path_query_array` упаковывает ту же последовательность в один массив.
+- [Извлечение значений](../module-02/lesson-07-json/lecture/01-representation.md) — `->` и `#>` сохраняют тип документа. `->>` и `#>>` возвращают `text`, а для отсутствующего пути и JSON `null` — SQL `NULL`.
+- [Тип значения JSON](../module-02/lesson-07-json/lecture/01-representation.md#какой-тип-у-корня-документа) — `json_typeof('null'::json)` возвращает текст `null`, а `json_typeof(NULL::json)` — SQL `NULL`.
+- [Поиск в `jsonb`](../module-02/lesson-07-json/lecture/02-containment.md) — `?` ищет ключ объекта или строковый элемент массива на верхнем уровне. `@>` проверяет включение с учётом структуры.
+- [Замена по пути](../module-02/lesson-07-json/lecture/02-containment.md#как-собрать-новое-значение-по-пути) — `jsonb_set` по умолчанию может создать последнее поле пути, если все промежуточные поля существуют.
+- [Вывод совпадений](../module-02/lesson-07-json/lecture/03-path.md) — `jsonb_path_query` возвращает по строке на совпадение, `jsonb_path_query_array` — один массив всех совпадений.
+- [Проверка условия](../module-02/lesson-07-json/lecture/03-path.md#наличие-результата-и-истинность-условия) — `jsonb_path_exists` проверяет наличие результата, даже если это `false`. `jsonb_path_match` проверяет истинность предиката.
 
 ## Урок 08
 
-- [Изменение формы](../module-02/lesson-08-arrays/lecture/01-shape.md#добавление-объединение-и-удаление) — `array_remove` удаляет все совпадения, в том числе по `IS NOT DISTINCT FROM NULL` для аргумента `NULL`.
-
-- [Форма, границы и срез](../module-02/lesson-08-arrays/lecture/01-shape.md) — `cardinality` пустого массива равна нулю; `array_length` по отсутствующему измерению дает `NULL`.
-- [Кванторы и включение](../module-02/lesson-08-arrays/lecture/02-quantifiers.md) — Для пустого массива `x = ANY(a)` ложно, `x = ALL(a)` истинно даже при `x IS NULL`; неизвестный массив дает неизвестность.
-- [Раскрытие без потери индекса](../module-02/lesson-08-arrays/lecture/03-expansion.md) — `WITH ORDINALITY` считает строки с 1; `generate_subscripts` выдает действительные индексы измерения.
+- [Число элементов](../module-02/lesson-08-arrays/lecture/01-shape.md) — `cardinality` пустого массива равна 0. Для отсутствующего измерения `array_length` возвращает `NULL`.
+- [Удаление элементов](../module-02/lesson-08-arrays/lecture/01-shape.md#добавление-объединение-и-удаление) — `array_remove` удаляет из одномерного массива все совпадения по правилу `IS NOT DISTINCT FROM`, в том числе `NULL`.
+- [Пустой массив](../module-02/lesson-08-arrays/lecture/02-quantifiers.md) — `x = ANY(a)` ложно, `x = ALL(a)` истинно даже при `x IS NULL`. Если сам массив равен `NULL`, оба результата равны `NULL`.
+- [Номера и индексы](../module-02/lesson-08-arrays/lecture/03-expansion.md) — `WITH ORDINALITY` нумерует строки с 1. `generate_subscripts` возвращает исходные индексы заданного измерения.
 
 ## Урок 09
 
-- [Булево решение и перечисление состояний](../module-02/lesson-09-specialized/lecture/01-finite.md) — `IS NOT FALSE` принимает и `TRUE`, и `NULL`; порядок `enum` задается объявлением меток.
-- [Идентификатор UUID и версия формата](../module-02/lesson-09-specialized/lecture/02-identity.md) — `uuid` хранит 128 бит; версия 7 содержит время, но не гарантирует порядок фиксации транзакций.
-- [Узлы, подсети и длина префикса](../module-02/lesson-09-specialized/lecture/03-networks.md) — `inet` допускает ненулевые биты узла, `cidr` описывает сеть; `<<` требует строгого вложения, `<<=` допускает равенство.
-- [Байты, биты и порядок нумерации](../module-02/lesson-09-specialized/lecture/04-binary.md) — `get_bit` у `bytea` нумерует внутри байта от младшего бита; у `bit` — от левого края.
+- [Логические значения и перечисления](../module-02/lesson-09-specialized/lecture/01-finite.md) — `IS NOT FALSE` истинно для `TRUE` и `NULL`. Порядок меток `enum` задаётся при объявлении типа.
+- [Версия UUID](../module-02/lesson-09-specialized/lecture/02-identity.md) — `uuid` занимает 128 бит. Время в UUID версии 7 не гарантирует порядок фиксации транзакций.
+- [Узлы и сети](../module-02/lesson-09-specialized/lecture/03-networks.md) — `inet` допускает ненулевые биты узла, `cidr` требует нулевых. `<<` проверяет строгое включение сетей, `<<=` допускает равенство.
+- [Нумерация битов](../module-02/lesson-09-specialized/lecture/04-binary.md) — `get_bit` считает биты с нуля. У `bytea` отсчёт идёт от младшего бита внутри каждого байта, у битовой строки — слева направо.

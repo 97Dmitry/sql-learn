@@ -1,20 +1,20 @@
 # Дальнейшее чтение
 
-## Long Read
+## Как оценить долю строк в диапазоне
 
-В Row Estimation Examples восстанови оценку равенства для значения вне списка частых, затем расчёт диапазона при наличии частых значений. Выясни, что обрезается при округлении.
+В примерах расчёта числа строк найди сначала равенство со значением из списка частых, затем равенство со значением вне списка. Для диапазона проследи отдельно вклад частых значений и вклад гистограммы. В какой момент долю переводят в число строк и округляют?
 
-## Sources
+## Рост таблицы без обновления статистики
 
-- [PostgreSQL 18 · `planner-stats`](https://www.postgresql.org/docs/18/planner-stats.html)
-- [PostgreSQL 18 · `row-estimation-examples`](https://www.postgresql.org/docs/18/row-estimation-examples.html)
-- [PostgreSQL 18 · `view-pg-stats`](https://www.postgresql.org/docs/18/view-pg-stats.html)
-- [PostgreSQL 18 · `using-explain`](https://www.postgresql.org/docs/18/using-explain.html)
-- [PostgreSQL 18 · `runtime-config-query`](https://www.postgresql.org/docs/18/runtime-config-query.html)
-- [PostgreSQL 18 · `sql-analyze`](https://www.postgresql.org/docs/18/sql-analyze.html)
+У двух таблиц было по 100 страниц и по 5000 строк. После добавления строк первая по-прежнему занимает 100 страниц, вторая — 120 при прежней плотности заполнения. Сравни, что планировщик может узнать о каждой таблице по размеру файла до нового `ANALYZE`. Какими двумя наблюдениями можно проверить такой расчёт? Для численного примера достаточно бумаги, данные `academy` менять не нужно.
 
-## Self-Study Prompts
+## Источники
 
-Как изменение числа строк без изменения числа страниц влияет на оценку? Какой наблюдаемый факт отличает это от прироста файла с той же плотностью?
+- [PostgreSQL 18 · Статистика планировщика](https://www.postgresql.org/docs/18/planner-stats.html)
+- [PostgreSQL 18 · Примеры расчёта числа строк](https://www.postgresql.org/docs/18/row-estimation-examples.html)
+- [PostgreSQL 18 · Поля представления `pg_stats`](https://www.postgresql.org/docs/18/view-pg-stats.html)
+- [PostgreSQL 18 · Чтение планов `EXPLAIN`](https://www.postgresql.org/docs/18/using-explain.html)
+- [PostgreSQL 18 · Параметры планировщика](https://www.postgresql.org/docs/18/runtime-config-query.html)
+- [PostgreSQL 18 · Сбор статистики командой `ANALYZE`](https://www.postgresql.org/docs/18/sql-analyze.html)
 
 [К оглавлению](README.md)

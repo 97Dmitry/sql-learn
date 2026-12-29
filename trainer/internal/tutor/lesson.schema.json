@@ -23,17 +23,17 @@
     },
     "questions":{"type":"array","minItems":3,"maxItems":8,"items":{"type":"string","description":"Вопрос для самопроверки, 5–1200 знаков."}},
     "reading":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"string","description":"Уникальная страница из списка sources, без URL и без .html."}},
-    "context":{"type":"string","description":"Общие вводные и проверяемый контракт результата, 20–5000 знаков."},
+    "context":{"type":"string","description":"Исходные данные и общие требования к результату, 20–5000 знаков."},
     "rules":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"string","description":"Требование к работе, 5–1200 знаков."}},
     "blockers":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"string","description":"Конкретная ошибка, исключающая зачёт, 5–1200 знаков."}},
     "tasks":{
-      "type":"array","minItems":12,"maxItems":20,"description":"Новые разные задания. Сначала A (базовые, минимум 2), B (перенос, минимум 2), C (ловушки, минимум 2), затем D (документация, минимум 1) и E (итог, минимум 1).",
+      "type":"array","minItems":12,"maxItems":20,"description":"Новые разные задания. Сначала A (базовые, минимум 2), B (в новых условиях, минимум 2), C (пограничные случаи, минимум 2), затем D (документация, минимум 1) и E (итог, минимум 1).",
       "items":{
         "type":"object","additionalProperties":false,
         "required":["block","text","tables","targets"],
         "properties":{
           "block":{"type":"string","enum":["A","B","C","D","E"]},
-          "text":{"type":"string","description":"Условие без номера и решения, 60–4000 знаков. Укажи поля, смысл результата и граничные случаи."},
+          "text":{"type":"string","description":"Условие без номера и решения, 60–4000 знаков. Укажи действие, состав результата и существенные ограничения. Дополнительный вопрос вынеси в отдельный абзац."},
           "tables":{"type":"array","items":{"type":"string"},"description":"Имена таблиц academy без повторов и префикса схемы или [] для автономной задачи."},
           "targets":{"type":"array","items":{"type":"integer"},"description":"Номера из targetNumbers без повторов внутри задания. Все эти номера нужно охватить в практике. В новом уроке всегда []."}
         }

@@ -1,18 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Замена строк рабочей таблицы
 
-Сверь итеративную модель Recursive Query Evaluation с правилами типизации `UNION`. Объясни, зачем фиксировать тип якоря до анализа самоссылки.
+В разделе 7.8.2 найди, когда PostgreSQL переносит строки из промежуточной таблицы в рабочую. Что произошло бы с числовой последовательностью из урока при `UNION ALL`, если бы предыдущие строки оставались в рабочей таблице? По правилам выбора типа `UNION` объясни, зачем тип столбца нужен уже при разборе ссылки на собственное имя.
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `queries-with`](https://www.postgresql.org/docs/18/queries-with.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `typeconv-union-case`](https://www.postgresql.org/docs/18/typeconv-union-case.html)
-- [PostgreSQL 18 · `functions-srf`](https://www.postgresql.org/docs/18/functions-srf.html)
+- [PostgreSQL 18: Общие табличные выражения и рекурсивные запросы](https://www.postgresql.org/docs/18/queries-with.html)
+- [PostgreSQL 18: Синтаксис SELECT и правила WITH](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18: Выбор общего типа для UNION](https://www.postgresql.org/docs/18/typeconv-union-case.html)
+- [PostgreSQL 18: Генерация последовательностей с generate_series](https://www.postgresql.org/docs/18/functions-srf.html)
+- [Принстонский университет: ориентированные графы, пути и циклы](https://algs4.cs.princeton.edu/42digraph/)
 
-## Self-Study Prompts
+## Повторяющееся ребро в двоичном дереве
 
-Как меняется число строк на полном двоичном дереве при добавлении еще одного уровня? Что меняет присоединение дубля одного ребра?
+У корня два ребёнка, у каждого из них ещё по два. Посчитай строки на каждом уровне при `UNION ALL`. Сколько строк добавится, если каждый лист получит по два ребёнка? Затем продублируй одно ребро от корня и повтори подсчёт. На каких уровнях изменится результат?
 
 [К оглавлению](README.md)

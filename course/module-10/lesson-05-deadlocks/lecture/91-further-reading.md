@@ -1,19 +1,19 @@
-# Дальнейшее чтение
+# Обнаружение взаимоблокировки и журнал ожиданий
 
-## Long Read
+Найди в документации связь `deadlock_timeout` с `log_lock_waits`. Сравни два случая: блокировка освобождается до первой проверки и блокировка удерживается дольше заданной задержки. Когда возможна запись в журнале? Как уменьшение задержки повлияет на частоту проверок? Не меняй глобальные настройки учебного сервера.
 
-Прочти о влиянии `deadlock_timeout` на `log_lock_waits`. Сравни частоту дорогой проверки и задержку сообщения о долгом ожидании; не меняй глобальные значения на учебном стенде.
+## Цикл из трёх участников
 
-## Sources
+На бумаге задай три процесса и два типа ресурсов, например счета и заявки. Для ресурсов каждого типа отдельно задай единый порядок получения блокировок. Построй цикл, который возникает при переходе от одного типа к другому.
 
-- [PostgreSQL 18 · `explicit-locking`](https://www.postgresql.org/docs/18/explicit-locking.html)
-- [PostgreSQL 18 · `runtime-config-locks`](https://www.postgresql.org/docs/18/runtime-config-locks.html)
-- [PostgreSQL 18 · `runtime-config-client`](https://www.postgresql.org/docs/18/runtime-config-client.html)
-- [PostgreSQL 18 · `errcodes-appendix`](https://www.postgresql.org/docs/18/errcodes-appendix.html)
-- [PostgreSQL 18 · `mvcc-serialization-failure-handling`](https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html)
+Запиши для каждого процесса уже полученные блокировки и следующую запрошенную. Сравни с вариантом, в котором задан ещё и общий порядок между типами ресурсов. Какое ребро перестанет возникать?
 
-## Self-Study Prompts
+## Источники
 
-Построй граф из трех участников, чей порядок на двух типах ресурсов локально согласован, но глобально приводит к циклу.
+- [Явные блокировки и взаимоблокировки](https://www.postgresql.org/docs/18/explicit-locking.html)
+- [Параметры управления блокировками](https://www.postgresql.org/docs/18/runtime-config-locks.html)
+- [Параметры клиентских подключений и тайм-ауты](https://www.postgresql.org/docs/18/runtime-config-client.html)
+- [Коды ошибок PostgreSQL](https://www.postgresql.org/docs/18/errcodes-appendix.html)
+- [Обработка ошибок сериализации](https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html)
 
 [К оглавлению](README.md)

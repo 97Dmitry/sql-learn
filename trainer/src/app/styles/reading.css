@@ -22,6 +22,8 @@
 .reading-main article>.btn {margin-right:12px;margin-bottom:10px}
 .reading-main footer {border-top:1px solid var(--line);padding:14px 23px;color:var(--muted)}
 .reader-task {border-top:1px solid var(--border);padding:24px 0}
+.reader-task h2 {margin:0 0 16px}
+.reader-task .prose + .kicker {margin-top:16px}
 .reader-task .kicker {margin-left:0;margin-bottom:10px}
 .reader-task .link {margin-top:13px}
 .prose:not(.statement) {color:var(--body);font-size:16px;line-height:1.73}

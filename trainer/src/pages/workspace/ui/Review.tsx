@@ -12,7 +12,7 @@ import {CopyButton, Empty, cx, useFeedback} from '../../../shared/ui'
 import type {WorkspaceRun} from '../model/useQuery'
 
 const names = {ok: 'Верно', revise: 'Доработать', unclear: 'Нужны данные'}
-const rubric = ['Семантика', 'Контракт', 'Пограничные случаи', 'Качество SQL', 'Документация']
+const rubric = ['Правильность решения', 'Требования к результату', 'Пограничные случаи', 'Качество SQL и описания опыта', 'Обоснование и работа с документацией']
 const limits = [45, 20, 15, 10, 10]
 const actions: Record<Version['kind'], string> = {
   run: 'Запуск', save: 'Сохранено вручную', error: 'Ошибка', restore: 'До восстановления', reset: 'До сброса',
@@ -53,7 +53,7 @@ function WarmupReview({item, check}: {item: Exercise; check: () => void}) {
       {ok ? 'Все пять строк совпали' : attempt ? 'Проверь решение' : 'Локальная проверка'}
     </h3>
     <p>{attempt?.summary || 'Сравним столбцы, значения и порядок строк с контрольной выборкой.'}</p>
-    <p className="sub">Сравнение действует на текущем наборе данных. Разминка не влияет на зачёт практики.</p>
+    <p className="sub">За разминку баллы не начисляются.</p>
     {ok ? <button className="btn primary" onClick={() => select(item.practice.tasks[0].id)}>Начать практику<ArrowRight size={16}/></button> :
       <button className="btn soft" onClick={check}>Проверить ещё раз</button>}
   </div>
@@ -74,7 +74,7 @@ function LocalReview({code, check, result}: {code: string; check: () => void; re
           <CheckCheck size={15}/>Выполнить и сверить</button>}
     </div>
     {result && <p role="status">{result.summary}</p>}
-    <p className="sub">Весь запрос проверяется на учебных данных без отправки в Codex. Сверка не оценивает логику и не даёт зачёт.</p>
+    <p className="sub">Выполняется весь текст редактора. Тренажёр сравнивает результат на учебных данных, не отправляя запрос в Codex. За совпадение баллы не начисляются.</p>
   </div>
 }
 
@@ -104,8 +104,8 @@ function OutputCheck({parts, run, project}: {
     }
   }
   return <div className="local-check">
-    <strong>{project ? 'Локальная сверка проекта' : 'Локальная сверка выдачи'}</strong>
-    {parts.length > 1 ? <select aria-label={project ? 'Выдача проекта' : 'Выдача задания'} value={part.label}
+    <strong>{project ? 'Локальная сверка проекта' : 'Локальная сверка результата'}</strong>
+    {parts.length > 1 ? <select aria-label={project ? 'Результат проекта' : 'Результат задания'} value={part.label}
       onChange={e => {setPart(parts[e.target.selectedIndex]); setResult(undefined)}}>
       {parts.map(p => <option key={p.label}>{p.label}</option>)}
     </select> : <span>{part.label}</span>}
@@ -115,8 +115,8 @@ function OutputCheck({parts, run, project}: {
     {current && <p role="status" className={current.issue ? 'warn-text' : 'success-text'}>
       {current.label}: {current.issue || 'результат совпал.'}</p>}
     <p className="sub">{grid
-      ? `Сравнивается ${run?.partial ? 'результат выделения' : 'результат запроса'} без повторного запуска.`
-      : 'Выполни одну выборку в режиме чтения. Если запросов несколько, выдели нужный.'} Сверка одной выдачи не даёт зачёт.</p>
+      ? `Тренажёр сравнит результат ${run?.partial ? 'выделенного фрагмента' : 'запроса'} без повторного запуска.`
+      : 'Выполни запрос в режиме чтения. Если запросов несколько, сначала выдели нужный.'} За совпадение баллы не начисляются.</p>
   </div>
 }
 

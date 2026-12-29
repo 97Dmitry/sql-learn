@@ -95,7 +95,7 @@ await launch(async ({page, errors}) => {
   await focused(query)
   await click('Указатель конструкций SQL')
   const article = find('.reading-main article')
-  const link = article.getByRole('link', {name:'07.03 · Накопление списка', exact:true})
+  const link = article.getByRole('link', {name:'07.03 · Список с начала истории', exact:true})
   await link.focus()
   const position = () => article.evaluate(el => el.scrollTop)
   const before = await position()
@@ -108,7 +108,7 @@ await launch(async ({page, errors}) => {
   await key('Escape')
 
   for (const [title, name] of [
-    ['Канонический каркас запроса', 'инструкции запуска'],
+    ['Выбор столбцов: SELECT и FROM', 'инструкции запуска'],
     ['Учебные стенды PostgreSQL 18', 'инструкция'],
   ]) {
     await key('Control+k')

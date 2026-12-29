@@ -1,19 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Выбор оператора для EXCLUDE
 
-Прочти о коммутативности операторов исключения, поддержке GiST и ограничениях действий временных FK в `CREATE TABLE`. Сверь требование к последнему компоненту ключа.
+В `CREATE TABLE` найди требование коммутативности. Оно означает, что перестановка сравниваемых значений не должна менять результат. Сравни в этом отношении пересечение диапазонов и включение одного диапазона в другой. Уточни, какие операции должен поддерживать класс операторов GiST.
 
-## Sources
+## Исправления в истории расписания
 
-- [PostgreSQL 18 · `rangetypes`](https://www.postgresql.org/docs/18/rangetypes.html)
-- [PostgreSQL 18 · `functions-range`](https://www.postgresql.org/docs/18/functions-range.html)
-- [PostgreSQL 18 · `sql-createtable`](https://www.postgresql.org/docs/18/sql-createtable.html)
-- [PostgreSQL 18 · `btree-gist`](https://www.postgresql.org/docs/18/btree-gist.html)
-- [PostgreSQL 18 · `release-18`](https://www.postgresql.org/docs/18/release-18.html)
+Первоначальное бронирование действует с 9:00 до 12:00. Его исправили на 10:00–12:00. Обе версии хранятся в журнале, в расписании действует только вторая. Где допустимо запрещать пересечения? В документации о временных ключах проверь требования к последнему столбцу ключа и к действиям при изменении родительской строки.
 
-## Self-Study Prompts
+## Источники
 
-Сравни два представления: неизменный журнал всех корректировок и действующее непересекающееся расписание. Почему одинаковое ограничение непригодно для обоих?
+- [PostgreSQL 18 · Диапазоны и ограничения исключения](https://www.postgresql.org/docs/18/rangetypes.html)
+- [PostgreSQL 18 · Операции с диапазонами](https://www.postgresql.org/docs/18/functions-range.html)
+- [PostgreSQL 18 · CREATE TABLE: столбцы и ограничения](https://www.postgresql.org/docs/18/sql-createtable.html)
+- [PostgreSQL 18 · Классы операторов btree_gist](https://www.postgresql.org/docs/18/btree-gist.html)
+- [PostgreSQL 18 · Изменения в версии 18](https://www.postgresql.org/docs/18/release-18.html)
 
 [К оглавлению](README.md)

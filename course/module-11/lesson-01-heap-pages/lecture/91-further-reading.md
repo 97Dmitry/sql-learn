@@ -1,21 +1,22 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Удаление промежуточных версий
 
-Проследи по схеме страницы путь от адреса элемента к телу версии. Изучи, когда HOT превращает исходный элемент в перенаправление, а когда удалить версию мешает старый снимок.
+По схеме страницы у Е. В. Рогова и описанию HOT в документации проследи три последовательных обновления одной строки. Нарисуй цепочку до и после очистки. Куда указывает индекс, если первая версия уже удалена? Как изменится рисунок, если старый снимок всё ещё видит вторую версию?
 
-## Sources
+## Чтение больших документов
 
-- [PostgreSQL 18 · `storage-page-layout`](https://www.postgresql.org/docs/18/storage-page-layout.html)
-- [PostgreSQL 18 · `storage-toast`](https://www.postgresql.org/docs/18/storage-toast.html)
-- [PostgreSQL 18 · `storage-vm`](https://www.postgresql.org/docs/18/storage-vm.html)
-- [PostgreSQL 18 · `storage-hot`](https://www.postgresql.org/docs/18/storage-hot.html)
-- [PostgreSQL 18 · `ddl-system-columns`](https://www.postgresql.org/docs/18/ddl-system-columns.html)
-- [PostgreSQL 18 · `functions-admin`](https://www.postgresql.org/docs/18/functions-admin.html)
-- [PostgreSQL 18 · `monitoring-stats`](https://www.postgresql.org/docs/18/monitoring-stats.html)
+Спроектируй сравнение двух запросов к одним и тем же документам: один возвращает только номера, второй ещё и текст. Как отделить получение вынесенных значений от передачи результата клиенту? Укажи, что измеришь на сервере, а что у клиента.
 
-## Self-Study Prompts
+## Источники
 
-Как проверить гипотезу, что основной расход при выдаче списка документов приходится на чтение больших тел? Продумай два контракта выдачи и способ отделить передачу клиенту от чтения страниц.
+- [Е. В. Рогов. PostgreSQL 18 изнутри · страницы и версии строк](https://postgrespro.ru/education/books/internals)
+- [PostgreSQL 18 · Устройство страницы](https://www.postgresql.org/docs/18/storage-page-layout.html)
+- [PostgreSQL 18 · Большие значения и стратегии TOAST](https://www.postgresql.org/docs/18/storage-toast.html)
+- [PostgreSQL 18 · Карта видимости](https://www.postgresql.org/docs/18/storage-vm.html)
+- [PostgreSQL 18 · Условия HOT-обновления](https://www.postgresql.org/docs/18/storage-hot.html)
+- [PostgreSQL 18 · Системные столбцы таблицы](https://www.postgresql.org/docs/18/ddl-system-columns.html)
+- [PostgreSQL 18 · Измерение размеров объектов](https://www.postgresql.org/docs/18/functions-admin.html)
+- [PostgreSQL 18 · Статистика обновлений](https://www.postgresql.org/docs/18/monitoring-stats.html)
 
 [К оглавлению](README.md)

@@ -40,13 +40,13 @@ export function NextStep({profile, wins}: {profile: Profile; wins: Map<string, s
     const later = core.slice(core.indexOf(original.practice) + 1)
     const next = later.find(p => !wins.has(p.id)) ?? core.find(p => !wins.has(p.id))
     const title = `Практика ${root} зачтена` + (wins.get(root) !== root ? ' через пересдачу' : '')
-    if (!next) return card(title, 'Все практики основного курса зачтены. Проверь итоговый проект и собери доказательства воспроизводимости отчёта.',
+    if (!next) return card(title, 'Все практики основного курса зачтены. Проверь, сможет ли другой человек повторить расчёт отчёта по твоему описанию.',
       ['К итоговой работе', () => read(core.at(-1)!.path)], self)
     const target = course.byID.get(next.tasks[0].id)!
     const moduleID = original.module.id === 'P' ? target.module.id : original.module.id
     const repeat = target.lesson === original.lesson
     const topic = repeat ? `Практика ${next.id} · закрепление` : `Урок ${target.lesson.id} · ${target.lesson.title}`
-    return card(title, topic + '. Перед переходом сверь свои выводы с критериями модуля.',
+    return card(title, topic + '. Проверь по программе модуля, какие темы стоит повторить.',
       [repeat ? 'К практике' : `К уроку ${target.lesson.id}`, () => repeat ? select(next.tasks[0].id) : read(target.lesson.path)],
       [`К модулю ${moduleID}`, () => navigate('course', moduleID)])
   }
@@ -64,7 +64,7 @@ export function NextStep({profile, wins}: {profile: Profile; wins: Map<string, s
   }
   const pending = practice.tasks.find(t => !profile.tasks[t.id]?.code.trim())
   if (!pending) return card(`Практика ${active} заполнена`,
-    'Сверь результат с контрактом и проверь граничные случаи. Для оценки всей работы перейди к проверке.',
+    'Сравни результаты с условиями заданий. Если все ответы готовы, отправь практику на проверку.',
     ['К проверке', () => select(task.id, 'check')], self)
   const target = profile.tasks[task.id]?.code.trim() && !profile.tasks[task.id]?.done ? task : pending
   const unread = lesson.chapters.find(p => !profile.read[p])

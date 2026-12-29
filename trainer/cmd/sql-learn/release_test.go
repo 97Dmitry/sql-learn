@@ -32,13 +32,13 @@ func loadCatalog(t *testing.T, bundle []byte) *course.Catalog {
 func checkPracticeContext(t *testing.T, c *course.Catalog) {
 	t.Helper()
 	research, ok := c.ForTask("01.07.01.16")
-	if !ok || !strings.Contains(research.Intro, "Что будет проверяться") {
+	if !ok || !strings.Contains(research.Intro, "Если запрос пропускает целую группу") {
 		t.Fatal("missing practice criteria in 01.07")
 	}
 	for _, task := range research.Tasks {
 		instruction := research.BlockIntros[task.Block]
 		required := task.Number >= 15 && task.Number <= 17
-		if strings.Contains(instruction, "ссылка на конкретный раздел документации") != required {
+		if strings.Contains(instruction, "ссылку на конкретный раздел официальной документации") != required {
 			t.Errorf("wrong documentation requirement for %s", task.ID)
 		}
 	}
@@ -46,9 +46,9 @@ func checkPracticeContext(t *testing.T, c *course.Catalog) {
 	// the practice context, even when earlier exercise text is not displayed.
 	for id, input := range map[string]string{
 		"03.02.01.09": "(5,A),(6,A),(7,NULL),(8,C)",
-		"06.03.01.06": "1→2,1→3,1→4,2→5,3→6,5→7,6→8",
-		"06.04.01.02": "1→2,1→3,2→4,3→4,4→1",
-		"06.04.01.06": "1→2,1→3,1→4,2→5,3→6,5→7,6→8",
+		"06.03.01.06": "1→2, 1→3, 1→4, 2→5, 3→6, 5→7, 6→8",
+		"06.04.01.02": "1→2, 1→3, 2→4, 3→4, 4→1",
+		"06.04.01.06": "1→2, 1→3, 1→4, 2→5, 3→6, 5→7, 6→8",
 		"07.03.01.08": "(9,10,3),(10,10,NULL),(11,14,2),(12,15,5),(13,16,9)",
 	} {
 		p, ok := c.ForTask(id)

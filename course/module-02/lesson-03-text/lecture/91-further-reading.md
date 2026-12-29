@@ -1,19 +1,19 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Сопоставление строк разной длины
 
-В разделе о сопоставлении разбери пример с игнорируемой пунктуацией и `_`. В документации Unicode-функций проверь зависимость `casefold` от провайдера и возможность изменения длины.
+В разделе о `LIKE` найди пример сравнения с игнорированием пунктуации. Проследи, какая часть строки соответствует `_` и какие части сравниваются по правилам сортировки. Затем найди в описании `casefold` пример изменения длины строки. При каких правилах сортировки его можно воспроизвести?
 
-## Sources
+## Варианты написания имени
 
-- [PostgreSQL 18 · `datatype-character`](https://www.postgresql.org/docs/18/datatype-character.html)
-- [PostgreSQL 18 · `functions-string`](https://www.postgresql.org/docs/18/functions-string.html)
-- [PostgreSQL 18 · `functions-matching`](https://www.postgresql.org/docs/18/functions-matching.html)
-- [PostgreSQL 18 · `collation`](https://www.postgresql.org/docs/18/collation.html)
-- [PostgreSQL 18 · `multibyte`](https://www.postgresql.org/docs/18/multibyte.html)
+Подбери две записи имени с разным регистром и ещё одну с отдельным знаком ударения. Сравни их длины до и после нормализации NFC. Какие различия остались? Определи, какие варианты должен находить поиск, а какие по-прежнему нужно различать. Какое значение вернёшь при выгрузке исходных данных?
 
-## Self-Study Prompts
+## Источники
 
-Как хранить имя, если интерфейс должен находить варианты написания, а выгрузка — возвращать оригинал? Какие пары строк обязаны остаться разными?
+- [PostgreSQL 18 · Символьные типы](https://www.postgresql.org/docs/18/datatype-character.html)
+- [PostgreSQL 18 · Обработка строк](https://www.postgresql.org/docs/18/functions-string.html)
+- [PostgreSQL 18 · Шаблоны и регулярные выражения](https://www.postgresql.org/docs/18/functions-matching.html)
+- [PostgreSQL 18 · Правила сортировки и сравнения](https://www.postgresql.org/docs/18/collation.html)
+- [PostgreSQL 18 · Кодировки символов](https://www.postgresql.org/docs/18/multibyte.html)
 
 [К оглавлению](README.md)

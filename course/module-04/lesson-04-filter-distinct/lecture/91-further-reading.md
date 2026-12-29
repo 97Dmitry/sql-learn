@@ -1,18 +1,16 @@
-# Дальнейшее чтение
+# Условия для обычных и оконных агрегатов
 
-## Long Read
+В разделах Aggregate Expressions и Window Function Calls сравни синтаксис обычного агрегата и вызова с `OVER`. Во втором случае исходные строки сохраняются и рядом с ними можно показать итог по нескольким строкам. Какие формы с `DISTINCT` и `FILTER` допускает PostgreSQL 18 в каждом случае? Подробно вычисления с `OVER` разбираются в модуле 07.
 
-Сравни в Aggregate Expressions форму аргументов с `DISTINCT`, форму `FILTER` и синтаксис оконного вызова. Какие комбинации разрешены только для обычного агрегата в PostgreSQL 18?
+## Уникальные пользователи за день и за период
 
-## Sources
+Пусть в понедельник сайт посетили пользователи 1 и 2, во вторник 2 и 3, в среду только 2. Посчитай разных пользователей за каждый день и сложи результаты. Сколько раз в эту сумму вошёл пользователь 2? Что именно измеряет сумма? При каком условии она совпадёт с числом разных пользователей за весь период?
 
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
-- [PostgreSQL 18 · `functions-comparisons`](https://www.postgresql.org/docs/18/functions-comparisons.html)
-- [PostgreSQL 18 · `tutorial-agg`](https://www.postgresql.org/docs/18/tutorial-agg.html)
+## Источники
 
-## Self-Study Prompts
-
-Проверь, когда извлечение числа уникальных пользователей по дням и последующее сложение превращается в подсчет пользовательских дней.
+- [PostgreSQL 18: Агрегатные выражения и порядок вычисления](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18: Агрегатные функции и типы результатов](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18: Сравнение строк и составных значений](https://www.postgresql.org/docs/18/functions-comparisons.html)
+- [PostgreSQL 18: Примеры группировки и фильтрации](https://www.postgresql.org/docs/18/tutorial-agg.html)
 
 [К оглавлению](README.md)

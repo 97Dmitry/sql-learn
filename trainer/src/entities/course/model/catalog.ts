@@ -9,7 +9,7 @@ export type Task = {
   parts?: (ResultRule & {label: string})[]
 }
 export type Practice = {id: string; path: string; intro: string; blockIntros?: Record<string, string>; tasks: Task[]}
-export type Lesson = {id: string; title: string; path: string; chapters: string[]; practices: Practice[]}
+export type Lesson = {id: string; title: string; path: string; chapters: string[]; hint?: string; practices: Practice[]}
 export type Module = {id: string; title: string; path: string; goals?: string; lessons: Lesson[]}
 export type Bundle = {
   modules: Module[]; docs: Record<string, string>; cards: string[]; guides: string[]; tables: Table[]

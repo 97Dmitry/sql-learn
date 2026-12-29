@@ -3,7 +3,7 @@ import type {Origin} from '../../../shared/navigation'
 import {Course, type Lesson, type Task} from './catalog'
 
 export type Section = {title: string; body: string; sql: string; expected: string; pitfall: string}
-const groups = {A: 'Основы', B: 'Перенос знаний', C: 'Граничные случаи', D: 'Работа с документацией', E: 'Итоговая задача'}
+const groups = {A: 'Основы', B: 'Применение в новых условиях', C: 'Пограничные случаи', D: 'Работа с документацией', E: 'Итоговые задания'}
 type ExerciseSpec = {text: string; block: keyof typeof groups; tables: string[]; targets: number[]}
 export type Content = {
   title: string; objective: string; prerequisites: string; focus: string[]; sections: Section[]
@@ -33,11 +33,11 @@ export function material(u: Unit) {
   const l = u.content
   const path = unitPath(u.id)
   const contents = [
-    `# ${text(l.title)}\n\n${text(l.objective)}\n\n## Что нужно знать\n\n${text(l.prerequisites)}\n\n## Цели\n\n${bullets(l.focus)}\n\n` +
+    `# ${text(l.title)}\n\n${text(l.objective)}\n\n## Что нужно знать\n\n${text(l.prerequisites)}\n\n## Чему ты научишься\n\n${bullets(l.focus)}\n\n` +
       (u.kind === 'retake' ? `Пересдача практики ${u.from}. Задания для повторения: ${u.focus!.join(', ')}.\n\n` : '') +
-      '> Личный урок. Сверяй прогнозы с PostgreSQL и первоисточниками. Перед запуском внимательно проверь текст примера.',
-    ...l.sections.map(s => `# ${text(s.title)}\n\n${text(s.body)}\n\n## Пример\n\n\`\`\`sql\n${s.sql.trim()}\n\`\`\`\n\n` +
-      `## Ожидаемый результат\n\n${text(s.expected)}\n\n## Граничный случай\n\n${text(s.pitfall)}`),
+      '> Личный урок. Проверь текст запроса перед запуском. Сравни полученный результат с ожидаемым и сверь объяснение с документацией PostgreSQL.',
+    ...l.sections.map(s => `# ${text(s.title)}\n\n${text(s.body)}\n\n\`\`\`sql\n${s.sql.trim()}\n\`\`\`\n\n` +
+      `${text(s.expected)}\n\n${text(s.pitfall)}`),
     `# Самопроверка и чтение\n\n${bullets(l.questions)}\n\n## Источники PostgreSQL 18\n\n` +
       l.reading.map(key => `- [${key}](${reference(key)})`).join('\n'),
   ]
