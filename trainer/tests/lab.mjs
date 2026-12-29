@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict'
-import {launch, shot} from './app.mjs'
+import {checkDemoSQL, launch, shot} from './app.mjs'
 
 const labFolder = process.argv[2]
 assert.ok(labFolder && process.env.SQLLEARN_TEST_DOCKER_UI === '1', 'Запусти через go test -run TestDockerBrowser')
+const sessions = `SELECT application_name, pid, usename
+FROM pg_stat_activity
+WHERE datname = current_database()
+  AND application_name IN ('course-A', 'course-B', 'course-observer')
+ORDER BY application_name COLLATE "C";`
+checkDemoSQL(sessions)
+
 await launch(async ({page, start}) => {
   const lab = page.locator('.docker-lab')
   const click = name => lab.getByRole('button', {name,exact:true}).click()
@@ -69,6 +76,18 @@ await launch(async ({page, start}) => {
   await click('Наблюдатель')
   const observer = await query("SELECT current_setting('transaction_read_only') AS read_only;", 'on')
   assert.equal(new Set([a, b, observer]).size, 3)
+  // Compare all three session badges with a single observation on the server.
+  assert.equal(await query(sessions, 'course-observer'), observer)
+  assert.deepEqual(await lab.locator('.results-table tbody td').allInnerTexts(), [
+    'course-A', a.slice(4), 'sql_student',
+    'course-B', b.slice(4), 'sql_student',
+    'course-observer', observer.slice(4), 'sql_student',
+  ])
+  if (process.env.SCREENSHOTS) {
+    await page.locator('.toast').waitFor({state:'hidden'})
+    await page.mouse.move(1, 1)
+    await shot(page, 'lab-sessions')
+  }
   await click('Сеанс A')
   assert.equal(await query('SELECT product_id, product_name, price\nFROM academy.products\nORDER BY product_id LIMIT 4;', 'Orbit Mouse'), a)
   await inspect('lab-desktop')
