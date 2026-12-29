@@ -9,6 +9,7 @@ import {bytes, when} from '../../../shared/lib'
 import {useNavigation} from '../../../shared/navigation'
 import type {Run} from '../../../shared/sql'
 import {CopyButton, Empty, cx, useFeedback} from '../../../shared/ui'
+import type {WorkspaceRun} from '../model/useQuery'
 
 const names = {ok: 'Верно', revise: 'Доработать', unclear: 'Нужны данные'}
 const rubric = ['Семантика', 'Контракт', 'Пограничные случаи', 'Качество SQL', 'Документация']
@@ -58,21 +59,18 @@ function WarmupReview({item, check}: {item: Exercise; check: () => void}) {
   </div>
 }
 
-function LocalReview({id, check}: {id: string; check: () => void}) {
+function LocalReview({code, check, result}: {code: string; check: () => void; result?: WorkspaceRun['comparison']}) {
   const db = useDatabase()
-  const store = useStore()
   const {panel} = useNavigation()
   const {phase} = useDatabaseStatus()
-  const work = store.get(id)
-  const result = work.history.find(v => v.code === work.code && ['match', 'mismatch', 'error'].includes(v.kind))
-  const ok = result?.kind === 'match'
+  const ok = result?.ok
   return <div className="local-check">
     <div className="inline wrap">
       <strong className={cx(ok && 'success-text', !!result && !ok && 'warn-text')}>
         {ok ? 'Результат совпал' : result ? 'Проверь решение' : 'Локальная сверка'}
       </strong>
       {db.sandbox ? <button className="link push" onClick={() => panel('database')}>К режиму чтения</button> :
-        <button className="link push" disabled={!work.code.trim() || phase !== 'ready'} onClick={check}>
+        <button className="link push" disabled={!code.trim() || phase !== 'ready'} onClick={check}>
           <CheckCheck size={15}/>Выполнить и сверить</button>}
     </div>
     {result && <p role="status">{result.summary}</p>}
@@ -82,7 +80,9 @@ function LocalReview({id, check}: {id: string; check: () => void}) {
 
 // The draft may include several queries and comments. Compare the result the
 // student actually ran; never replay SQL or mark the whole task as matched.
-function ProjectCheck({parts, run}: {parts: NonNullable<Exercise['task']['parts']>; run?: Run}) {
+function OutputCheck({parts, run, project}: {
+  parts: NonNullable<Exercise['task']['parts']>; run?: Run; project: boolean
+}) {
   const db = useDatabase()
   const {phase} = useDatabaseStatus()
   const {panel} = useNavigation()
@@ -104,8 +104,8 @@ function ProjectCheck({parts, run}: {parts: NonNullable<Exercise['task']['parts'
     }
   }
   return <div className="local-check">
-    <strong>Локальная сверка проекта</strong>
-    {parts.length > 1 ? <select aria-label="Выдача проекта" value={part.label}
+    <strong>{project ? 'Локальная сверка проекта' : 'Локальная сверка выдачи'}</strong>
+    {parts.length > 1 ? <select aria-label={project ? 'Выдача проекта' : 'Выдача задания'} value={part.label}
       onChange={e => {setPart(parts[e.target.selectedIndex]); setResult(undefined)}}>
       {parts.map(p => <option key={p.label}>{p.label}</option>)}
     </select> : <span>{part.label}</span>}
@@ -147,7 +147,7 @@ function AssessmentCard({id, attempt, expanded}: {id: string; attempt: Assessmen
 }
 
 export function ReviewPane({item, run, check, attemptAt, resetAttempt}: {
-  item: Exercise; run?: Run; check: () => void; attemptAt?: number; resetAttempt: () => void
+  item: Exercise; run?: WorkspaceRun; check: () => void; attemptAt?: number; resetAttempt: () => void
 }) {
   const store = useStore()
   const reviews = useTutor()
@@ -164,7 +164,8 @@ export function ReviewPane({item, run, check, attemptAt, resetAttempt}: {
   const attempts = profile.practices[practice.id] ?? []
   const chosen = attempts.find(a => a.at === attemptAt)
   const recent = work.history.find(v => v.review)
-  const sample = run?.code === work.code ? outputFor(run) : ''
+  const current = run?.code === work.code ? run : undefined
+  const sample = current ? outputFor(current) : ''
   const missing = practice.tasks.filter(t => !profile.tasks[t.id]?.code.trim())
   const complete = work.code.trim().length > 0
   async function send(full: boolean) {
@@ -195,8 +196,9 @@ export function ReviewPane({item, run, check, attemptAt, resetAttempt}: {
         <button className="link push" onClick={resetAttempt}>Все попытки</button></div>
       <AssessmentCard id={practice.id} attempt={chosen} expanded/>
     </>}
-    {task.check && <LocalReview id={task.id} check={check}/>}
-    {task.parts && <ProjectCheck parts={task.parts} run={run?.code === work.code ? run : undefined}/>}
+    {task.check && <LocalReview code={work.code} check={check} result={current?.comparison}/>}
+    {task.parts && <OutputCheck key={task.id} parts={task.parts} project={item.lesson.id === '15.08'}
+      run={current}/>}
     {recent?.review && <section>
       <div className="kicker">Codex · {when(recent.at)}{recent.code !== work.code && ' · До изменений'}</div>
       <Report value={recent.review}/>
