@@ -73,6 +73,10 @@ jobs:
             librsvg2-bin imagemagick gcc-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64
           go mod download
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the project-local Vite+ toolchain
+        run: |
+          ./node_modules/.bin/vp --version
+          node tests/toolchain.mjs
       - name: Build the trainer and lab archive
         run: bash ../scripts/build-release.sh
       - name: Test editor, grading and server

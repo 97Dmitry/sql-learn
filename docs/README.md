@@ -28,12 +28,12 @@ course/ + db/init/ + выбранные файлы infra/ и scripts/
          + trainer/{schema.json,offline.json,src/entities/database/model/sqlHelp.json}
     → scripts/build-trainer-course.py
     → trainer/public/bundle/{course.json,init.sql,sql-learn-lab.zip}
-    → сборка интерфейса и scripts/stage-trainer.py
+    → проверка TypeScript → vp build → scripts/stage-trainer.py
     → trainer/cmd/sql-learn/web/dist/
     → go build ./cmd/sql-learn   (из trainer/)
 ```
 
-`npm run build` в `trainer/` выполняет первые стадии вплоть до `web/dist/`. [Подготовка дистрибутива](../scripts/stage-trainer.py) ограничивает состав файлов и добавляет лицензии. Go встраивает результат в бинарник. После изменения материалов или интерфейса пересобери обе части. Исправления в `public/bundle/` и `web/dist/` исчезнут при следующей сборке.
+`npm run build` в `trainer/` выполняет все стадии до `web/dist/` включительно. Локальный Vite+ читает [настройки сборки](../trainer/vite.config.ts) и собирает интерфейс и рабочий поток PGlite. [Скрипт упаковки](../scripts/stage-trainer.py) копирует только разрешённые файлы из `public/` и добавляет лицензии. Go встраивает результат в бинарник. После изменения материалов или интерфейса [пересобери обе части](../trainer/README.md#сборка-из-исходников). Исправления в `public/bundle/` и `web/dist/` исчезнут при следующей сборке.
 
 ### Какие соглашения читает сборщик
 
