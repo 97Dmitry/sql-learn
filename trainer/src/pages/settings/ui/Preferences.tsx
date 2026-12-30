@@ -50,9 +50,9 @@ function SettingsHome({replace, stop}: {replace: (p: Profile) => void; stop: () 
     if (input.size > 48 * 1024 * 1024) return showError('Предельный размер файла — 48 МиБ.')
     try {
       const imported = JSON.parse(await input.text()) as Profile
-      if (![1, 2].includes(imported?.format) || !imported.settings || !imported.tasks) throw new Error()
-      const text = 'Текущий прогресс, решения и настройки будут заменены. Сначала скачай копию, если хочешь их сохранить.' +
-        (imported.format === 1 ? ' В этой копии прежний модуль 01. Его задания и отметки о чтении не перенесутся, пересдачи станут личными уроками. Новый модуль 01 начнётся с нуля.' : '')
+      if (!imported?.settings || !imported.tasks) throw new Error()
+      if (imported.format !== 2) return showError('Этот формат профиля не поддерживается. Выбери другую копию.')
+      const text = 'Текущий прогресс, решения и настройки будут заменены. Сначала скачай копию, если хочешь их сохранить.'
       if (await confirm({title: 'Восстановить профиль из файла?', text, accept: 'Заменить профиль', danger: true})) replace(imported)
     } catch {showError('Выбери JSON-файл профиля, выгруженный из SQL Learn.')}
   }

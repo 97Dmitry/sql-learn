@@ -1,23 +1,27 @@
-# Дальнейшее чтение
+# Идентификаторы транзакций и очистка версий
 
-## Long Read
+## Что можно узнать из снимка
 
-Сопоставь документацию по системным колонкам с описанием `pg_snapshot` и `xid8`. Почему копирование всех чисел из вывода снимка не превращает SQL-запрос в универсальный тест видимости?
+Сопоставь системные столбцы `xmin`, `xmax` с одноимёнными границами `pg_snapshot`. Выпиши их типы. По описанию `xid8` объясни, как различаются номера из разных циклов `xid`. Найди, какие транзакции перечисляет снимок и почему завершение транзакции ещё не доказывает видимость вставленной ею строки.
 
-## Sources
+В своей читающей транзакции сравни результат `pg_current_xact_id_if_assigned()` с записью о виртуальной транзакции в `pg_locks`. Какая из этих проверок позволит отличить отсутствие постоянного номера от отсутствия самой транзакции?
 
-- [PostgreSQL 18 · `mvcc-intro`](https://www.postgresql.org/docs/18/mvcc-intro.html)
-- [PostgreSQL 18 · `transaction-iso`](https://www.postgresql.org/docs/18/transaction-iso.html)
-- [PostgreSQL 18 · `ddl-system-columns`](https://www.postgresql.org/docs/18/ddl-system-columns.html)
-- [PostgreSQL 18 · `functions-info`](https://www.postgresql.org/docs/18/functions-info.html)
-- [PostgreSQL 18 · `transaction-id`](https://www.postgresql.org/docs/18/transaction-id.html)
-- [PostgreSQL 18 · `xact-locking`](https://www.postgresql.org/docs/18/xact-locking.html)
-- [PostgreSQL 18 · `view-pg-locks`](https://www.postgresql.org/docs/18/view-pg-locks.html)
-- [PostgreSQL 18 · `storage-page-layout`](https://www.postgresql.org/docs/18/storage-page-layout.html)
-- [PostgreSQL 18 · `routine-vacuuming`](https://www.postgresql.org/docs/18/routine-vacuuming.html)
+## Долгое чтение и размер таблицы
 
-## Self-Study Prompts
+Представь, что один тариф меняют тысячу раз, каждый раз фиксируя новую цену. В первом случае читатель удерживает один старый снимок, во втором выполняет короткие независимые чтения. Какие версии могут потребоваться каждому читателю? Следует ли отсюда, что все промежуточные цены ему видны?
 
-Сравни таблицу после тысяч правок одного ключа при коротких и долгих чтениях. Сформулируй проверяемый прогноз о числе версий и отдельно о размере файла.
+По разделу об очистке таблиц объясни, чем повторное использование места внутри страницы отличается от возврата места операционной системе. Дай отдельные прогнозы для числа версий и размера файла.
+
+## Источники
+
+- [Многоверсионное управление конкурентным доступом](https://www.postgresql.org/docs/18/mvcc-intro.html)
+- [Уровни изоляции транзакций](https://www.postgresql.org/docs/18/transaction-iso.html)
+- [Системные столбцы таблицы](https://www.postgresql.org/docs/18/ddl-system-columns.html)
+- [Системные информационные функции](https://www.postgresql.org/docs/18/functions-info.html)
+- [Идентификаторы транзакций](https://www.postgresql.org/docs/18/transaction-id.html)
+- [Блокировки и идентификаторы транзакций](https://www.postgresql.org/docs/18/xact-locking.html)
+- [Представление `pg_locks`](https://www.postgresql.org/docs/18/view-pg-locks.html)
+- [Устройство страницы и заголовок версии строки](https://www.postgresql.org/docs/18/storage-page-layout.html)
+- [Очистка таблиц и замораживание версий](https://www.postgresql.org/docs/18/routine-vacuuming.html)
 
 [К оглавлению](README.md)

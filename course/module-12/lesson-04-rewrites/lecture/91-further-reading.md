@@ -1,21 +1,21 @@
 # Дальнейшее чтение
 
-## Long Read
+## Когда подготовленный запрос планируется заново
 
-Прочти PREPARE о повторном планировании при DDL, обновлении статистики и смене `search_path`. Сопоставь частичный индекс, тип параметра и различие между общим и индивидуальным планом.
+В описании `PREPARE` найди последствия изменения структуры таблицы, обновления статистики и смены `search_path`. Сопоставь их с правилами применения частичного индекса. Когда становится известен тип параметра и когда планировщику доступно его значение?
 
-## Sources
+## Ошибки, которые скрывает подсчёт строк
 
-- [PostgreSQL 18 · `queries-union`](https://www.postgresql.org/docs/18/queries-union.html)
-- [PostgreSQL 18 · `functions-comparison`](https://www.postgresql.org/docs/18/functions-comparison.html)
-- [PostgreSQL 18 · `indexes-expressional`](https://www.postgresql.org/docs/18/indexes-expressional.html)
-- [PostgreSQL 18 · `indexes-partial`](https://www.postgresql.org/docs/18/indexes-partial.html)
-- [PostgreSQL 18 · `sql-prepare`](https://www.postgresql.org/docs/18/sql-prepare.html)
-- [PostgreSQL 18 · `sql-explain`](https://www.postgresql.org/docs/18/sql-explain.html)
-- [PostgreSQL 18 · `planner-stats`](https://www.postgresql.org/docs/18/planner-stats.html)
+Составь пример, где `UNION` удаляет нужные повторы, а объединение всех строк двух независимых выборок через `UNION ALL` добавляет лишние. Затем измени одну из выборок так, чтобы потери и добавления компенсировались по числу строк. Какие именно экземпляры различаются в результатах?
 
-## Self-Study Prompts
+## Источники
 
-Как спроектировать набор, на котором `UNION` и простое `UNION ALL` ошибаются в разные стороны, а при сравнении только количества строк ошибка останется незамеченной?
+- [PostgreSQL 18 · Объединение, пересечение и разность](https://www.postgresql.org/docs/18/queries-union.html)
+- [PostgreSQL 18 · Операторы и предикаты сравнения](https://www.postgresql.org/docs/18/functions-comparison.html)
+- [PostgreSQL 18 · Индексы на выражениях](https://www.postgresql.org/docs/18/indexes-expressional.html)
+- [PostgreSQL 18 · Частичные индексы](https://www.postgresql.org/docs/18/indexes-partial.html)
+- [PostgreSQL 18 · Подготовленные запросы и выбор плана](https://www.postgresql.org/docs/18/sql-prepare.html)
+- [PostgreSQL 18 · Параметры команды `EXPLAIN`](https://www.postgresql.org/docs/18/sql-explain.html)
+- [PostgreSQL 18 · Статистика планировщика](https://www.postgresql.org/docs/18/planner-stats.html)
 
 [К оглавлению](README.md)

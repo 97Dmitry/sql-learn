@@ -4,41 +4,41 @@
 
 ## Урок 01
 
-- [Песочница и граница отката](../module-08/lesson-01-insert/lecture/01-scope.md) — В `psql` с обычным автокоммитом успешная отдельная команда вне блока фиксируется; внутри блока исход решает `COMMIT` или `ROLLBACK`.
-- [Пропуск столбца и явное значение](../module-08/lesson-01-insert/lecture/02-values.md) — Пропуск или `DEFAULT` запрашивает умолчание; явный `NULL` проходит обычные проверки столбца.
-- [Присвоение в `varchar(n)`](../module-08/lesson-01-insert/lecture/02-values.md#присвоение-и-явное-приведение) — Лишние обычные пробелы отбрасываются, значащий остаток даёт `22001`; явное приведение к `varchar(n)` усекает и его.
-- [Поток строк и владение номером](../module-08/lesson-01-insert/lecture/03-source.md) — `OVERRIDING USER VALUE` игнорирует входные identity; явный номер с `OVERRIDING SYSTEM VALUE` сам по себе последовательность не продвигает.
+- [Транзакции](../module-08/lesson-01-insert/lecture/01-scope.md). По умолчанию `psql` фиксирует успешные отдельные команды вне блока. В блоке после ошибки запиши первый `SQLSTATE` и выполни `ROLLBACK` или `ROLLBACK TO` заранее созданной точки.
+- [Значения по умолчанию](../module-08/lesson-01-insert/lecture/02-values.md). Пропуск столбца и `DEFAULT` запрашивают умолчание. Явный `NULL` нарушает `NOT NULL` (`23502`).
+- [Присваивание](../module-08/lesson-01-insert/lecture/02-values.md#присвоение-и-явное-приведение). В `varchar(n)` за пределами `n` символов допустимы только обычные пробелы, иначе `22001`. Явное приведение усекает и значащие символы. Переполнение `numeric` после округления даёт `22003`, несовместимый тип выражения — `42804`.
+- [Идентификаторы](../module-08/lesson-01-insert/lecture/03-source.md). `OVERRIDING USER VALUE` заменяет переданный номер автоматически сгенерированным. `OVERRIDING SYSTEM VALUE` позволяет записать явный номер при `ALWAYS` без продвижения последовательности.
 
 ## Урок 02
 
-- [Одновременное присваивание](../module-08/lesson-02-update/lecture/01-set.md) — Правая часть присваивания видит старые поля целевой строки; имя целевой колонки слева не квалифицируется.
-- [Одна цель и несколько событий](../module-08/lesson-02-update/lecture/02-source.md) — В `UPDATE … FROM` при нескольких совпадениях выбирается одна строка источника без гарантии, какая именно.
-- [Запись по пути](../module-08/lesson-02-update/lecture/03-json-path.md) — При SQL-`NULL` вместо замены `jsonb_set_lax` применяет `use_json_null` по умолчанию; варианты: `delete_key`, `return_target`, `raise_exception`. [Форма пути](module-02.md#урок-07).
+- [Присваивания в SET](../module-08/lesson-02-update/lecture/01-set.md). Слева укажи имя столбца без имени таблицы. Справа доступны прежние значения всех столбцов строки.
+- [Совпадения в UPDATE … FROM](../module-08/lesson-02-update/lecture/02-source.md). Ноль совпадений оставляет строку без изменений. Из нескольких совпадений PostgreSQL использует одно без гарантии выбора.
+- [Изменение JSON](../module-08/lesson-02-update/lecture/03-json-path.md). Если новое значение равно SQL-`NULL`, `jsonb_set_lax` по умолчанию применяет `use_json_null`. Другие варианты: `delete_key`, `return_target`, `raise_exception`. [Запись пути](module-02.md#урок-07).
 
 ## Урок 03
 
-- [Множество удаляемых ключей](../module-08/lesson-03-delete/lecture/01-targets.md) — `DELETE … USING` удаляет целевую строку при наличии подходящего совпадения; кратность пар не умножает число удалений этой строки.
-- [Выбор действия и граница таблицы](../module-08/lesson-03-delete/lecture/02-truncate.md) — `TRUNCATE` требует `ACCESS EXCLUSIVE`, не принимает `WHERE`, по умолчанию использует `CONTINUE IDENTITY` и `RESTRICT`.
+- [Удаление через USING](../module-08/lesson-03-delete/lecture/01-targets.md). Одного совпадения достаточно для удаления. Повторы не увеличивают счётчик `DELETE`, каскадные удаления в него не входят.
+- [Очистка таблиц](../module-08/lesson-03-delete/lecture/02-truncate.md). `TRUNCATE` требует `ACCESS EXCLUSIVE` и не допускает `WHERE`. По умолчанию действуют `CONTINUE IDENTITY` и `RESTRICT`.
 
 ## Урок 04
 
-- [Старое и новое состояние](../module-08/lesson-04-returning/lecture/01-versions.md) — В PostgreSQL 18 `RETURNING old.x, new.x` показывает образы целевой строки; у обычной вставки старый образ отсутствует, у удаления — новый.
-- [Обмен через результат и общий снимок](../module-08/lesson-04-returning/lecture/02-pipeline.md) — Изменяющий CTE выполняется один раз до конца; другие части команды получают его результат через `RETURNING`, не через повторное чтение цели.
+- [Версии строки](../module-08/lesson-04-returning/lecture/01-versions.md). В PostgreSQL 18 `RETURNING old.x, new.x` возвращает прежнее и новое значения. При обычной вставке `old.x` равен `NULL`, при удалении `new.x` равен `NULL`.
+- [Изменения в WITH](../module-08/lesson-04-returning/lecture/02-pipeline.md). Изменяющий CTE выполняется один раз и целиком. Остальные части команды видят общий снимок таблиц и получают изменённые строки через `RETURNING`.
 
 ## Урок 05
 
-- [Ключ конфликта и кандидат на вставку](../module-08/lesson-05-upsert/lecture/01-conflict.md) — `DO UPDATE` требует цели конфликта; `excluded` — предложенная строка, псевдоним таблицы — существующая.
-- [Сопоставление и первая применимая ветвь](../module-08/lesson-05-upsert/lecture/02-merge.md) — `MERGE` классифицирует кандидатов по `ON` и применяет первое подходящее `WHEN`; `merge_action()` доступна в его `RETURNING`.
+- [Конфликт при вставке](../module-08/lesson-05-upsert/lecture/01-conflict.md). Для `DO UPDATE` укажи ключ или ограничение уникальности с немедленной проверкой. `excluded` обозначает предложенную строку, псевдоним таблицы — сохранённую.
+- [Ветви MERGE](../module-08/lesson-05-upsert/lecture/02-merge.md). `ON` определяет совпадения. Для каждой строки выполняется первая подходящая ветвь `WHEN`. В `RETURNING` функция `merge_action()` сообщает вид действия.
 
 ## Урок 06
 
-- [Серверный и клиентский ввод](../module-08/lesson-06-copy/lecture/01-channel.md) — `COPY … FROM STDIN` передает поток по соединению; `\copy` читает файлы там, где запущен `psql`.
-- [Ошибка строки и судьба партии](../module-08/lesson-06-copy/lecture/02-failures.md) — В PG18 `ON_ERROR ignore` пропускает ошибки преобразования `COPY FROM` в `text/csv`; `REJECT_LIMIT` задает положительный предел пропуска.
+- [Передача данных](../module-08/lesson-06-copy/lecture/01-channel.md). `COPY … FROM STDIN` читает данные по соединению. Путь в `COPY` относится к серверу, в `\copy` — к клиенту `psql`.
+- [Отказы при импорте](../module-08/lesson-06-copy/lecture/02-failures.md). В `COPY FROM` для `text` и `csv` режим `ON_ERROR ignore` пропускает ошибки преобразования. Превышение положительного `REJECT_LIMIT` или нарушение ограничения прерывает команду.
 
 ## Урок 07
 
-- [До загрузки](../module-08/lesson-07-data-generator/lecture/03-contract.md#проверка-исходной-таблицы) — `relation_ok`, `columns_ok`, `nullability_ok`, `primary_key_ok`, `initial_indexes_ok` должны быть истинны. [Повторяемость](../module-08/lesson-07-data-generator/lecture/03-contract.md#сверка-двух-загрузок) — расхождения `0` и `0` по семи полям.
-
-- [Конечный поток и распределение](../module-08/lesson-07-data-generator/lecture/01-series.md) — Целочисленная `generate_series` включает достижимую конечную границу; шаг ноль ошибочен, несовместимое направление дает пустой набор.
-- [Повторяемость и восстановление](../module-08/lesson-07-data-generator/lecture/02-seed.md) — `setseed(x)` для `-1 ≤ x ≤ 1` задает дальнейший поток псевдослучайных чисел сеанса; соответствие чисел ключам нужно обеспечить отдельно.
-- [Данные для следующих модулей](../module-08/lesson-07-data-generator/lecture/03-contract.md) — `sandbox.events`: 2 000 строк → `workloads_ok IS NULL`, `full_sample_ok = false`; 200 000 → семь базовых проверок и [шесть минимумов](../module-08/lesson-07-data-generator/lecture/03-contract.md#какие-выборки-должен-поддерживать-полный-набор) обязательны для `full_sample_ok = true`.
+- [Целочисленные ряды](../module-08/lesson-07-data-generator/lecture/01-series.md). `generate_series` включает конечную границу, если она достижима. Шаг 0 вызывает ошибку, неверное направление или аргумент `NULL` дают пустой ряд.
+- [Начальное состояние генератора](../module-08/lesson-07-data-generator/lecture/02-seed.md). `setseed(x)` принимает `−1 ≤ x ≤ 1`. Повтор последовательности не гарантирует привязки чисел к тем же ключам.
+- [Структура до загрузки](../module-08/lesson-07-data-generator/lecture/03-contract.md#проверка-исходной-таблицы). Нужны пять `true`: `relation_ok`, `columns_ok`, `nullability_ok`, `primary_key_ok`, `initial_indexes_ok`.
+- [Проверка событий](../module-08/lesson-07-data-generator/lecture/03-contract.md). При 2 000 строках `workloads_ok IS NULL`, `full_sample_ok = false`. При 200 000 для `full_sample_ok = true` нужны семь базовых проверок и [шесть минимумов](../module-08/lesson-07-data-generator/lecture/03-contract.md#какие-выборки-должен-поддерживать-полный-набор).
+- [Сверка загрузок](../module-08/lesson-07-data-generator/lecture/03-contract.md#сверка-двух-загрузок). Сравни все семь полей с учётом повторов. В каждом направлении должно быть ноль расхождений.

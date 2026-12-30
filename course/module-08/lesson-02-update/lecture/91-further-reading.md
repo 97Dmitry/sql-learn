@@ -1,23 +1,20 @@
-# Дальнейшее чтение
+# Изменение строки в двух сеансах
 
-## Long Read
+Секционированная таблица распределяет строки между частями по значению ключа. В примечаниях к `UPDATE` найди случай, когда новое значение ключа приводит к перемещению строки в другую секцию. Сравни его с обычным обновлением строки при `READ COMMITTED`. При каких действиях второго сеанса возможна ошибка `40001`?
 
-Изучи заметки `UPDATE` о перемещении строки между секциями и конкурентной ошибке `40001`. Сопоставь с обновлением одной строки `READ COMMITTED`.
-
-## Sources
+## Источники
 
 - [PostgreSQL 18 · Операторы путей, `jsonb_set` и `jsonb_set_lax`](https://www.postgresql.org/docs/18/functions-json.html)
+- [PostgreSQL 18 · Синтаксис UPDATE и выбор источника](https://www.postgresql.org/docs/18/sql-update.html)
+- [PostgreSQL 18 · Изменение данных](https://www.postgresql.org/docs/18/dml-update.html)
+- [PostgreSQL 18 · Соединения таблиц](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Проверка результатов подзапросов](https://www.postgresql.org/docs/18/functions-subquery.html)
+- [PostgreSQL 18 · Уровни изоляции транзакций](https://www.postgresql.org/docs/18/transaction-iso.html)
 
-- [PostgreSQL 18 · `sql-update`](https://www.postgresql.org/docs/18/sql-update.html)
-- [PostgreSQL 18 · `dml-update`](https://www.postgresql.org/docs/18/dml-update.html)
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `functions-subquery`](https://www.postgresql.org/docs/18/functions-subquery.html)
-- [PostgreSQL 18 · `transaction-iso`](https://www.postgresql.org/docs/18/transaction-iso.html)
+## Проверка параметров и полноты обновления
 
-## Self-Study Prompts
+Если параметр отсутствует, поле документа нужно оставить прежним. Если передан JSON `null`, ключ нужно удалить. Как различить эти случаи до обновления? Придумай по одному документу для проверки каждого правила.
 
-Как изменится договор, если отсутствующий параметр должен сохранять значение, а явный JSON `null` — удалять ключ? Сконструируй различающий вход для каждой политики.
-
-Как заставить операцию либо обработать все переданные ключи, либо доказуемо отмениться при отсутствии хотя бы одного? Где проверяется требование к числу строк?
+Предположим, что обновить нужно все переданные ключи или ни одного. Как до фиксации обнаружить, что какая-то строка не обновилась? В каком случае сравнения числа строк окажется мало?
 
 [К оглавлению](README.md)

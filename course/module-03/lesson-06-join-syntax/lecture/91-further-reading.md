@@ -1,17 +1,17 @@
 # Дальнейшее чтение
 
-## Long Read
+## Разбор запроса и выбор плана
 
-В разделе Controlling the Planner with Explicit JOIN Clauses отдели правила преобразования при планировании от области видимости на стадии разбора. Найди две причины, по которым добавление скобок меняет смысл до выбора плана.
+Сопоставь правила `FROM` с разделом о планировании явных соединений. В одном примере покажи, как скобки меняют доступность имён, в другом — как они влияют на сохранение строк. Почему планировщик не может сделать допустимой ссылку на таблицу, которая не видна в `ON`?
 
-## Sources
+## Типы исходных и общих столбцов
 
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `explicit-joins`](https://www.postgresql.org/docs/18/explicit-joins.html)
+Задай два списка с одноимёнными ключами типов `smallint` и `bigint`. Выбери одно общее значение и по одному значению только с каждой стороны. Сравни имя и тип общего ключа с именами и типами исходных столбцов при внутреннем и полном соединении через `USING`. Затем поменяй списки местами. Проверь типы с помощью `pg_typeof`, в том числе в строке с `NULL` на одной стороне.
 
-## Self-Study Prompts
+## Источники
 
-Какие типы и имена получит общий столбец при соединении `smallint` с `bigint`? Проверь полный и внутренний варианты, не ограничиваясь строковым представлением значения.
+- [PostgreSQL 18 · Табличные выражения, соединения и псевдонимы](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Синтаксис и порядок обработки SELECT](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18 · Планирование запросов с явными соединениями](https://www.postgresql.org/docs/18/explicit-joins.html)
 
 [К оглавлению](README.md)

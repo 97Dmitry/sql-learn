@@ -1,19 +1,21 @@
-# Дальнейшее чтение
+# Повторные измерения активности сеансов
 
-## Long Read
+В документации различи сведения о текущей активности и накопительную статистику. Выясни, что наблюдатель может прочитать из кэша до конца собственной транзакции. Спланируй сравнение двух чтений в одном блоке с двумя чтениями в режиме автофиксации. Между измерениями измени состояние только своего учебного сеанса.
 
-Прочти примечания о согласованности статистики и об ограничениях `pg_locks`. Какие ошибки дает самосоединение только по `relation` без режимов и очереди?
+## Порядок ожидания
 
-## Sources
+Найди в описании `pg_locks`, каких сведений об очереди в представлении нет. Представь, что два процесса держат совместимые режимы на одной таблице, а третий ждёт. Какие ложные связи появятся при соединении представления с самим собой только по `relation`? Сверь рассуждение с описанием `pg_blocking_pids`.
 
-- [PostgreSQL 18 · `monitoring-stats`](https://www.postgresql.org/docs/18/monitoring-stats.html)
-- [PostgreSQL 18 · `view-pg-locks`](https://www.postgresql.org/docs/18/view-pg-locks.html)
-- [PostgreSQL 18 · `functions-info`](https://www.postgresql.org/docs/18/functions-info.html)
-- [PostgreSQL 18 · `routine-vacuuming`](https://www.postgresql.org/docs/18/routine-vacuuming.html)
-- [PostgreSQL 18 · `explicit-locking`](https://www.postgresql.org/docs/18/explicit-locking.html)
+## Оповещение о долгой транзакции
 
-## Self-Study Prompts
+Выбери признаки, по которым стоит сообщить дежурному о долгой транзакции. Как исключить подключение самого наблюдателя? Как проверить при следующем измерении, что прежний PID не достался новому процессу? Укажи, что можно выяснить, не собирая текстов запросов.
 
-Спроектируй оповещение о давней транзакции: что еще проверить до сообщения дежурному и как исключить ложное обвинение самого наблюдателя?
+## Источники
+
+- [Статистика и текущая активность сеансов](https://www.postgresql.org/docs/18/monitoring-stats.html)
+- [Представление `pg_locks`](https://www.postgresql.org/docs/18/view-pg-locks.html)
+- [Системные информационные функции](https://www.postgresql.org/docs/18/functions-info.html)
+- [Очистка таблиц и замораживание версий](https://www.postgresql.org/docs/18/routine-vacuuming.html)
+- [Явные блокировки и взаимоблокировки](https://www.postgresql.org/docs/18/explicit-locking.html)
 
 [К оглавлению](README.md)

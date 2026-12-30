@@ -1,18 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Повторный поиск по индексу или повторный вызов функции
 
-Изучи условия встраивания в Common Table Expression Materialization и точную оговорку `NOT MATERIALIZED` в `SELECT`. Сопоставь их со стабильностью `now()` и изменчивостью `random()`.
+В разделе 7.8.3 найди два примера, где запрос обращается к CTE дважды. В одном случае встраивание позволяет использовать индекс для отбора, в другом приходится повторно вычислять функцию. Сопоставь эти примеры с ограничениями `NOT MATERIALIZED` в описании `SELECT`. Как повлияла бы на второй пример категория `VOLATILE`?
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `queries-with`](https://www.postgresql.org/docs/18/queries-with.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `sql-explain`](https://www.postgresql.org/docs/18/sql-explain.html)
-- [PostgreSQL 18 · `xfunc-volatility`](https://www.postgresql.org/docs/18/xfunc-volatility.html)
+- [PostgreSQL 18: Общие табличные выражения и рекурсивные запросы](https://www.postgresql.org/docs/18/queries-with.html)
+- [PostgreSQL 18: Синтаксис SELECT и правила WITH](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18: Чтение плана с EXPLAIN](https://www.postgresql.org/docs/18/sql-explain.html)
+- [PostgreSQL 18: Категории изменчивости функций](https://www.postgresql.org/docs/18/xfunc-volatility.html)
+- [PostgreSQL 18: каталог функций pg_proc](https://www.postgresql.org/docs/18/catalog-pg-proc.html)
 
-## Self-Study Prompts
+## Как сравнить запросы при разной доле отобранных строк
 
-Как воспроизвести сравнение на разных долях отбора, не меняя состав и порядок итоговых строк? Предложи протокол чередования вариантов.
+Подбери для `orders` два условия: одно оставляет единственный заказ, другое — почти всю таблицу. Для каждого условия сравни планы с `MATERIALIZED` и `NOT MATERIALIZED`. Где в каждом плане проверяется условие? Опиши, как при последующем измерении времени сверить результаты и чередовать варианты, чтобы порядок запусков не дал одному из них преимущества.
 
 [К оглавлению](README.md)

@@ -1,18 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Значение infinity и отсутствие верхней границы
 
-Прочитай про включенность концов и неограниченные интервалы. Сравни явную бесконечность `timestamptz 'infinity'` с отсутствием границы и объясни, когда различие видно при проверке вхождения.
+В разделе о диапазонах прочитай, чем неограниченный диапазон отличается от диапазона с бесконечным значением на границе. Задай одинаковое начало для трёх периодов: без верхней границы, с исключённым и с включённым концом `timestamptz 'infinity'`. Сравни результаты проверки для обычного момента после начала и для самого значения `infinity`.
 
-## Sources
+## Цена на дату заказа и дата внесения исправления
 
-- [PostgreSQL 18 · `rangetypes`](https://www.postgresql.org/docs/18/rangetypes.html)
-- [PostgreSQL 18 · `functions-range`](https://www.postgresql.org/docs/18/functions-range.html)
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
+В понедельник в истории есть одна запись: с субботы цена равна 90. Во вторник внесли исправление: с воскресенья цена равна 85. Какую цену за понедельник покажет запрос в среду? Какие данные надо хранить, чтобы также восстановить ответ, доступный в понедельник? Опиши, как различить два исправления с одинаковым началом действия и по каким значениям искать записи. К выбору индекса вернись в модуле 11.
 
-## Self-Study Prompts
+## Источники
 
-Смоделируй задержанную коррекцию стоимости с двумя временами. Какой индекс и какой ключ потребуются для двух независимых осей? Пока опиши только требования к доступу.
+- [PostgreSQL 18 · Диапазоны и их границы](https://www.postgresql.org/docs/18/rangetypes.html)
+- [PostgreSQL 18 · Операции и функции для диапазонов](https://www.postgresql.org/docs/18/functions-range.html)
+- [PostgreSQL 18 · Табличные выражения, соединения и псевдонимы](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Синтаксис и порядок обработки SELECT](https://www.postgresql.org/docs/18/sql-select.html)
+- [Postgres Pro · Границы диапазонов](https://postgrespro.ru/docs/postgresql/18/rangetypes)
 
 [К оглавлению](README.md)

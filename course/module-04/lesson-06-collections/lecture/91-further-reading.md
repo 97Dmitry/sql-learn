@@ -1,23 +1,20 @@
-# Дальнейшее чтение
+# Пропуски в массивах JSON
 
-## Long Read
+В таблице General-Purpose Aggregate Functions сравни `jsonb_agg`, `jsonb_agg_strict` и `json_arrayagg` с `ABSENT ON NULL`. Проверь три случая отдельно: нет ни одной строки, в единственной строке SQL-`NULL`, в единственной строке значение JSON `null`. Для каждого результата укажи, получен ли SQL-`NULL` или массив. Если это массив, сколько в нём элементов?
 
-Сравни в General-Purpose Aggregate Functions варианты `jsonb_agg`, `jsonb_agg_strict`, `json_arrayagg` с `ABSENT ON NULL`. Проверь отдельно фактический пустой вход и вход из одних пропусков.
+## Какие изменения можно обнаружить по агрегату
 
-## Sources
+Поменяй порядок двух событий с одинаковой ценой. Сравни массивы цен и массивы идентификаторов. Когда совпадение множеств значений ещё не означает равенства массивов?
 
-- [PostgreSQL 18 · Диапазоны и мультидиапазоны](https://www.postgresql.org/docs/18/rangetypes.html)
-- [PostgreSQL 18 · Включение и `range_merge`](https://www.postgresql.org/docs/18/functions-range.html)
+Для участков `[1,3)`, `[3,5)` и `[5,7)` сравни два изменения: повтор второго сообщения и удаление второго сообщения из исходной тройки. Как изменятся число строк и результат `range_agg`? Почему для обнаружения разрыва недостаточно `range_merge`?
 
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `functions-json`](https://www.postgresql.org/docs/18/functions-json.html)
-- [PostgreSQL 18 · `functions-array`](https://www.postgresql.org/docs/18/functions-array.html)
+## Источники
 
-## Self-Study Prompts
-
-Построй пример, где повтор сообщения меняет число входных строк, а удаление единственного соседнего интервала разрывает покрытие. Какие из этих изменений видно в `range_agg`?
-
-Выясни на собственном примере, изменит ли сортировка по внешнему идентификатору порядок одинаковых цен. Сопоставь равенство массивов и равенство множеств.
+- [PostgreSQL 18: Типы диапазонов и мультидиапазонов](https://www.postgresql.org/docs/18/rangetypes.html)
+- [PostgreSQL 18: Включение диапазонов и range_merge](https://www.postgresql.org/docs/18/functions-range.html)
+- [PostgreSQL 18: Агрегатные функции и типы результатов](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18: Агрегатные выражения и порядок вычисления](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18: Создание и обработка JSON](https://www.postgresql.org/docs/18/functions-json.html)
+- [PostgreSQL 18: Размеры и сравнение массивов](https://www.postgresql.org/docs/18/functions-array.html)
 
 [К оглавлению](README.md)

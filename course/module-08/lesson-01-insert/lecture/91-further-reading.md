@@ -1,27 +1,26 @@
-# Дальнейшее чтение
+# Генерация номеров при вставке
 
-## Long Read
+В описании столбцов идентификаторов сравни `GENERATED ALWAYS` и `BY DEFAULT`. Выясни, как секция получает свойства идентификатора родительской таблицы и чем это отличается от обычного наследования.
 
-Сопоставь стандартные `GENERATED` и правила наследования identity в секционированной таблице. В разделе о функциях последовательностей найди, почему значение может расходоваться даже на конфликте.
+В разделе о `nextval` найди порядок вычисления номера и проверки конфликта ключей. Объясни, почему пропуск в нумерации возможен даже после успешного завершения команды.
 
-## Sources
+## Источники
 
 - [PostgreSQL 18 · Преобразование при записи](https://www.postgresql.org/docs/18/typeconv-query.html)
 - [PostgreSQL 18 · Символьные типы](https://www.postgresql.org/docs/18/datatype-character.html)
 - [PostgreSQL 18 · Числовые типы](https://www.postgresql.org/docs/18/datatype-numeric.html)
 - [PostgreSQL 18 · Коды ошибок](https://www.postgresql.org/docs/18/errcodes-appendix.html)
+- [PostgreSQL 18 · Вставка строк и обработка конфликтов](https://www.postgresql.org/docs/18/sql-insert.html)
+- [PostgreSQL 18 · Значения по умолчанию](https://www.postgresql.org/docs/18/ddl-default.html)
+- [PostgreSQL 18 · Столбцы идентификаторов](https://www.postgresql.org/docs/18/ddl-identity-columns.html)
+- [PostgreSQL 18 · Ограничения таблиц](https://www.postgresql.org/docs/18/ddl-constraints.html)
+- [PostgreSQL 18 · Транзакции и частичный откат](https://www.postgresql.org/docs/18/tutorial-transactions.html)
+- [PostgreSQL 18 · Создание точки сохранения](https://www.postgresql.org/docs/18/sql-savepoint.html)
+- [PostgreSQL 18 · Откат к точке сохранения](https://www.postgresql.org/docs/18/sql-rollback-to.html)
+- [PostgreSQL 18 · Функции последовательностей](https://www.postgresql.org/docs/18/functions-sequence.html)
 
-- [PostgreSQL 18 · `sql-insert`](https://www.postgresql.org/docs/18/sql-insert.html)
-- [PostgreSQL 18 · `ddl-default`](https://www.postgresql.org/docs/18/ddl-default.html)
-- [PostgreSQL 18 · `ddl-identity-columns`](https://www.postgresql.org/docs/18/ddl-identity-columns.html)
-- [PostgreSQL 18 · `ddl-constraints`](https://www.postgresql.org/docs/18/ddl-constraints.html)
-- [PostgreSQL 18 · `tutorial-transactions`](https://www.postgresql.org/docs/18/tutorial-transactions.html)
-- [PostgreSQL 18 · `sql-savepoint`](https://www.postgresql.org/docs/18/sql-savepoint.html)
-- [PostgreSQL 18 · `sql-rollback-to`](https://www.postgresql.org/docs/18/sql-rollback-to.html)
-- [PostgreSQL 18 · `functions-sequence`](https://www.postgresql.org/docs/18/functions-sequence.html)
+## Повторная поставка с прежними номерами
 
-## Self-Study Prompts
-
-Как спроектировать импорт со старым внешним номером, чтобы внутреннее изменение генератора не лишило поставщика возможности повторить партию?
+Поставщик повторил партию после того, как в таблице изменилась внутренняя нумерация. Какие сведения о первоначальной поставке позволят отличить повтор от новой записи? Придумай пример, в котором одного внутреннего номера недостаточно.
 
 [К оглавлению](README.md)

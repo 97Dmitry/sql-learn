@@ -1,18 +1,16 @@
-# Дальнейшее чтение
+# Дополнительное чтение: перегрузки и зависимости
 
-## Long Read
+В разделе о выборе перегрузки проследи, как PostgreSQL определяет тип строкового литерала `unknown`. Сравни вызов без явного типа и вызов с приведением к `text`. Что изменится, если в другой схеме есть функция с той же сигнатурой? Когда дополнительные параметры по умолчанию сделают прежний вызов неоднозначным?
 
-Проследи разрешение перегрузок при приведении `unknown`, нескольких параметрах по умолчанию и схемах в пути поиска. Сравни сведения о зависимостях разобранного и строкового тела.
+## Изменение табличной функции
 
-## Sources
+По описанию `CREATE FUNCTION` сравни строковое тело и `BEGIN ATOMIC`. Какие зависимости от исходных таблиц PostgreSQL запишет при создании функции? Предложи порядок перехода на новую версию, если старые запросы ещё используют прежний набор столбцов. По разделу об удалении функций уточни, как однозначно указать устаревшую перегрузку.
 
-- [PostgreSQL 18 · `sql-createfunction`](https://www.postgresql.org/docs/18/sql-createfunction.html)
-- [PostgreSQL 18 · `xfunc-sql`](https://www.postgresql.org/docs/18/xfunc-sql.html)
-- [PostgreSQL 18 · `typeconv-func`](https://www.postgresql.org/docs/18/typeconv-func.html)
-- [PostgreSQL 18 · `sql-dropfunction`](https://www.postgresql.org/docs/18/sql-dropfunction.html)
+## Источники
 
-## Self-Study Prompts
-
-В каком случае новая перегрузка изменит работу ранее однозначного вызова? Сформулируй правило версионирования табличного результата.
+- [PostgreSQL 18 · Создание и замена функции](https://www.postgresql.org/docs/18/sql-createfunction.html)
+- [PostgreSQL 18 · Аргументы и результаты функций на SQL](https://www.postgresql.org/docs/18/xfunc-sql.html)
+- [PostgreSQL 18 · Выбор перегрузки и преобразование типов](https://www.postgresql.org/docs/18/typeconv-func.html)
+- [PostgreSQL 18 · Удаление функции по сигнатуре](https://www.postgresql.org/docs/18/sql-dropfunction.html)
 
 [К оглавлению](README.md)

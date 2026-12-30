@@ -1,79 +1,45 @@
-# Урок 01.07. DISTINCT, DISTINCT ON и дубликаты в результате
+# Урок 01.07. Удаление повторов и выбор строки из группы: DISTINCT и DISTINCT ON
 
-> Лекция разбита по темам. Файлы можно читать подряд как урок или открывать точечно как справочник.
-> Поиск по всему курсу — [`course/reference-index.md`](../../../reference-index.md).
+[Модуль 01](../../README.md) · [Темы урока](../topics.md) · [Конспект](../summary.md) · [Практика](../practices/practice-01.md)
 
 ## Порядок чтения
 
-### [Ориентация в уроке](00-orientation.md)
-- [Цель урока](00-orientation.md#цель-урока)
-- [Ожидаемые результаты](00-orientation.md#ожидаемые-результаты)
-- [In Scope](00-orientation.md#in-scope)
-- [Adjacent Concepts](00-orientation.md#adjacent-concepts)
-- [Explicitly Deferred](00-orientation.md#explicitly-deferred)
-
-### [Дубликаты и проекция](01-duplicates-and-projection.md)
-- [Definitions](01-duplicates-and-projection.md#definitions)
-- [Logical Model](01-duplicates-and-projection.md#logical-model)
-- [Ключ дедупликации: весь SELECT-список](01-duplicates-and-projection.md#ключ-дедупликации-весь-select-список)
-- [Повтор той же колонки ключ не расширяет](01-duplicates-and-projection.md#повтор-той-же-колонки-ключ-не-расширяет)
-
-### [DISTINCT](02-distinct.md)
-- [Syntax and Forms](02-distinct.md#syntax-and-forms)
-- [Core Examples](02-distinct.md#core-examples)
-  - [DISTINCT на выражениях](02-distinct.md#distinct-на-выражениях)
-- [DISTINCT и NULL](02-distinct.md#distinct-и-null)
-- [ORDER BY при plain DISTINCT](02-distinct.md#order-by-при-plain-distinct)
-- [DISTINCT не сортирует](02-distinct.md#distinct-не-сортирует)
-- [DISTINCT и LIMIT](02-distinct.md#distinct-и-limit)
-- [Advanced Notes](02-distinct.md#advanced-notes)
-  - [Сравнение идет по равенству типа, а не по внешнему виду](02-distinct.md#сравнение-идет-по-равенству-типа-а-не-по-внешнему-виду)
-  - [DISTINCT не является функцией](02-distinct.md#distinct-не-является-функцией)
-  - [Что DISTINCT не возвращает](02-distinct.md#что-distinct-не-возвращает)
-
-### [DISTINCT ON](03-distinct-on.md)
-- [Definitions](03-distinct-on.md#definitions)
-- [Syntax and Forms](03-distinct-on.md#syntax-and-forms)
-- [Logical Model](03-distinct-on.md#logical-model)
-- [Core Examples](03-distinct-on.md#core-examples)
-  - [Последняя запись на каждый ключ](03-distinct-on.md#последняя-запись-на-каждый-ключ)
-  - [Строка по правилу приоритета](03-distinct-on.md#строка-по-правилу-приоритета)
-- [Правило левого префикса ORDER BY](03-distinct-on.md#правило-левого-префикса-order-by)
-  - [Правило про выражения, а не про направление](03-distinct-on.md#правило-про-выражения-а-не-про-направление)
-  - [Следствие: итоговая сортировка не свободна](03-distinct-on.md#следствие-итоговая-сортировка-не-свободна)
-- [Tie-breaker и детерминизм](03-distinct-on.md#tie-breaker-и-детерминизм)
-- [NULL в ORDER BY определяет состав ответа](03-distinct-on.md#null-в-order-by-определяет-состав-ответа)
-- [Advanced Notes](03-distinct-on.md#advanced-notes)
-  - [Ключ не обязан быть в SELECT-списке](03-distinct-on.md#ключ-не-обязан-быть-в-select-списке)
-  - [DISTINCT ON без ORDER BY](03-distinct-on.md#distinct-on-без-order-by)
-  - [Почему не LIMIT 1](03-distinct-on.md#почему-не-limit-1)
-  - [Ключ может быть выражением](03-distinct-on.md#ключ-может-быть-выражением)
-  - [Диалект](03-distinct-on.md#диалект)
-
-### [IS DISTINCT FROM](04-is-distinct-from.md)
-- [Definitions](04-is-distinct-from.md#definitions)
-- [Связь с дедупликацией](04-is-distinct-from.md#связь-с-дедупликацией)
-- [Отрицание, которое сохраняет NULL-группу](04-is-distinct-from.md#отрицание-которое-сохраняет-null-группу)
-- [NOT IN со скрытым NULL](04-is-distinct-from.md#not-in-со-скрытым-null)
-
-### [Когда это не тот инструмент](05-when-not-to-use.md)
-- [Выбор конструкции](05-when-not-to-use.md#выбор-конструкции)
-- [Counterexamples and Anti-Patterns](05-when-not-to-use.md#counterexamples-and-anti-patterns)
-- [Hidden Pitfalls](05-when-not-to-use.md#hidden-pitfalls)
-
-### [Самопроверка](90-self-check.md)
-- [Expected Questions](90-self-check.md#expected-questions)
-- [Anti-Gap Audit](90-self-check.md#anti-gap-audit)
-- [Practice Transfer](90-self-check.md#practice-transfer)
-
-### [Что читать дальше](91-further-reading.md)
-- [Long Read](91-further-reading.md#long-read)
-- [Sources](91-further-reading.md#sources)
-- [Self-Study Prompts](91-further-reading.md#self-study-prompts)
+1. [Записи в истории цен](00-orientation.md)
+2. [Дубликаты и проекция](01-duplicates-and-projection.md)
+   - [Когда запрос удаляет повторы](01-duplicates-and-projection.md#когда-запрос-удаляет-повторы)
+   - [Как дополнительные столбцы влияют на число строк](01-duplicates-and-projection.md#как-дополнительные-столбцы-влияют-на-число-строк)
+3. [DISTINCT: удаление повторов](02-distinct.md)
+   - [Города и сочетания города со страной](02-distinct.md#города-и-сочетания-города-со-страной)
+   - [Вычисляемые значения](02-distinct.md#как-получить-разные-значения-выражения)
+   - [DISTINCT и NULL](02-distinct.md#distinct-и-null)
+   - [Допустимые выражения сортировки](02-distinct.md#по-каким-выражениям-можно-сортировать-результат-distinct)
+   - [Порядок строк без ORDER BY](02-distinct.md#порядок-строк-без-order-by)
+   - [DISTINCT и LIMIT](02-distinct.md#distinct-и-limit)
+   - [Равенство чисел и строк текста](02-distinct.md#равенство-чисел-и-строк-текста)
+   - [Скобки после DISTINCT](02-distinct.md#скобки-после-distinct)
+4. [DISTINCT ON: выбор одной записи из каждой группы](03-distinct-on.md)
+   - [Как отбор и сортировка влияют на выбор записи](03-distinct-on.md#как-отбор-и-сортировка-влияют-на-выбор-записи)
+   - [Последняя цена каждого товара](03-distinct-on.md#последняя-цена-каждого-товара)
+   - [Выбор основного адреса пользователя](03-distinct-on.md#выбор-основного-адреса-пользователя)
+   - [Правило левого префикса ORDER BY](03-distinct-on.md#правило-левого-префикса-order-by)
+   - [Отдельная сортировка выбранных записей](03-distinct-on.md#отдельная-сортировка-выбранных-записей)
+   - [Выбор записи при одинаковых датах](03-distinct-on.md#выбор-записи-при-одинаковых-датах)
+   - [Как положение NULL влияет на выбор записи](03-distinct-on.md#как-положение-null-влияет-на-выбор-записи)
+   - [Ключ группы вне списка выборки](03-distinct-on.md#ключ-группы-вне-списка-выборки)
+   - [DISTINCT ON без ORDER BY](03-distinct-on.md#distinct-on-без-order-by)
+   - [Одна строка на весь запрос с LIMIT 1](03-distinct-on.md#одна-строка-на-весь-запрос-с-limit-1)
+   - [Группы по значению выражения](03-distinct-on.md#группы-по-значению-выражения)
+5. [IS DISTINCT FROM: сравнение значений с учётом NULL](04-is-distinct-from.md)
+   - [Связь с дедупликацией](04-is-distinct-from.md#связь-с-дедупликацией)
+   - [Как исключить категорию и оставить товары без категории](04-is-distinct-from.md#как-исключить-категорию-и-оставить-товары-без-категории)
+   - [Почему NOT IN с NULL даёт пустой результат](04-is-distinct-from.md#почему-not-in-с-null-даёт-пустой-результат)
+6. [Когда нужно удалять повторы](05-when-not-to-use.md)
+7. [Самопроверка](90-self-check.md)
+8. [Что читать дальше](91-further-reading.md) · [Источники](91-further-reading.md#источники)
 
 ## Справочные карточки
-Сводки правил по темам урока — таблицы и однострочные правила без объяснений:
-- [Дедупликация](../../../reference/deduplication.md) — `DISTINCT`, `DISTINCT ON`, выбор инструмента, tie-breaker
-- [Семантика NULL](../../../reference/null-semantics.md) — `IS DISTINCT FROM`, `NULL` при дедупликации
-- [Сортировка](../../../reference/ordering.md) — направление как правило приоритета, размещение `NULL`
-- [Сигнатуры ошибок](../../../reference/errors.md) — текст ошибки, причина, фикс
+- [Дедупликация: сравнение DISTINCT и DISTINCT ON](../../../reference/deduplication.md)
+- [Семантика NULL при сравнении и удалении повторов](../../../reference/null-semantics.md)
+- [Сортировка: направление и размещение NULL](../../../reference/ordering.md)
+- [Сообщения об ошибках и способы исправления](../../../reference/errors.md)
+- [Указатель по всему курсу](../../../reference-index.md)

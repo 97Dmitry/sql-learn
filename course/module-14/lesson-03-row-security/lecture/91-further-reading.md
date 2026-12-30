@@ -1,19 +1,19 @@
-# Дальнейшее чтение
+# Документация и самостоятельная работа
 
-## Long Read
+## Политики при конфликте ключей
 
-В таблицах команды CREATE POLICY найди отдельные проверки для `ON CONFLICT DO UPDATE` и `RETURNING`. Сравни с обычным UPDATE, который может не увидеть строку.
+В таблицах справки `CREATE POLICY` сравни обычный `UPDATE` и ветвь `ON CONFLICT DO UPDATE`. Найди случай, когда конфликт со скрытой строкой приводит к ошибке вместо пропуска. Отдельно проследи, какую проверку может добавить `RETURNING`.
 
-## Sources
+## Уникальность среди скрытых строк
 
-- [PostgreSQL 18 · `ddl-rowsecurity`](https://www.postgresql.org/docs/18/ddl-rowsecurity.html)
-- [PostgreSQL 18 · `sql-createpolicy`](https://www.postgresql.org/docs/18/sql-createpolicy.html)
-- [PostgreSQL 18 · `sql-altertable`](https://www.postgresql.org/docs/18/sql-altertable.html)
-- [PostgreSQL 18 · `sql-createview`](https://www.postgresql.org/docs/18/sql-createview.html)
-- [PostgreSQL 18 · `functions-info`](https://www.postgresql.org/docs/18/functions-info.html)
+Рассмотри таблицу, в которой номер заявки уникален для всех пользователей. Один пользователь не видит чужой заявки, но получает ошибку при попытке занять её номер. Какие сведения можно вывести из этой ошибки? Как изменится смысл ограничения, если сделать уникальной пару из автора и номера?
 
-## Self-Study Prompts
+## Источники
 
-Почему уникальное ограничение, действующее на всю таблицу, нельзя объявить механизмом конфиденциальности?
+- [PostgreSQL 18 · Защита на уровне строк](https://www.postgresql.org/docs/18/ddl-rowsecurity.html)
+- [PostgreSQL 18 · CREATE POLICY: условия отбора и проверки](https://www.postgresql.org/docs/18/sql-createpolicy.html)
+- [PostgreSQL 18 · ALTER TABLE: изменение свойств таблиц и столбцов](https://www.postgresql.org/docs/18/sql-altertable.html)
+- [PostgreSQL 18 · CREATE VIEW: права владельца и вызывающего](https://www.postgresql.org/docs/18/sql-createview.html)
+- [PostgreSQL 18 · Сведения о сеансе, ролях и правах доступа](https://www.postgresql.org/docs/18/functions-info.html)
 
 [К оглавлению](README.md)

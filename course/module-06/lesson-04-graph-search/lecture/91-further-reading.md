@@ -1,18 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Путь из чисел и путь из записей
 
-Прочти в Recursive Queries два варианта отслеживания пути — массив скаляров и массив строк. Сопоставь с внутренним раскрытием `CYCLE` и условиями совместного использования `SEARCH`.
+В разделах 7.8.2.1 и 7.8.2.2 сравни массив чисел с массивом записей. Найди, как PostgreSQL преобразует `CYCLE` и когда путь уже подходит для сортировки в глубину. Сопоставь сортировку в SQL с алгоритмами обхода из лекции Корнеллского университета: где определяется очередность посещения вершин, а где только порядок вывода?
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `queries-with`](https://www.postgresql.org/docs/18/queries-with.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `functions-array`](https://www.postgresql.org/docs/18/functions-array.html)
-- [PostgreSQL 18 · `functions-comparisons`](https://www.postgresql.org/docs/18/functions-comparisons.html)
+- [PostgreSQL 18: Общие табличные выражения и рекурсивные запросы](https://www.postgresql.org/docs/18/queries-with.html)
+- [PostgreSQL 18: Синтаксис SELECT и правила WITH](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18: Операции и функции для массивов](https://www.postgresql.org/docs/18/functions-array.html)
+- [PostgreSQL 18: Сравнение с элементами массива: ANY и ALL](https://www.postgresql.org/docs/18/functions-comparisons.html)
+- [Корнеллский университет: обход графа в глубину и в ширину](https://courses.cs.cornell.edu/cs2110/2025fa/lectures/lec22/)
 
-## Self-Study Prompts
+## Сколько места занимают пути
 
-Оцени объем массива для цепочки из n вершин, если сохранить путь в каждой строке. Как влияет на оценку ветвление?
+В цепочке из `n` вершин каждая строка содержит весь путь до неё. Подсчитай суммарное число элементов во всех массивах сначала для пяти вершин, затем для `n`. Сравни с деревом из стольких же вершин, где все вершины, кроме корня, находятся на глубине 1. Как изменится оценка, если удвоить число вершин?
 
 [К оглавлению](README.md)

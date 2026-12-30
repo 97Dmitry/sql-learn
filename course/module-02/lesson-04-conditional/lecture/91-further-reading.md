@@ -1,18 +1,18 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Порядок выбора типа и ветви
 
-Сравни `CASE`, `COALESCE` и `NULLIF` в разделе условных выражений. Затем в алгоритме разрешения общих типов найди специальное правило `ELSE` и проверь его на выражениях с явно заданными типами.
+В описании общего типа найди примечание о том, почему для `CASE` первым рассматривается `ELSE`. Сопоставь его с порядком проверки условий. В разделе о вычислении выражений найди пример, где ошибка возникает раньше, чем сервер выбирает ветвь для строки.
 
-## Sources
+## Повторное вычисление аргумента
 
-- [PostgreSQL 18 · `functions-conditional`](https://www.postgresql.org/docs/18/functions-conditional.html)
-- [PostgreSQL 18 · `functions-comparison`](https://www.postgresql.org/docs/18/functions-comparison.html)
-- [PostgreSQL 18 · `typeconv-union-case`](https://www.postgresql.org/docs/18/typeconv-union-case.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
+Запиши `COALESCE(a,b)` через поисковую форму `CASE`, в которой сначала проверяется наличие `a`. Сколько раз в записи встречается `a`? Представь, что вместо `a` стоит вызов функции, который при первом обращении возвращает 7, а при следующем 8. Какие результаты возможны у двух записей?
 
-## Self-Study Prompts
+## Источники
 
-Когда `COALESCE(a,b)` совпадает с поисковой формой `CASE`, а когда повторное вычисление `a` в записи через `CASE` может изменить результат? Подумай о меняющейся функции.
+- [PostgreSQL 18 · Условные выражения](https://www.postgresql.org/docs/18/functions-conditional.html)
+- [PostgreSQL 18 · Сравнения и предикаты](https://www.postgresql.org/docs/18/functions-comparison.html)
+- [PostgreSQL 18 · Общий тип в UNION, CASE и VALUES](https://www.postgresql.org/docs/18/typeconv-union-case.html)
+- [PostgreSQL 18 · Выражения и порядок вычислений](https://www.postgresql.org/docs/18/sql-expressions.html)
 
 [К оглавлению](README.md)

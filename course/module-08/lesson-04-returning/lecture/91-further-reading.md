@@ -1,20 +1,18 @@
-# Дальнейшее чтение
+# Ограничения изменяющих команд в WITH
 
-## Long Read
+В разделе об общих табличных выражениях найди требования к размещению `WITH`, рекурсивным ссылкам и правилам переписывания запросов. Сравни два случая: внешний запрос читает только одну строку из обычной выборки или только один ключ из результата удаления. Когда PostgreSQL может прекратить вычисления досрочно?
 
-Прочти ограничения изменяющих CTE в `queries-with`: правила переписывания, положение `WITH`, рекурсия. Сравни поведение с отложенным чтением обычного CTE при `LIMIT`.
+## Источники
 
-## Sources
+- [PostgreSQL 18 · Возврат данных из изменённых строк](https://www.postgresql.org/docs/18/dml-returning.html)
+- [PostgreSQL 18 · Изменяющие команды в WITH](https://www.postgresql.org/docs/18/queries-with.html)
+- [PostgreSQL 18 · Вставка строк и обработка конфликтов](https://www.postgresql.org/docs/18/sql-insert.html)
+- [PostgreSQL 18 · Синтаксис UPDATE и выбор источника](https://www.postgresql.org/docs/18/sql-update.html)
+- [PostgreSQL 18 · Удаление строк и USING](https://www.postgresql.org/docs/18/sql-delete.html)
+- [PostgreSQL 18 · Выборка, сортировка и ограничение числа строк](https://www.postgresql.org/docs/18/sql-select.html)
 
-- [PostgreSQL 18 · `dml-returning`](https://www.postgresql.org/docs/18/dml-returning.html)
-- [PostgreSQL 18 · `queries-with`](https://www.postgresql.org/docs/18/queries-with.html)
-- [PostgreSQL 18 · `sql-insert`](https://www.postgresql.org/docs/18/sql-insert.html)
-- [PostgreSQL 18 · `sql-update`](https://www.postgresql.org/docs/18/sql-update.html)
-- [PostgreSQL 18 · `sql-delete`](https://www.postgresql.org/docs/18/sql-delete.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
+## Повторная попытка переноса
 
-## Self-Study Prompts
-
-Как различить безопасный повтор уже архивированной записи и конфликт с чужим содержимым по тому же номеру?
+В истории уже есть работа с тем же номером. Какие поля нужно сопоставить, чтобы отличить повтор успешного переноса от конфликта с другой записью? Предложи две пары строк, для которых проверка только номера дала бы одинаковый ответ, хотя решение о переносе должно различаться.
 
 [К оглавлению](README.md)

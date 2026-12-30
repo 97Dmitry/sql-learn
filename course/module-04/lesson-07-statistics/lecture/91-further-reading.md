@@ -1,18 +1,18 @@
-# Дальнейшее чтение
+# Дисперсия по отдельным значениям и по полным парам
 
-## Long Read
+В таблицах Aggregate Functions for Statistics и Ordered-Set Aggregate Functions проверь типы аргументов и результатов. Найди определение `regr_sxx(y,x)`: эта функция возвращает сумму квадратов отклонений `x` от среднего по полным парам.
 
-В таблицах Aggregate Functions for Statistics и Ordered-Set Aggregate Functions найди типы аргументов и результатов. Сравни смысл `var_pop`, `var_samp`, `regr_sxx` и пересчитай на трех точках вручную.
+Для точек `(1,3)`, `(2,5)`, `(6,8)` вычисли вручную `var_pop(x)`, `var_samp(x)` и `regr_sxx(y,x)`. Затем замени последнюю координату `y` на `NULL`. Какие средние и какие суммы квадратов придётся пересчитать?
 
-## Sources
+## Корреляция внутри групп и после их объединения
 
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `datatype-numeric`](https://www.postgresql.org/docs/18/datatype-numeric.html)
-- [PostgreSQL 18 · `functions-math`](https://www.postgresql.org/docs/18/functions-math.html)
+Подбери две группы точек с положительной корреляцией внутри каждой и отрицательной после объединения. Сравни средние координат групп. Как расположены группы относительно друг друга? Какую особенность данных скрывает общий коэффициент?
 
-## Self-Study Prompts
+## Источники
 
-Сконструируй два сегмента с положительной корреляцией внутри каждого и отрицательной по объединенной выборке. Объясни, какую информацию скрыла общая цифра.
+- [PostgreSQL 18: Агрегатные функции и типы результатов](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18: Агрегатные выражения и порядок вычисления](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18: Точные и приближённые числа](https://www.postgresql.org/docs/18/datatype-numeric.html)
+- [PostgreSQL 18: Округление и другие математические функции](https://www.postgresql.org/docs/18/functions-math.html)
 
 [К оглавлению](README.md)

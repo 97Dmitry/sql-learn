@@ -1,18 +1,18 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Список столбцов внутри EXISTS
 
-Прочитай `EXISTS` в Subquery Expressions и разберись с оговоркой об `INTERSECT`. Сопоставь случаи, когда наличие выходной строки зависит от ее значений.
+Найди в описании `EXISTS` оговорку об `INTERSECT`. Для двух непустых выборок, в которых нет одинаковых строк, сравни пересечение исходных строк с пересечением после замены всех столбцов одной константой. Почему аналогичная замена в простой выборке не меняет ответ `EXISTS`?
 
-## Sources
+## Поставщики всех товаров двух категорий
 
-- [PostgreSQL 18 · `functions-subquery`](https://www.postgresql.org/docs/18/functions-subquery.html)
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `functions-comparison`](https://www.postgresql.org/docs/18/functions-comparison.html)
-- [PostgreSQL 18 · `functions-logical`](https://www.postgresql.org/docs/18/functions-logical.html)
+Возьми две категории и составь список обязательных товаров для поставщика. Проверь три случая: обе категории непусты, пуста одна из них, пусты обе. Кто пройдёт проверку «поставляет все обязательные товары»? Измени требование так, чтобы в каждой категории обязательно был хотя бы один товар.
 
-## Self-Study Prompts
+## Источники
 
-Сформулируй реляционное деление для поставщиков, обслуживающих все товары двух категорий. Какие категории нельзя незаметно потерять при формировании требований?
+- [PostgreSQL 18 · Условия с подзапросами](https://www.postgresql.org/docs/18/functions-subquery.html)
+- [PostgreSQL 18 · Табличные выражения, соединения и LATERAL](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Предикаты сравнения и проверки на NULL](https://www.postgresql.org/docs/18/functions-comparison.html)
+- [PostgreSQL 18 · Таблицы истинности AND, OR и NOT](https://www.postgresql.org/docs/18/functions-logical.html)
 
 [К оглавлению](README.md)

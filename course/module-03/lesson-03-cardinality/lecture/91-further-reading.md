@@ -1,18 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Что гарантирует внешний ключ
 
-В документации об ограничениях отличи целостность ссылки от уникальности источника. Построй пример, в котором оба внешних ключа корректны, все суммы по отдельности правильны, а сводка после соединения неверна в обе стороны.
+Сравни в документации требования внешнего ключа и ограничения уникальности. Придумай две таблицы с суммами, в которых каждая запись ссылается на существующий заказ. Сколько строк достаточно записать в каждую, чтобы после соединения по заказу обе суммы оказались завышены? Возьми для опыта только положительные значения.
 
-## Sources
+## Можно ли исправить итог делением
 
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `queries-select-lists`](https://www.postgresql.org/docs/18/queries-select-lists.html)
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
-- [PostgreSQL 18 · `ddl-constraints`](https://www.postgresql.org/docs/18/ddl-constraints.html)
+Пусть у каждого заказа ровно две позиции и есть хотя бы один платёж. Сравни сумму платежей до соединения с позициями и после него. При каком условии деление второго итога на два восстановит первый для любых сумм платежей? Измени число позиций в одном заказе и проверь предположение. Затем рассмотри заказ без позиций: можно ли вернуть потерянное значение делением?
 
-## Self-Study Prompts
+## Источники
 
-Когда допустимо делить раздутую сумму на константу? Найди условия доказательства и минимальное изменение данных, которое их разрушит.
+- [PostgreSQL 18 · Табличные выражения, соединения и псевдонимы](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Список столбцов и удаление повторов](https://www.postgresql.org/docs/18/queries-select-lists.html)
+- [PostgreSQL 18 · Агрегатные функции, включая sum](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18 · Уникальность, первичные и внешние ключи](https://www.postgresql.org/docs/18/ddl-constraints.html)
+- [PostgreSQL 18 · Агрегатные выражения и DISTINCT](https://www.postgresql.org/docs/18/sql-expressions.html#SYNTAX-AGGREGATES)
 
 [К оглавлению](README.md)

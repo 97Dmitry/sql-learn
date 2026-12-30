@@ -1,19 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Сохранение зависимостей при переходе к НФБК
 
-В материалах о нормализации прочти доказательство соединения без потерь и пример утраты зависимости при разбиении до НФ Бойса — Кодда. Примеряй к SQL с обязательными ключами и к `NULL` отдельно.
+В конспекте Rensselaer Polytechnic Institute сравни определения соединения без потерь и сохранения зависимостей. В лекции San José State University найди разбиение, которое сохраняет первое свойство, но теряет второе. Покажи на двух строках, какую зависимость невозможно проверить в частях по отдельности. Какие шаги рассуждения нужно пересмотреть, если в SQL столбцы соединения допускают `NULL`?
 
-## Sources
+## Два кандидатных ключа разной длины
 
-- [PostgreSQL 18 · `ddl-constraints`](https://www.postgresql.org/docs/18/ddl-constraints.html)
-- [PostgreSQL 18 · `ddl-schemas`](https://www.postgresql.org/docs/18/ddl-schemas.html)
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [www.cs.rpi.edu](https://www.cs.rpi.edu/~sibel/csci4380/fall2026/course_notes/normalization.html)
-- [www.cs.sjsu.edu](https://www.cs.sjsu.edu/faculty/pollett/157a.4.19f/Lec20190930.html)
+Придумай отношение с одиночным первичным и составным альтернативным ключом. Добавь неключевой атрибут, который определяется одним столбцом составного ключа. Вычисли замыкания заново. Сохранились ли оба ключа? Какое нарушение второй нормальной формы останется незамеченным при проверке только первичного ключа?
 
-## Self-Study Prompts
+## Источники
 
-Придумай набор с двумя разными кандидатными ключами, один из которых составной. Какая зависимость нарушит 2НФ, если проверять только выбранный одиночный первичный ключ?
+- [PostgreSQL 18 · Проверки, ключи и ссылочная целостность](https://www.postgresql.org/docs/18/ddl-constraints.html)
+- [PostgreSQL 18 · Схемы и путь поиска](https://www.postgresql.org/docs/18/ddl-schemas.html)
+- [PostgreSQL 18 · Соединение таблиц](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [Rensselaer Polytechnic Institute: зависимости и нормализация](https://www.cs.rpi.edu/~sibel/csci4380/fall2026/course_notes/normalization.html)
+- [San José State University: декомпозиция отношений](https://www.cs.sjsu.edu/faculty/pollett/157a.4.19f/Lec20190930.html)
 
 [К оглавлению](README.md)

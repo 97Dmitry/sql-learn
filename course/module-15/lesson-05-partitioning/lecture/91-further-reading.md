@@ -1,22 +1,26 @@
 # Дальнейшее чтение
 
-## Long Read
+## Когда становится известен ключ секции
 
-Сравни момент, когда можно исключить секции константой, параметром и значением внешнего цикла. Прочти требования к присоединению `DEFAULT` и блокировкам при изменении иерархии.
+В разделе о секционировании сопоставь три случая: граница задана константой, передана как параметр общего плана или получена из внешней части вложенного цикла. В каком случае одна и та же ветвь плана может выполняться только на некоторых итерациях?
 
-## Sources
+В описании `ALTER TABLE` выясни, как наличие `DEFAULT` влияет на проверки и блокировки при присоединении и отделении секции. Различай длительность сканирования и режим уже взятой блокировки.
 
-- [PostgreSQL 18 · `ddl-partitioning`](https://www.postgresql.org/docs/18/ddl-partitioning.html)
-- [PostgreSQL 18 · `sql-createtable`](https://www.postgresql.org/docs/18/sql-createtable.html)
-- [PostgreSQL 18 · `sql-altertable`](https://www.postgresql.org/docs/18/sql-altertable.html)
-- [PostgreSQL 18 · `sql-createindex`](https://www.postgresql.org/docs/18/sql-createindex.html)
-- [PostgreSQL 18 · `sql-alterindex`](https://www.postgresql.org/docs/18/sql-alterindex.html)
-- [PostgreSQL 18 · `ddl-inherit`](https://www.postgresql.org/docs/18/ddl-inherit.html)
-- [PostgreSQL 18 · `functions-admin`](https://www.postgresql.org/docs/18/functions-admin.html)
-- [PostgreSQL 18 · `routine-vacuuming`](https://www.postgresql.org/docs/18/routine-vacuuming.html)
+## Источники
 
-## Self-Study Prompts
+- [Секционирование и исключение секций](https://www.postgresql.org/docs/18/ddl-partitioning.html)
+- [CREATE TABLE: ключи и границы](https://www.postgresql.org/docs/18/sql-createtable.html)
+- [ALTER TABLE: присоединение и отделение секций](https://www.postgresql.org/docs/18/sql-altertable.html)
+- [Создание индексов на секциях](https://www.postgresql.org/docs/18/sql-createindex.html)
+- [Присоединение индекса секции](https://www.postgresql.org/docs/18/sql-alterindex.html)
+- [Наследование таблиц](https://www.postgresql.org/docs/18/ddl-inherit.html)
+- [Функции для просмотра дерева секций](https://www.postgresql.org/docs/18/functions-admin.html)
+- [Сбор статистики секционированных таблиц](https://www.postgresql.org/docs/18/routine-vacuuming.html)
 
-Почему запрос без отбора тоже иногда выигрывает от секций? Рассмотри локальные соединения и агрегацию по секциям, затраты памяти и число узлов плана.
+## Соединение и агрегация по секциям
+
+Рассмотри две таблицы, разбитые по одинаковым границам месяцев. Сравни соединение по ключу секционирования с соединением по другому столбцу. При каких условиях достаточно соединять январь с январём, февраль с февралём и так далее?
+
+Может ли разбиение ускорить запрос, который читает все строки? Сравни планы общей агрегации и агрегации по секциям. Как изменятся число узлов и потребление памяти?
 
 [К оглавлению](README.md)

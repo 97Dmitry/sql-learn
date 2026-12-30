@@ -1,19 +1,19 @@
-# Дальнейшее чтение
+# Конкурентные изменения при READ COMMITTED
 
-## Long Read
+В разделе об уровнях изоляции найди случай, когда `INSERT` обнаруживает конфликт со строкой, ещё не видимой в снимке команды. Сравни его с повторной проверкой условий `MERGE` после конкурентного обновления. Выясни, в какой ситуации PostgreSQL может заново выбрать ветвь `WHEN`.
 
-Прочти раздел об `INSERT` и `MERGE` в `transaction-iso`. Сопоставь конфликт с невидимой в снимке строкой и новое сопоставление при конкурентном обновлении. Проверь ограничения вывода по `BY SOURCE`.
+В описании `MERGE` проверь, какие столбцы доступны в ветви `NOT MATCHED BY SOURCE` и какие значения можно вернуть через `RETURNING`, если подходящей строки источника нет.
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `sql-insert`](https://www.postgresql.org/docs/18/sql-insert.html)
-- [PostgreSQL 18 · `sql-merge`](https://www.postgresql.org/docs/18/sql-merge.html)
-- [PostgreSQL 18 · `functions-merge-support`](https://www.postgresql.org/docs/18/functions-merge-support.html)
-- [PostgreSQL 18 · `transaction-iso`](https://www.postgresql.org/docs/18/transaction-iso.html)
-- [PostgreSQL 18 · `ddl-constraints`](https://www.postgresql.org/docs/18/ddl-constraints.html)
+- [PostgreSQL 18 · Вставка строк и обработка конфликтов](https://www.postgresql.org/docs/18/sql-insert.html)
+- [PostgreSQL 18 · Сопоставление строк и действия MERGE](https://www.postgresql.org/docs/18/sql-merge.html)
+- [PostgreSQL 18 · Функция merge_action()](https://www.postgresql.org/docs/18/functions-merge-support.html)
+- [PostgreSQL 18 · Уровни изоляции транзакций](https://www.postgresql.org/docs/18/transaction-iso.html)
+- [PostgreSQL 18 · Ограничения таблиц](https://www.postgresql.org/docs/18/ddl-constraints.html)
 
-## Self-Study Prompts
+## Повтор операции после потери ответа
 
-Как хранить идентификатор обработки и результат операции с приращениями, чтобы потеря ответа после фиксации не удваивала эффект при повторе?
+Сеанс зафиксировал прибавление к остатку, но клиент не получил ответ. Какие сведения об операции и её результате нужно сохранить, чтобы при повторе не прибавить количество дважды? Как отличить повтор от двух независимых приращений на одну и ту же величину?
 
 [К оглавлению](README.md)

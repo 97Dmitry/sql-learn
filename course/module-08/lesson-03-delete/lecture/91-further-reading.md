@@ -1,20 +1,20 @@
-# Дальнейшее чтение
+# Очистка секций и состояние последовательностей
 
-## Long Read
+В примечаниях к `TRUNCATE` сравни очистку одной секции и всей секционированной таблицы. Выясни, какие связанные таблицы может затронуть `CASCADE`. Проследи, что покажет `currval()` в сеансе, который успел получить новый номер после `RESTART IDENTITY`, а затем выполнил откат.
 
-В `TRUNCATE` прочти Notes о секциях и `currval()`. В разделе MVCC Caveats сопоставь очистку целой таблицы с ее перезаписью через DDL. Построй временную диаграмму.
+В разделе об ограничениях многоверсионности сравни очистку таблицы с её перезаписью при изменении структуры. Изобрази на одной временной шкале чтение, ожидание блокировки и фиксацию.
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `sql-delete`](https://www.postgresql.org/docs/18/sql-delete.html)
-- [PostgreSQL 18 · `sql-truncate`](https://www.postgresql.org/docs/18/sql-truncate.html)
-- [PostgreSQL 18 · `ddl-constraints`](https://www.postgresql.org/docs/18/ddl-constraints.html)
-- [PostgreSQL 18 · `mvcc-caveats`](https://www.postgresql.org/docs/18/mvcc-caveats.html)
-- [PostgreSQL 18 · `explicit-locking`](https://www.postgresql.org/docs/18/explicit-locking.html)
-- [PostgreSQL 18 · `routine-vacuuming`](https://www.postgresql.org/docs/18/routine-vacuuming.html)
+- [PostgreSQL 18 · Удаление строк и USING](https://www.postgresql.org/docs/18/sql-delete.html)
+- [PostgreSQL 18 · Очистка таблиц и перезапуск последовательностей](https://www.postgresql.org/docs/18/sql-truncate.html)
+- [PostgreSQL 18 · Ограничения таблиц](https://www.postgresql.org/docs/18/ddl-constraints.html)
+- [PostgreSQL 18 · Ограничения многоверсионности](https://www.postgresql.org/docs/18/mvcc-caveats.html)
+- [PostgreSQL 18 · Режимы блокировок и их совместимость](https://www.postgresql.org/docs/18/explicit-locking.html)
+- [PostgreSQL 18 · Очистка старых версий строк](https://www.postgresql.org/docs/18/routine-vacuuming.html)
 
-## Self-Study Prompts
+## Удаление небольшими порциями
 
-Как организовать удаление небольшими порциями, если PostgreSQL не дает прямой `DELETE … LIMIT`? Как обеспечить воспроизводимый выбор порции по ключу и проверить остаток?
+В PostgreSQL нет прямой формы `DELETE … LIMIT`. Как определить состав первой порции, если у нескольких записей одна дата? Как проверить, что при одинаковых исходных данных выбираются те же ключи и остаются те же строки?
 
 [К оглавлению](README.md)

@@ -1,18 +1,20 @@
 # Дальнейшее чтение
 
-## Long Read
+## Каноническая форма и шаг подтипа
 
-В `rangetypes` сопоставь дискретный шаг и функцию канонизации. В таблице операторов найди различие между сложением диапазонов, сложением multirange и `range_merge`, включая случай пустого аргумента.
+В главе о дискретных диапазонах найди, как функция канонизации выбирает единственную запись для равных диапазонов. Сравни шаг между соседними датами с точностью `timestamp`. Почему наличие конечной точности само по себе не означает, что PostgreSQL меняет скобки у `tsrange`?
 
-## Sources
+В таблице операторов сопоставь `+` для диапазонов, `+` для мультидиапазонов и `range_merge`. Проверь, что произойдёт при разрыве между двумя периодами и при пустом аргументе.
 
-- [PostgreSQL 18 · `rangetypes`](https://www.postgresql.org/docs/18/rangetypes.html)
-- [PostgreSQL 18 · `functions-range`](https://www.postgresql.org/docs/18/functions-range.html)
-- [PostgreSQL 18 · `range_agg`, `range_intersect_agg`](https://www.postgresql.org/docs/18/functions-aggregate.html)
-- [PostgreSQL 18 · `datatype-datetime`](https://www.postgresql.org/docs/18/datatype-datetime.html)
+## Источники
 
-## Self-Study Prompts
+- [PostgreSQL 18: Диапазоны и мультидиапазоны](https://www.postgresql.org/docs/18/rangetypes.html)
+- [PostgreSQL 18: Функции и операторы для диапазонов](https://www.postgresql.org/docs/18/functions-range.html)
+- [PostgreSQL 18: Объединение и пересечение с `range_agg` и `range_intersect_agg`](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18: Даты, время и специальные значения](https://www.postgresql.org/docs/18/datatype-datetime.html)
 
-Можно ли использовать `tsrange` для смены в повторном местном часе? Построй пример двух разных смен с одинаковыми подписями часов.
+## Две смены в повторяющемся часе
+
+В Нью-Йорке 3 ноября 2024 года местное время с 01:00 до 02:00 повторялось при переходе с UTC−04 на UTC−05. Первая смена шла с 01:10 до 01:40 до перевода часов, вторая — с 01:10 до 01:40 после него. Представь их сначала через `tsrange`, затем через `tstzrange` с явными смещениями. В каком случае можно различить смены? Сравни их пересечение и длительность.
 
 [К оглавлению](README.md)

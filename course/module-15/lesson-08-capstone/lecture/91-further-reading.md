@@ -1,30 +1,30 @@
 # Дальнейшее чтение
 
-## Long Read
+## Согласованность отчёта после сбоя
 
-Исследуй согласованный снимок при параллельной логической выгрузке. Разбери, какие доказательства после PITR подтверждают полноту финансовых событий, если часть операций успела уйти внешнему получателю.
+Проследи, как параллельная логическая выгрузка читает данные на одном снимке. Сравни срок доступности экспортированного снимка и сохранённой поставки. Что можно использовать после разрыва соединения и через неделю?
 
-Сравни повтор чтения на экспортированном снимке с хранением неизменной поставки. Проследи, что переживет разрыв соединения и повтор через неделю. Для целей восстановления по XID, времени и LSN выясни, в какой момент применяется настройка включения границы.
+Изучи восстановление по XID, времени и LSN. Как включение границы меняет состояние после воспроизведения WAL? Какие сведения получателя понадобятся для проверки финансовых событий после PITR?
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
-- [PostgreSQL 18 · `functions-window`](https://www.postgresql.org/docs/18/functions-window.html)
-- [PostgreSQL 18 · `queries-union`](https://www.postgresql.org/docs/18/queries-union.html)
-- [PostgreSQL 18 · `functions-admin`](https://www.postgresql.org/docs/18/functions-admin.html)
-- [PostgreSQL 18 · `transaction-iso`](https://www.postgresql.org/docs/18/transaction-iso.html)
-- [PostgreSQL 18 · `sql-insert`](https://www.postgresql.org/docs/18/sql-insert.html)
-- [PostgreSQL 18 · `using-explain`](https://www.postgresql.org/docs/18/using-explain.html)
-- [PostgreSQL 18 · `continuous-archiving`](https://www.postgresql.org/docs/18/continuous-archiving.html)
-- [PostgreSQL 18 · `runtime-config-wal`](https://www.postgresql.org/docs/18/runtime-config-wal.html)
-- [PostgreSQL 18 · `backup-dump`](https://www.postgresql.org/docs/18/backup-dump.html)
-- [PostgreSQL 18 · `warm-standby`](https://www.postgresql.org/docs/18/warm-standby.html)
+- [Соединения и группировка строк](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [Агрегатные функции и пустые множества](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [Оконные функции и равные значения](https://www.postgresql.org/docs/18/functions-window.html)
+- [Сравнение результатов с EXCEPT ALL](https://www.postgresql.org/docs/18/queries-union.html)
+- [Экспорт и импорт снимков](https://www.postgresql.org/docs/18/functions-admin.html)
+- [Уровни изоляции транзакций](https://www.postgresql.org/docs/18/transaction-iso.html)
+- [INSERT: обработка конфликтов и RETURNING](https://www.postgresql.org/docs/18/sql-insert.html)
+- [Чтение планов EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html)
+- [Архивирование WAL и восстановление на момент времени](https://www.postgresql.org/docs/18/continuous-archiving.html)
+- [Параметры остановки восстановления](https://www.postgresql.org/docs/18/runtime-config-wal.html)
+- [Согласованная логическая выгрузка](https://www.postgresql.org/docs/18/backup-dump.html)
+- [Резервный сервер и воспроизведение журнала](https://www.postgresql.org/docs/18/warm-standby.html)
 
-## Self-Study Prompts
+## Дата события и дата исправления
 
-Какие дополнительные времена и идентификаторы пришлось бы хранить, чтобы пересчитать отчет по дате события и по дате поступления сведений? Построй пример поздней коррекции задним числом.
+Построй пример документа, который исправили задним числом. Какие даты и идентификаторы позволят получить два отчёта: по времени события и по времени поступления сведений?
 
-Как отличить повтор запроса от новой версии отчета, если `L,T` совпадают, а состав поставки изменился? Что нужно сохранить у получателя, чтобы при восстановлении отправителя из вчерашней копии не возник второй эффект?
+Как отличить повтор запроса от нового выпуска с теми же `L,T`, если состав поставки изменился? Что должен помнить получатель, если отправитель восстановлен из вчерашней копии?
 
 [К оглавлению](README.md)

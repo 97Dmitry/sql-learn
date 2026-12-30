@@ -103,11 +103,11 @@ def attach(practices, init, policy, text, *, preview=None):
     changed = [key for key in sorted(expected.keys() | manifest["practices"].keys())
                if key not in expected or expected[key] != manifest["practices"].get(key)]
     if changed:
-        raise ValueError(f"offline.json: перепроверьте условия и выдачи практик {', '.join(changed)}")
+        raise ValueError(f"offline.json: перепроверьте условия и результаты практик {', '.join(changed)}")
 
     for key, rule in checks.items():
         tasks[key][1]["check"] = rule
     for key, group in parts.items():
         tasks[key][1]["parts"] = group
-    print(f"Локальная сверка: {len(covered)} заданий, {len(checks) + sum(map(len, parts.values()))} "
-          f"выдач, {len(expected)} практик.")
+    results = len(checks) + sum(map(len, parts.values()))
+    print(f"Локальная сверка. Заданий: {len(covered)}, результатов: {results}, практик: {len(expected)}.")

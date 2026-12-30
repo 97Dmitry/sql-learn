@@ -1,18 +1,18 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## На каком уровне вычисляется агрегат
 
-В Scalar Subqueries и Aggregate Expressions прочитай о принадлежности агрегата уровню запроса. Почему внешняя ссылка внутри аргумента иногда превращает внешний запрос в агрегатный?
+Прочитай в главе о выражениях разделы «Скалярные подзапросы» и «Агрегатные выражения». Пусть `orders AS o` объявлена в подзапросе, а `users AS u` во внешнем запросе. Сравни `max(o.created_at)` и `max(u.registered_at)` внутри подзапроса. По каким строкам будет вычислен каждый максимум? Найди в документации правило для случая, когда в `FILTER` есть ссылка на `o`.
 
-## Sources
+## Единственность основного адреса
 
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `functions-subquery`](https://www.postgresql.org/docs/18/functions-subquery.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `errcodes-appendix`](https://www.postgresql.org/docs/18/errcodes-appendix.html)
+В учебной базе для `addresses` задана уникальность `user_id` только среди строк с `is_primary = true`. Составь пример из трёх адресов одного клиента, который удовлетворяет этому ограничению. Обязательно ли среди них будет основной адрес? Сколько строк в каждом случае вернёт подзапрос, который ищет основной адрес?
 
-## Self-Study Prompts
+## Источники
 
-Придумай ограничение уникальности, гарантирующее не более одного основного адреса. Останется ли возможен пользователь без основного адреса?
+- [PostgreSQL 18 · Скалярные подзапросы и агрегатные выражения](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18 · Условия с подзапросами](https://www.postgresql.org/docs/18/functions-subquery.html)
+- [PostgreSQL 18 · Синтаксис и правила выполнения SELECT](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18 · Коды ошибок SQLSTATE](https://www.postgresql.org/docs/18/errcodes-appendix.html)
 
 [К оглавлению](README.md)

@@ -56,8 +56,8 @@ def slugify(heading: str) -> str:
     return text.replace(" ", "-")
 
 
-def anchors_of(path: Path) -> set[str]:
-    body = strip_code_fences(path.read_text(encoding="utf-8"))
+def anchors_in(text: str) -> set[str]:
+    body = strip_code_fences(text)
     found: set[str] = set()
     for _, heading in HEADING_RE.findall(body):
         slug = slugify(heading)
@@ -107,7 +107,7 @@ def main() -> int:
                 continue
             if anchor and dest.suffix == ".md":
                 if dest not in anchor_cache:
-                    anchor_cache[dest] = anchors_of(dest)
+                    anchor_cache[dest] = anchors_in(dest.read_text(encoding="utf-8"))
                 if anchor not in anchor_cache[dest]:
                     broken.append(f"{rel}: нет якоря -> {target}")
 

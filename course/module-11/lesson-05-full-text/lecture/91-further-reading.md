@@ -1,22 +1,22 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Стоп-слово на границе заголовка и текста
 
-Сопоставь правила смещения позиций при `tsvector || tsvector` и разборе единого текста. Исследуй случаи последнего стоп-слова первого поля и очень длинного документа.
+В описании операций с `tsvector` найди правило смещения позиций при `||`. Для заголовка `light and` и текста `sound` предскажи позицию `sound` в `english` двумя способами: при объединении готовых векторов и при разборе общего текста. Какая фраза позволит заметить разницу? Найди также ограничение на номер позиции и объясни, как оно влияет на поиск в конце длинного документа.
 
-## Sources
+## Сравнение двух конфигураций
 
-- [PostgreSQL 18 · `textsearch-intro`](https://www.postgresql.org/docs/18/textsearch-intro.html)
-- [PostgreSQL 18 · `textsearch-controls`](https://www.postgresql.org/docs/18/textsearch-controls.html)
-- [PostgreSQL 18 · `textsearch-tables`](https://www.postgresql.org/docs/18/textsearch-tables.html)
-- [PostgreSQL 18 · `textsearch-indexes`](https://www.postgresql.org/docs/18/textsearch-indexes.html)
-- [PostgreSQL 18 · `textsearch-dictionaries`](https://www.postgresql.org/docs/18/textsearch-dictionaries.html)
-- [PostgreSQL 18 · `textsearch-debugging`](https://www.postgresql.org/docs/18/textsearch-debugging.html)
-- [PostgreSQL 18 · `functions-textsearch`](https://www.postgresql.org/docs/18/functions-textsearch.html)
-- [PostgreSQL 18 · `pgtrgm`](https://www.postgresql.org/docs/18/pgtrgm.html)
+Подбери пять запросов, среди них фразу, слово в другой грамматической форме и запрос с отрицанием. До сравнения вручную отметь подходящие документы. Как подсчитать, сколько нужных документов исчезло после смены словаря и сколько лишних добавилось? Сравни время поиска отдельно от качества результатов.
 
-## Self-Study Prompts
+## Источники
 
-Выбери метрики качества поиска для пяти ручных пар «запрос — ожидаемые документы». Как отличить улучшение скорости от снижения полноты при смене словаря?
+- [PostgreSQL 18 · Документы и лексемы](https://www.postgresql.org/docs/18/textsearch-intro.html)
+- [PostgreSQL 18 · Разбор запроса и ранжирование](https://www.postgresql.org/docs/18/textsearch-controls.html)
+- [PostgreSQL 18 · Хранение и индексация документов](https://www.postgresql.org/docs/18/textsearch-tables.html)
+- [PostgreSQL 18 · Сравнение GIN и GiST](https://www.postgresql.org/docs/18/textsearch-indexes.html)
+- [PostgreSQL 18 · Словари и стоп-слова](https://www.postgresql.org/docs/18/textsearch-dictionaries.html)
+- [PostgreSQL 18 · Проверка разбора через ts_debug](https://www.postgresql.org/docs/18/textsearch-debugging.html)
+- [PostgreSQL 18 · Функции и операторы поиска](https://www.postgresql.org/docs/18/functions-textsearch.html)
+- [PostgreSQL 18 · Сходство строк и индексы pg_trgm](https://www.postgresql.org/docs/18/pgtrgm.html)
 
 [К оглавлению](README.md)

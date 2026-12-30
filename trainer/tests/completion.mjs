@@ -136,7 +136,7 @@ await launch(async ({page, start}) => {
   await key('Control+k')
   await click('Указатель конструкций SQL')
   const article = page.locator('.reading-main article')
-  await article.getByRole('link', {name:'07.03 · Накопление списка', exact:true}).click()
+  await article.getByRole('link', {name:'07.03 · Список с начала истории', exact:true}).click()
   await article.getByRole('button', {name:'В редактор', exact:true}).first().click()
   const example = page.locator('.experiment .cm-content')
   await example.focus()

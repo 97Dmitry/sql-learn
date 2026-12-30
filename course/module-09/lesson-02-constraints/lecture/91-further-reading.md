@@ -1,19 +1,21 @@
 # Дальнейшее чтение
 
-## Long Read
+## Обмен двух уникальных значений
 
-Изучи различие проверок при неоткладываемой уникальности и `DEFERRABLE INITIALLY IMMEDIATE`. Уточни ограничения при выборе арбитра `ON CONFLICT`.
+В описании `CREATE TABLE` сравни `NOT DEFERRABLE` и `DEFERRABLE INITIALLY IMMEDIATE`. Проследи, в какой момент проверят уникальность, если одна команда меняет местами коды двух строк. Почему одинаковый конечный набор кодов ещё не гарантирует успеха команды?
 
-## Sources
+Уточни, какие ограничения могут служить арбитрами `ON CONFLICT`, то есть определять, какой конфликт обработает вставка.
 
-- [PostgreSQL 18 · `ddl-constraints`](https://www.postgresql.org/docs/18/ddl-constraints.html)
-- [PostgreSQL 18 · `sql-createtable`](https://www.postgresql.org/docs/18/sql-createtable.html)
-- [PostgreSQL 18 · `catalog-pg-constraint`](https://www.postgresql.org/docs/18/catalog-pg-constraint.html)
-- [PostgreSQL 18 · `errcodes-appendix`](https://www.postgresql.org/docs/18/errcodes-appendix.html)
-- [PostgreSQL 18 · `functions-comparison`](https://www.postgresql.org/docs/18/functions-comparison.html)
+## Уникальность после изменения регистра
 
-## Self-Study Prompts
+Возьми коды `Ab` и `ab`. Выбери локаль и правило нормализации. Сначала сравни исходные строки, затем их варианты в одном регистре. Какое из этих сравнений должно определять, можно ли зарегистрировать второй код?
 
-Почему уникальный ключ по исходной строке не всегда обеспечивает уникальность после приведения регистра? Сформулируй требование с явной локалью и способом нормализации.
+## Источники
+
+- [PostgreSQL 18 · Проверки, ключи и ссылочная целостность](https://www.postgresql.org/docs/18/ddl-constraints.html)
+- [PostgreSQL 18 · CREATE TABLE: столбцы и ограничения](https://www.postgresql.org/docs/18/sql-createtable.html)
+- [PostgreSQL 18 · Каталог ограничений pg_constraint](https://www.postgresql.org/docs/18/catalog-pg-constraint.html)
+- [PostgreSQL 18 · Коды ошибок SQLSTATE](https://www.postgresql.org/docs/18/errcodes-appendix.html)
+- [PostgreSQL 18 · Сравнения с NULL](https://www.postgresql.org/docs/18/functions-comparison.html)
 
 [К оглавлению](README.md)

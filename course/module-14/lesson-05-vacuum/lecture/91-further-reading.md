@@ -1,21 +1,21 @@
-# Дальнейшее чтение
+# Документация и самостоятельная работа
 
-## Long Read
+## Карта видимости и сканирование только индекса
 
-Сопоставь разделы Routine Vacuuming о карте видимости, заморозке и запуске autovacuum. Найди, почему проход, полезный индексу, не обязан уменьшать файл.
+В главе о регламентной очистке сравни два признака страницы: все строки видимы для всех транзакций и все версии заморожены. Какой из признаков нужен, чтобы при чтении индекса пропустить обращение к странице таблицы? Почему после очистки таких обращений может стать меньше при прежнем размере файла?
 
-## Sources
+## Скорость расходования идентификаторов транзакций
 
-- [PostgreSQL 18 · `routine-vacuuming`](https://www.postgresql.org/docs/18/routine-vacuuming.html)
-- [PostgreSQL 18 · `runtime-config-vacuum`](https://www.postgresql.org/docs/18/runtime-config-vacuum.html)
-- [PostgreSQL 18 · `sql-vacuum`](https://www.postgresql.org/docs/18/sql-vacuum.html)
-- [PostgreSQL 18 · `monitoring-stats`](https://www.postgresql.org/docs/18/monitoring-stats.html)
-- [PostgreSQL 18 · `progress-reporting`](https://www.postgresql.org/docs/18/progress-reporting.html)
-- [PostgreSQL 18 · `catalog-pg-class`](https://www.postgresql.org/docs/18/catalog-pg-class.html)
-- [PostgreSQL 18 · `functions-info`](https://www.postgresql.org/docs/18/functions-info.html)
+У таблицы в первой базе за десять минут возраст вырос на 60 000 XID. За это время записи менялись только во второй базе того же кластера. Объясни результат и оцени скорость расходования XID. Что нужно выяснить о границе заморозки и нагрузке, прежде чем переносить эту оценку на следующие сутки?
 
-## Self-Study Prompts
+## Источники
 
-Почему низкая скорость обновлений не исключает старения таблицы при большом потоке транзакций в другой базе этого же кластера?
+- [PostgreSQL 18 · Регламентная очистка и обновление статистики](https://www.postgresql.org/docs/18/routine-vacuuming.html)
+- [PostgreSQL 18 · Параметры очистки и автоанализа](https://www.postgresql.org/docs/18/runtime-config-vacuum.html)
+- [PostgreSQL 18 · Команда VACUUM и её режимы](https://www.postgresql.org/docs/18/sql-vacuum.html)
+- [PostgreSQL 18 · Текущая активность и накопительная статистика](https://www.postgresql.org/docs/18/monitoring-stats.html)
+- [PostgreSQL 18 · Представления о ходе операций обслуживания](https://www.postgresql.org/docs/18/progress-reporting.html)
+- [PostgreSQL 18 · Свойства таблиц и оценки размера в pg_class](https://www.postgresql.org/docs/18/catalog-pg-class.html)
+- [PostgreSQL 18 · Сведения о сеансе, ролях и правах доступа](https://www.postgresql.org/docs/18/functions-info.html)
 
 [К оглавлению](README.md)

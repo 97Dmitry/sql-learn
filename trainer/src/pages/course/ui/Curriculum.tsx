@@ -128,7 +128,7 @@ export function Curriculum({moduleID}: {moduleID: string}) {
         <button className="link push" onClick={() => panel('search')}><Search size={16}/>Поиск по курсу</button>
       </div>
       {module.goals && <details className="module-goals panel" key={module.id}>
-        <summary>Цели и критерии перехода</summary>
+        <summary>Темы модуля и самопроверка</summary>
         <Prose text={module.goals} path={module.path}/>
       </details>}
       {active === '01' && <button className="intro-link" onClick={() => select('warmup')}>

@@ -1,18 +1,18 @@
-# Дальнейшее чтение
+# Одна группа без исходных строк
 
-## Long Read
+В разделах The WHERE Clause и The GROUP BY and HAVING Clauses сравни запросы без `GROUP BY`: один с агрегатом в `SELECT`, другой только с константой в `SELECT` и условием `HAVING`. В обоих случаях отсеки все исходные строки. Что позволяет получить строку результата в каждом запросе? При каком условии она исчезнет?
 
-Сопоставь разделы The WHERE Clause и The GROUP BY and HAVING Clauses. Найди два способа, которыми пустой вход дает одну строку, и определи, когда исчезнет эта строка.
+В описании порядка вычисления выражений найди пример `CASE` с агрегатом. Объясни, почему проверка минимального значения в условии `CASE` не защищает деление внутри другого агрегата.
 
-## Sources
+## Перенос условия при нескольких уровнях итогов
 
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `tutorial-agg`](https://www.postgresql.org/docs/18/tutorial-agg.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
+После урока 04.05 сравни два отдела, в каждом из которых по две продажи. Покажи продажи по отделам и общий итог. В одном запросе исключи первый отдел до группировки, в другом скрой только строку его подытога. Какие суммы совпадут?
 
-## Self-Study Prompts
+## Источники
 
-Придумай отчет, где перенос ограничения по ключу сохраняет обычные группы, но меняет общий итог. Вернись к примеру после урока о нескольких уровнях.
+- [PostgreSQL 18: Группировка, HAVING и наборы группировки](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18: имена столбцов и функциональные зависимости в SELECT](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18: Примеры группировки и фильтрации](https://www.postgresql.org/docs/18/tutorial-agg.html)
+- [PostgreSQL 18: Агрегатные выражения и порядок вычисления](https://www.postgresql.org/docs/18/sql-expressions.html)
 
 [К оглавлению](README.md)

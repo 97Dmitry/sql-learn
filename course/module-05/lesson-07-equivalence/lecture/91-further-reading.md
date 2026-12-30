@@ -1,18 +1,18 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Когда можно прекратить поиск
 
-Сравни примеры `EXISTS`, `IN` и `ANY` с формулировками о незавершенном вычислении. Найди предпосылки, при которых поглощение повторов не меняет наблюдение.
+Прочитай оговорки в описаниях `EXISTS`, `IN` и `ANY`. Для каждого условия опиши, после какой найденной строки результат уже не изменится. Сравни два случая: первым встретился `NULL` и первым встретилось совпадение. Почему из правил вычисления нельзя вывести точное число прочитанных строк?
 
-## Sources
+## Проверка порядка при разбиении на страницы
 
-- [PostgreSQL 18 · `functions-subquery`](https://www.postgresql.org/docs/18/functions-subquery.html)
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `queries-union`](https://www.postgresql.org/docs/18/queries-union.html)
-- [PostgreSQL 18 · `functions-comparison`](https://www.postgresql.org/docs/18/functions-comparison.html)
+Составь два запроса с одинаковыми строками и разным порядком. Расположи два заказа с одинаковым временем создания по разные стороны границы между страницами. Что покажут две разности `EXCEPT ALL` для всего отчёта и для первой страницы? Каким должен быть порядок, чтобы состав страницы воспроизводился на неизменных данных?
 
-## Self-Study Prompts
+## Источники
 
-Создай два отчета с одинаковыми строками в разном порядке. Что еще потребуется проверяющему, если отчет используется для пагинации?
+- [PostgreSQL 18 · Условия с подзапросами](https://www.postgresql.org/docs/18/functions-subquery.html)
+- [PostgreSQL 18 · Табличные выражения, соединения и LATERAL](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Объединение, пересечение и разность](https://www.postgresql.org/docs/18/queries-union.html)
+- [PostgreSQL 18 · Предикаты сравнения и проверки на NULL](https://www.postgresql.org/docs/18/functions-comparison.html)
 
 [К оглавлению](README.md)

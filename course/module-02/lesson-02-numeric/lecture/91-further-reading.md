@@ -1,19 +1,19 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Округление и денежные суммы
 
-Сопоставь разделы «Arbitrary Precision Numbers» и «Floating-Point Types». В таблице математических функций проверь возвращаемые типы `round`, `div` и `trunc`; отдельно изучи влияние локали на `money`.
+В разделе о числовых типах сравни округления положительных и отрицательных половин. По таблице математических функций выясни, какие типы принимают и возвращают `round`, `div` и `trunc`. В описании `money` найди, как локаль влияет на дробную часть суммы и что нужно учесть при переносе данных в базу с другой локалью.
 
-## Sources
+## Можно ли удалять повторы по допуску
 
-- [PostgreSQL 18 · `datatype-numeric`](https://www.postgresql.org/docs/18/datatype-numeric.html)
-- [PostgreSQL 18 · `functions-math`](https://www.postgresql.org/docs/18/functions-math.html)
-- [PostgreSQL 18 · `datatype-money`](https://www.postgresql.org/docs/18/datatype-money.html)
-- [PostgreSQL 18 · `functions-comparison`](https://www.postgresql.org/docs/18/functions-comparison.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
+Считай два числа близкими, если расстояние между ними не больше единицы. Подбери три числа, у которых первое близко ко второму, второе к третьему, а первое к третьему уже нет. Сколько чисел останется, если сначала выбрать второе и убрать все близкие к нему? Что изменится, если начать с первого?
 
-## Self-Study Prompts
+## Источники
 
-Можно ли использовать равенство в пределах допуска в качестве отношения для дедупликации? Найди три числа, на которых нарушается транзитивность.
+- [PostgreSQL 18 · Числовые типы и точность](https://www.postgresql.org/docs/18/datatype-numeric.html)
+- [PostgreSQL 18 · Математические операции и функции](https://www.postgresql.org/docs/18/functions-math.html)
+- [PostgreSQL 18 · Денежный тип money](https://www.postgresql.org/docs/18/datatype-money.html)
+- [PostgreSQL 18 · Сравнения и предикаты](https://www.postgresql.org/docs/18/functions-comparison.html)
+- [PostgreSQL 18 · Выражения и порядок вычислений](https://www.postgresql.org/docs/18/sql-expressions.html)
 
 [К оглавлению](README.md)

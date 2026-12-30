@@ -1,19 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Выбор первой строки каждой группы
 
-Сопоставь поиск лучших записей через `DISTINCT ON`, ранжирование и коррелированный источник с ограничением. Рассмотри зависимость от числа интересующих групп, отдельной строки для пустой группы и доступного порядка.
+Сравни `DISTINCT ON`, оконное ранжирование и коррелированный подзапрос с ограничением. В описании `SELECT` найди, как связаны `DISTINCT ON` и `ORDER BY`. Для каждого способа проверь две группы: пустую и с двумя равными значениями. От чего зависят сохранение пустой группы и выбор одной из равных строк?
 
-## Sources
+## Ограничение длительности сессии
 
-- [PostgreSQL 18 · `functions-window`](https://www.postgresql.org/docs/18/functions-window.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `tutorial-window`](https://www.postgresql.org/docs/18/tutorial-window.html)
-- [PostgreSQL 18 · `functions-datetime`](https://www.postgresql.org/docs/18/functions-datetime.html)
-- [PostgreSQL 18 · `queries-with`](https://www.postgresql.org/docs/18/queries-with.html)
+Добавь к предельной паузе 30 минут ещё одно условие: от начала сессии должно пройти не более 60 минут. Подбери две истории с одинаковой последней парой событий, но разным временем начала сессии. Достаточно ли сравнивать только соседние события, чтобы определить начало следующей сессии?
 
-## Self-Study Prompts
+## Источники
 
-Можно ли назначить начала сессий только по соседу при дополнительном ограничении «не более 60 минут от начала»? Найди две истории с одинаковой последней парой событий, где решение разное.
+- [PostgreSQL 18 · Оконные функции, их аргументы и типы результатов](https://www.postgresql.org/docs/18/functions-window.html)
+- [PostgreSQL 18 · Порядок обработки SELECT и предложение WINDOW](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18 · Введение в оконные функции](https://www.postgresql.org/docs/18/tutorial-window.html)
+- [PostgreSQL 18 · Операции с датами, временем и интервалами](https://www.postgresql.org/docs/18/functions-datetime.html)
+- [PostgreSQL 18 · Общие табличные выражения (WITH)](https://www.postgresql.org/docs/18/queries-with.html)
 
 [К оглавлению](README.md)

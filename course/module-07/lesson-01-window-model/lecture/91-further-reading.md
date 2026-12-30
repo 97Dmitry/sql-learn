@@ -1,19 +1,20 @@
 # Дальнейшее чтение
 
-## Long Read
+## Обычный агрегат внутри оконного
 
-Прочти в описании табличных выражений про обработку окон после группировки. Проследи, какие аргументы могут содержать обычный агрегат и в какой момент появляется доступ к его значению.
+Прочитай раздел об обработке окон после группировки. В записи `sum(sum(quantity)) OVER ()` укажи, какие строки получает каждая `sum`. Почему на том же уровне запроса нельзя поменять местами обычный и оконный агрегаты?
 
-## Sources
+## Два разбиения в одном запросе
 
-- [PostgreSQL 18 · `tutorial-window`](https://www.postgresql.org/docs/18/tutorial-window.html)
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `functions-window`](https://www.postgresql.org/docs/18/functions-window.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
+У двух покупателей из одной страны по одному заказу. Одно окно считает заказы покупателя, другое — заказы страны. Сравни результаты, если выбрать одного покупателя сначала во внутреннем, затем только во внешнем запросе. Для какого из двух окон перенос условия безопасен?
 
-## Self-Study Prompts
+## Источники
 
-Можно ли перенести отбор одного пользователя под два окна, если первое разбито по пользователю, а второе — по стране? Построй минимальный вход и проверь.
+- [PostgreSQL 18 · Введение в оконные функции](https://www.postgresql.org/docs/18/tutorial-window.html)
+- [PostgreSQL 18 · Обработка окон после группировки](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Синтаксис оконных вызовов и границ рамки](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18 · Оконные функции, их аргументы и типы результатов](https://www.postgresql.org/docs/18/functions-window.html)
+- [PostgreSQL 18 · Порядок обработки SELECT и предложение WINDOW](https://www.postgresql.org/docs/18/sql-select.html)
+- [Postgres Pro · Оконные функции на примере зарплат](https://postgrespro.ru/docs/postgresql/18/tutorial-window)
 
 [К оглавлению](README.md)

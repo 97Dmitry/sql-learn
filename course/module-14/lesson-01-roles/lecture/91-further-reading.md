@@ -1,22 +1,22 @@
-# Дальнейшее чтение
+# Документация и самостоятельная работа
 
-## Long Read
+## Членство в нескольких группах
 
-Проследи по `role-membership` два пути из A в C через разные группы. Для каждого подпиши ребра INHERIT и SET. Сопоставь с проверками `pg_has_role`.
+В разделе о членстве проследи, как меняется набор прав `joe` после каждого `SET ROLE`. Нарисуй пути от роли входа к группам. Отметь на каждом пути, какие привилегии доступны сразу, а для каких нужно сменить роль. Сопоставь прогноз с описанием `pg_has_role`.
 
-## Sources
+## Права после смены владельца
 
-- [PostgreSQL 18 · `user-manag`](https://www.postgresql.org/docs/18/user-manag.html)
-- [PostgreSQL 18 · `role-attributes`](https://www.postgresql.org/docs/18/role-attributes.html)
-- [PostgreSQL 18 · `role-membership`](https://www.postgresql.org/docs/18/role-membership.html)
-- [PostgreSQL 18 · `ddl-priv`](https://www.postgresql.org/docs/18/ddl-priv.html)
-- [PostgreSQL 18 · `sql-grant`](https://www.postgresql.org/docs/18/sql-grant.html)
-- [PostgreSQL 18 · `sql-revoke`](https://www.postgresql.org/docs/18/sql-revoke.html)
-- [PostgreSQL 18 · `sql-alterdefaultprivileges`](https://www.postgresql.org/docs/18/sql-alterdefaultprivileges.html)
-- [PostgreSQL 18 · `functions-info`](https://www.postgresql.org/docs/18/functions-info.html)
+Разбери на бумаге две миграции: в первой таблицу создал её будущий владелец, во второй её создал другой пользователь, а затем передал владельцу. У них разные начальные права для читателя. Какие сведения понадобятся, чтобы объяснить различия в доступе, если текущий владелец уже одинаков? Что проверит сам читатель, а что нужно выяснить у исполнителя миграции?
 
-## Self-Study Prompts
+## Источники
 
-Составь матрицу для владельца, мигратора и читателя. Как проверить изменение умолчаний, если старые таблицы продолжат работать?
+- [PostgreSQL 18 · Управление ролями базы данных](https://www.postgresql.org/docs/18/user-manag.html)
+- [PostgreSQL 18 · Атрибуты ролей](https://www.postgresql.org/docs/18/role-attributes.html)
+- [PostgreSQL 18 · Членство и наследование привилегий](https://www.postgresql.org/docs/18/role-membership.html)
+- [PostgreSQL 18 · Владельцы объектов и виды привилегий](https://www.postgresql.org/docs/18/ddl-priv.html)
+- [PostgreSQL 18 · GRANT: выдача прав и членства](https://www.postgresql.org/docs/18/sql-grant.html)
+- [PostgreSQL 18 · REVOKE: отзыв прав и зависимые разрешения](https://www.postgresql.org/docs/18/sql-revoke.html)
+- [PostgreSQL 18 · Права по умолчанию для новых объектов](https://www.postgresql.org/docs/18/sql-alterdefaultprivileges.html)
+- [PostgreSQL 18 · Сведения о сеансе, ролях и правах доступа](https://www.postgresql.org/docs/18/functions-info.html)
 
 [К оглавлению](README.md)

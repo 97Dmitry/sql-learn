@@ -38,11 +38,14 @@ await launch(async ({page}) => {
   await button('Включить светлую тему').click()
 
   await press('Control+k')
-  const title = 'Как проверить смысл суммы'
-  await page.getByRole('combobox', {name:'Поиск по курсу'}).fill(title)
-  const chapter = page.getByRole('option').getByText(title, {exact:true})
-  await chapter.waitFor()
+  const title = 'Как JOIN влияет на сумму'
+  await page.getByRole('combobox', {name:'Поиск по курсу'}).fill('03.03')
+  const lesson = page.getByRole('option').getByText('Урок 03.03', {exact:true})
+  await lesson.waitFor()
   await snapshot('join-search')
+  await lesson.click()
+  const chapter = page.locator('.reading aside .chapter-list button').nth(2)
+  assert.ok((await chapter.innerText()).includes(title))
   await chapter.click()
   const article = page.locator('.reading-main article')
   await article.getByRole('heading', {name:title, exact:true}).waitFor()

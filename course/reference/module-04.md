@@ -4,43 +4,57 @@
 
 ## Урок 01
 
-- [Логические агрегаты](../module-04/lesson-01-aggregate-input/lecture/01-null-input.md) — `every` = `bool_and`; и `bool_and`, и `bool_or` дают `NULL`, если нет ни одного известного аргумента.
+[Подсчёт строк и обработка NULL](../module-04/lesson-01-aggregate-input/lecture/01-null-input.md)
 
-- [Пустой вход и известные значения](../module-04/lesson-01-aggregate-input/lecture/01-null-input.md) — `count(*)` считает строки, `count(x)` — непустые аргументы. `sum`, `min`, `max`, `avg` при отсутствии известных значений дают `NULL`.
-- [Единицы, тип результата и веса](../module-04/lesson-01-aggregate-input/lecture/02-measures.md) — В PostgreSQL `sum(integer)` возвращает `bigint`, `sum(bigint)` и `avg(integer)` — `numeric`, `count` — `bigint`.
-- [Округление](../module-04/lesson-01-aggregate-input/lecture/02-measures.md#на-каком-шаге-округлять) — `sum(round(x,s))` округляет слагаемые; `round(sum(x),s)` округляет один итог.
+| Вызов | Что учитывается | Если учитывать нечего |
+| --- | --- | --- |
+| `count(*)` | Все строки | `0` |
+| `count(x)` | Значения, отличные от SQL-`NULL`, включая `false` и `''` | `0` |
+| `sum(x)`, `avg(x)`, `min(x)`, `max(x)` | Известные значения | `NULL` |
+| `bool_and(x)`, `every(x)` | Истинны ли все известные значения | `NULL` |
+| `bool_or(x)` | Есть ли хотя бы одно истинное значение | `NULL` |
+
+- [Типы результатов](../module-04/lesson-01-aggregate-input/lecture/02-measures.md): `count`, `sum(integer)` → `bigint`; `sum(bigint)`, `avg(integer)` → `numeric`; `avg(real)` → `double precision`.
+- [Округление](../module-04/lesson-01-aggregate-input/lecture/02-measures.md#на-каком-шаге-округлять): `sum(round(x,s))` округляет каждое слагаемое, `round(sum(x),s)` округляет сумму.
 
 ## Урок 02
 
-- [Эквивалентность строк и вычисляемые ключи](../module-04/lesson-02-group-by/lecture/01-keys.md) — `GROUP BY a,b` строит одну группу на встреченную комбинацию. Пропуски одного ключа группируются вместе.
-- [Функциональная зависимость и детальность](../module-04/lesson-02-group-by/lecture/02-dependencies.md) — PostgreSQL разрешает другие поля базовой таблицы при группировке по ее полному неотложенному первичному ключу.
+- [Ключ группы](../module-04/lesson-02-group-by/lecture/01-keys.md): `GROUP BY a,b` создаёт одну группу для каждой встреченной пары. Два `NULL` в одной части ключа не разделяют группу, если остальные части совпадают.
+- [Неоднозначное имя](../module-04/lesson-02-group-by/lecture/01-keys.md): `GROUP BY` предпочитает исходный столбец, `ORDER BY` — столбец результата.
+- [Функциональная зависимость](../module-04/lesson-02-group-by/lecture/02-dependencies.md): полный первичный ключ с ограничением `NOT DEFERRABLE` в `GROUP BY` позволяет вывести другие поля той же базовой таблицы без агрегата.
 
 ## Урок 03
 
-- [Состав наблюдений и допуск группы](../module-04/lesson-03-having/lecture/01-population.md) — `WHERE` отбрасывает строки до группировки, `HAVING` отбрасывает группы. Оба оставляют только истину.
-- [Общая группа и перестановка условий](../module-04/lesson-03-having/lecture/02-one-group.md) — `HAVING` без `GROUP BY` вводит общую группу даже без агрегата в проекции; результат содержит ноль или одну строку.
+- [Условия отбора](../module-04/lesson-03-having/lecture/01-population.md): `WHERE` проверяет строки до группировки, `HAVING` проверяет группы. Оба оставляют только результат `true`. Псевдоним из `SELECT` в `HAVING` недоступен.
+- [Общая группа](../module-04/lesson-03-having/lecture/02-one-group.md): без `GROUP BY` условие `HAVING` проверяет одну группу даже при отсутствии строк и агрегатов в `SELECT`.
 
 ## Урок 04
 
-- [Объект подсчета и повторы](../module-04/lesson-04-filter-distinct/lecture/01-within-distinct.md) — `count(DISTINCT x)` считает разные известные `x`. `count(DISTINCT (a,b))` считает различные составные значения.
-- [Условный вход и нулевой вклад](../module-04/lesson-04-filter-distinct/lecture/02-conditional.md) — `FILTER (WHERE p)` подает агрегату только строки с `p IS TRUE`; остальные агрегаты той же группы получают собственные входы.
+- [Разные значения](../module-04/lesson-04-filter-distinct/lecture/01-within-distinct.md): `count(DISTINCT x)` считает разные известные `x`; `count(DISTINCT (a,b))` считает разные пары, включая `(NULL,NULL)`.
+- [Условие для одного агрегата](../module-04/lesson-04-filter-distinct/lecture/02-conditional.md): `FILTER (WHERE p)` учитывает только строки с истинным `p`. В `CASE WHEN p THEN x ELSE 0 END` прочие строки дают известный ноль.
 
 ## Урок 05
 
-- [Наборы ключей и пустая группировка](../module-04/lesson-05-grouping-sets/lecture/01-levels.md) — `ROLLUP(a,b)` раскрывается в `(a,b),(a),()`; `CUBE(a,b)` добавляет также `(b)`. `()` дает общий итог.
-- [Маска уровня и реальные пропуски](../module-04/lesson-05-grouping-sets/lecture/02-masks.md) — В `GROUPING(a,b)` младший бит отвечает за `b`, единица означает исключение выражения из текущего набора.
+[Наборы группировки](../module-04/lesson-05-grouping-sets/lecture/01-levels.md) · [Биты GROUPING](../module-04/lesson-05-grouping-sets/lecture/02-masks.md)
+
+| Набор | `GROUPING(a,b)` | `ROLLUP(a,b)` | `CUBE(a,b)` |
+| --- | ---: | --- | --- |
+| `(a,b)` | 0 | да | да |
+| `(a)` | 1 | да | да |
+| `(b)` | 2 | нет | да |
+| `()` — общий итог | 3 | да | да |
+
+Младший бит соответствует последнему аргументу. Единица означает, что выражение исключено из набора.
 
 ## Урок 06
 
-- [Ключи объекта](../module-04/lesson-06-collections/lecture/01-ordered-input.md#массив-или-объект-с-конкурирующими-ключами) — `jsonb_object_agg` оставляет последнее значение ключа; `jsonb_object_agg_unique` отклоняет повтор.
-
-- [Порядок аргументов и разделители](../module-04/lesson-06-collections/lecture/01-ordered-input.md) — `string_agg(x, разделитель ORDER BY ключи)` пропускает `NULL` в `x`; `array_agg(x ORDER BY ключи)` сохраняет его.
-- [Формат документа и пустой список](../module-04/lesson-06-collections/lecture/02-empty-list.md) — После `LEFT JOIN` фильтруй по факту наличия дочерней строки. Отсутствие входа дает `NULL`, типизированную пустую коллекцию нужно запросить явно.
-- [Покрытие по группам](../module-04/lesson-06-collections/lecture/03-coverage.md) — Для `range_agg` по `int4range`: только `NULL` → SQL-`NULL`; только `empty` → `'{}'::int4multirange`. [Операции с диапазонами](module-02.md#урок-06).
+- [Порядок элементов](../module-04/lesson-06-collections/lecture/01-ordered-input.md): `string_agg(x, разделитель ORDER BY ключи)` пропускает SQL-`NULL` в `x`; `array_agg(x ORDER BY ключи)` и `jsonb_agg(x ORDER BY ключи)` сохраняют позицию.
+- [Повтор ключа](../module-04/lesson-06-collections/lecture/01-ordered-input.md#массив-или-объект-с-конкурирующими-ключами): `jsonb_object_agg` оставляет последнее значение, `jsonb_object_agg_unique` выдаёт ошибку.
+- [Пустой список](../module-04/lesson-06-collections/lecture/02-empty-list.md): после `LEFT JOIN` проверяй наличие дочерней строки по её обязательному полю. Без строк `array_agg` и `jsonb_agg` дают SQL-`NULL`, пустой массив задаётся отдельно.
+- [Объединение диапазонов](../module-04/lesson-06-collections/lecture/03-coverage.md): для `range_agg` по `int4range` одни `NULL` дают SQL-`NULL`, одни `empty` дают `'{}'::int4multirange`. [Операции с диапазонами](module-02.md#урок-06).
 
 ## Урок 07
 
-- [Знаменатель](../module-04/lesson-07-statistics/lecture/02-dispersion.md#проверка-знаменателя-по-трем-строкам) — `variance` = `var_samp`, `stddev` = `stddev_samp`, число полных пар — `regr_count(y,x)`.
-
-- [Порядковые статистики и интерполяция](../module-04/lesson-07-statistics/lecture/01-quantiles.md) — `percentile_disc(p)` выбирает наблюдение, `percentile_cont(p)` допускает линейную интерполяцию. Оба используют `WITHIN GROUP (ORDER BY ...)`.
-- [Разброс, ковариация и корреляция](../module-04/lesson-07-statistics/lecture/02-dispersion.md) — `stddev` — псевдоним `stddev_samp`. `corr(y,x)` работает по полным парам, `regr_count(y,x)` показывает их число.
+- [Квантили](../module-04/lesson-07-statistics/lecture/01-quantiles.md): при `n > 0` и нумерации с 1 позиция `percentile_disc(p)` равна `max(1, ceil(p × n))`, у `percentile_cont(p)` она равна `1 + p × (n − 1)` с линейной интерполяцией. Порядок задаёт `WITHIN GROUP (ORDER BY ...)`.
+- [Дисперсия и корреляция](../module-04/lesson-07-statistics/lecture/02-dispersion.md): для `var_pop` делитель равен `n`, для `var_samp` равен `n − 1`. При постоянной конечной координате `corr(y,x)` даёт `NULL`.
+- [Знаменатель и полные пары](../module-04/lesson-07-statistics/lecture/02-dispersion.md#проверка-знаменателя-по-трем-строкам): `variance` = `var_samp`, `stddev` = `stddev_samp`. Число полных пар для корреляции и ковариации показывает `regr_count(y,x)`.

@@ -1,18 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Два обращения к одной выборке в отчёте о продажах
 
-Сопоставь синтаксис `WITH` в описании `SELECT` и пример региональных продаж из главы Queries. Определи область видимости имен в подзапросе и во внешнем `FROM`.
+В разделе 7.8.1 проследи, как из `regional_sales` выбираются регионы с крупными продажами. В одном месте запрос читает сумму по каждому региону, в другом рассчитывает общий порог. Укажи, сколько строк даёт каждое обращение и откуда берётся значение для сравнения.
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `queries-with`](https://www.postgresql.org/docs/18/queries-with.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18: Общие табличные выражения и рекурсивные запросы](https://www.postgresql.org/docs/18/queries-with.html)
+- [PostgreSQL 18: Синтаксис SELECT и правила WITH](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18: Табличные выражения и соединения](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18: Агрегатные функции и пустые выборки](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [Postgres Pro: запросы WITH, русская документация PostgreSQL 18](https://postgrespro.ru/docs/postgresql/18/queries-with)
 
-## Self-Study Prompts
+## Среднее число заказов на покупателя
 
-Что произойдет с результатом отчета, если покупателя без заказов добавить после агрегирования? Как изменится среднее по покупателям?
+У трёх покупателей 2, 4 и 0 заказов. Сначала посчитай среднее только по покупателям с заказами, затем по всем троим. Какой из результатов даст `avg`, если после соединения в строке третьего покупателя осталось `NULL`? Проверь объяснение по описанию агрегатных функций.
 
 [К оглавлению](README.md)

@@ -1,17 +1,17 @@
 # Дальнейшее чтение
 
-## Long Read
+## Состав плана в текстовом формате и JSON
 
-Сопоставь разделы EXPLAIN о `SERIALIZE`, `TIMING`, `SUMMARY`, `SETTINGS` с Using EXPLAIN. Выясни, какие поля появляются в JSON только при выполнении определенной работы.
+В описании `EXPLAIN` сравни `TIMING`, `SUMMARY`, `SETTINGS` и `SERIALIZE`. Найди в примерах планы с повторным выполнением узла. Посмотри, какие показатели относятся к отдельному узлу, а какие приведены один раз для запроса. В каких случаях поле может отсутствовать в текстовом формате, хотя операция выполнялась?
 
-## Sources
+## Где возникает задержка при получении результата
 
-- [PostgreSQL 18 · `sql-explain`](https://www.postgresql.org/docs/18/sql-explain.html)
-- [PostgreSQL 18 · `using-explain`](https://www.postgresql.org/docs/18/using-explain.html)
-- [PostgreSQL 18 · `monitoring-stats`](https://www.postgresql.org/docs/18/monitoring-stats.html)
+Для безопасной выборки с большим текстовым полем предложи три измерения: выполнение без преобразования строк, выполнение с преобразованием в текст и получение всех строк клиентом. Какие настройки таймера придётся согласовать? Почему разность двух последних времён нельзя целиком приписать сети? Как проверить, повлияло ли извлечение данных из TOAST?
 
-## Self-Study Prompts
+## Источники
 
-Как проверить, связано ли расхождение между временем клиента и плана с большим числом строк, дорогим преобразованием значений или задержкой сети?
+- [PostgreSQL 18 · Параметры команды `EXPLAIN`](https://www.postgresql.org/docs/18/sql-explain.html)
+- [PostgreSQL 18 · Чтение планов `EXPLAIN`](https://www.postgresql.org/docs/18/using-explain.html)
+- [PostgreSQL 18 · Сбор и чтение статистики сервера](https://www.postgresql.org/docs/18/monitoring-stats.html)
 
 [К оглавлению](README.md)

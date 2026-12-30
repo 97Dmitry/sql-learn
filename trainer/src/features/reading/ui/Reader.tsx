@@ -165,9 +165,10 @@ export function Reader({doc, back, close}: {doc: Doc; back?: () => void; close: 
           {practice && <>
             <Prose text={practice.intro} path={path}/>
             {practice.tasks.map((t, i) => <section key={t.id} className="reader-task">
-              <div className="kicker">Задание {t.number} · {t.block}</div>
+              {practice.tasks[i-1]?.block !== t.block && <h2>{t.block}</h2>}
               {practice.tasks[i-1]?.block !== t.block && practice.blockIntros?.[t.block] &&
                 <Prose text={practice.blockIntros[t.block]} path={path}/>}
+              <div className="kicker">Задание {t.number}</div>
               <Prose text={t.text} path={path}/>
               <button className="link" onClick={() => select(t.id)}>Открыть задание<ArrowRight size={15}/></button>
             </section>)}

@@ -1,20 +1,20 @@
 # Дальнейшее чтение
 
-## Long Read
+## Какие границы допускает PostgreSQL
 
-Изучи ограничения `frame_start` и `frame_end` в синтаксисе `SELECT`. Сопоставь запрет на некоторые пары видов границ с допустимостью численно пустого диапазона.
+В описании `SELECT` найди ограничения на `frame_start` и `frame_end`. Сравни `ROWS BETWEEN CURRENT ROW AND 1 PRECEDING` и `ROWS BETWEEN 0 PRECEDING AND 1 PRECEDING`. Почему одно выражение запрещено, хотя второе тоже не может включить ни одной строки?
 
-## Sources
+## Дополнительный ключ сортировки
 
-- [PostgreSQL 18 · накопление аргументов в массив](https://www.postgresql.org/docs/18/functions-aggregate.html)
+Задай две записи в один момент и ещё одну минутой позже. По очереди добавь идентификатор в сортировку каждого из трёх режимов со смещением. Где станет однозначным выбор строки, где изменится состав групп, а где запрос вообще не выполнится?
 
-- [PostgreSQL 18 · `sql-expressions`](https://www.postgresql.org/docs/18/sql-expressions.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
-- [PostgreSQL 18 · `functions-window`](https://www.postgresql.org/docs/18/functions-window.html)
-- [PostgreSQL 18 · `functions-datetime`](https://www.postgresql.org/docs/18/functions-datetime.html)
+## Источники
 
-## Self-Study Prompts
-
-Найди запрос, в котором уточнение порядка по первичному ключу действительно устраняет случайность, и второй, в котором то же изменение нарушает контракт на равные значения.
+- [PostgreSQL 18 · Сбор значений в массив с помощью array_agg](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18 · Синтаксис оконных вызовов и границ рамки](https://www.postgresql.org/docs/18/sql-expressions.html)
+- [PostgreSQL 18 · Порядок обработки SELECT и предложение WINDOW](https://www.postgresql.org/docs/18/sql-select.html)
+- [PostgreSQL 18 · Оконные функции, их аргументы и типы результатов](https://www.postgresql.org/docs/18/functions-window.html)
+- [PostgreSQL 18 · Операции с датами, временем и интервалами](https://www.postgresql.org/docs/18/functions-datetime.html)
+- [Postgres Pro · Оконные вызовы и рамки](https://postgrespro.ru/docs/postgresql/18/sql-expressions)
 
 [К оглавлению](README.md)

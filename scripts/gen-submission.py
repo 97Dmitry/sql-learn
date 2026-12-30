@@ -52,11 +52,10 @@ def parse(md: str) -> dict:
     block = None
     seen_numbers: list[int] = []
 
-    # Индекс последнего добавленного задания: пока он не None, отступенные строки
-    # считаются продолжением его текста. Без этого многострочная постановка молча
-    # обрезалась до первой строки — а .sql и есть то, что ученик читает во время
-    # работы, то есть он получал неполное условие без единого предупреждения.
+    # Отступ оставляет строку внутри пункта списка. Пустая строка между
+    # частями одного задания отделяет абзацы, например вопрос к запросу.
     open_task: int | None = None
+    paragraph = False
 
     for raw in md.splitlines():
         line = raw.rstrip()
@@ -65,11 +64,14 @@ def parse(md: str) -> dict:
             raise ParseError("чекбокс задания должен начинаться с первой позиции строки")
 
         if open_task is not None:
-            if not line.strip():
-                open_task = None
-            elif line[:1].isspace():
+            if not line:
+                paragraph = True
+                continue
+            if line.startswith("  "):
                 number, text = items[open_task][1]
-                items[open_task] = ("task", (number, f"{text} {line.strip()}"))
+                sep = "\n\n" if paragraph else " "
+                items[open_task] = ("task", (number, text + sep + line.strip()))
+                paragraph = False
                 continue
 
         m = RE_H1.match(line)
@@ -87,6 +89,7 @@ def parse(md: str) -> dict:
             seen_numbers.append(number)
             items.append(("task", (m.group(1), m.group(2))))
             open_task = len(items) - 1
+            paragraph = False
             continue
 
         if re.match(r"^\s*-\s+\[[ xX]\]", line):
@@ -173,7 +176,7 @@ def render(parsed: dict, md_path: Path, repo_root: Path) -> str:
             number, text = payload
             out.append("")
             out.append(f"-- task {int(number):02d}")
-            out.extend(comment(text))
+            out.extend(instructions(text))
             out.append("")
 
     return "\n".join(out).rstrip() + "\n"

@@ -12,7 +12,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -30,58 +29,16 @@ func loadCatalog(t *testing.T, bundle []byte) *course.Catalog {
 	return c
 }
 
-// A valid old profile can refer to any chapter, practice and personal
-// lesson source, even when the small upgrade fixture below does not.
-func checkProfileReferences(t *testing.T, old []byte, format int, current *course.Catalog) {
-	t.Helper()
-	sources := current.Sources()
-	for _, source := range loadCatalog(t, old).Sources() {
-		if !slices.Contains(sources, source) {
-			t.Errorf("lost source for personal lessons: %s", source)
-		}
-	}
-	var prior struct {
-		Docs    map[string]json.RawMessage
-		Modules []struct {
-			Lessons []struct{ Practices []course.Practice }
-		}
-	}
-	if err := json.Unmarshal(old, &prior); err != nil {
-		t.Fatal(err)
-	}
-	for path := range prior.Docs {
-		if format == 1 && strings.HasPrefix(path, "course/module-01/") {
-			continue
-		}
-		if !current.HasDocument(path) {
-			t.Errorf("lost reading mark target: %s", path)
-		}
-	}
-	for _, module := range prior.Modules {
-		for _, lesson := range module.Lessons {
-			for _, p := range lesson.Practices {
-				if format == 1 && strings.HasPrefix(p.ID, "01.") {
-					continue
-				}
-				next, ok := current.Practice(p.ID)
-				if !ok || !slices.EqualFunc(p.Tasks, next.Tasks, func(a, b course.Task) bool { return a.ID == b.ID }) {
-					t.Errorf("reviewed task IDs changed without a migration: %s", p.ID)
-				}
-			}
-		}
-	}
-}
-
 func checkPracticeContext(t *testing.T, c *course.Catalog) {
 	t.Helper()
 	research, ok := c.ForTask("01.07.01.16")
-	if !ok || !strings.Contains(research.Intro, "Что будет проверяться") {
+	if !ok || !strings.Contains(research.Intro, "Если запрос пропускает целую группу") {
 		t.Fatal("missing practice criteria in 01.07")
 	}
 	for _, task := range research.Tasks {
 		instruction := research.BlockIntros[task.Block]
 		required := task.Number >= 15 && task.Number <= 17
-		if strings.Contains(instruction, "ссылка на конкретный раздел документации") != required {
+		if strings.Contains(instruction, "ссылку на конкретный раздел официальной документации") != required {
 			t.Errorf("wrong documentation requirement for %s", task.ID)
 		}
 	}
@@ -89,9 +46,9 @@ func checkPracticeContext(t *testing.T, c *course.Catalog) {
 	// the practice context, even when earlier exercise text is not displayed.
 	for id, input := range map[string]string{
 		"03.02.01.09": "(5,A),(6,A),(7,NULL),(8,C)",
-		"06.03.01.06": "1→2,1→3,1→4,2→5,3→6,5→7,6→8",
-		"06.04.01.02": "1→2,1→3,2→4,3→4,4→1",
-		"06.04.01.06": "1→2,1→3,1→4,2→5,3→6,5→7,6→8",
+		"06.03.01.06": "1→2, 1→3, 1→4, 2→5, 3→6, 5→7, 6→8",
+		"06.04.01.02": "1→2, 1→3, 2→4, 3→4, 4→1",
+		"06.04.01.06": "1→2, 1→3, 1→4, 2→5, 3→6, 5→7, 6→8",
 		"07.03.01.08": "(9,10,3),(10,10,NULL),(11,14,2),(12,15,5),(13,16,9)",
 	} {
 		p, ok := c.ForTask(id)
@@ -135,23 +92,12 @@ func TestPackagedExecutable(t *testing.T) {
 	if binary == "" {
 		t.Skip("optional release smoke test")
 	}
-	// Optionally let the last published build create the profile. Run the
-	// candidate twice: a successful read alone doesn't prove it can save it.
-	first := os.Getenv("SQLLEARN_PREVIOUS_BINARY")
-	if first == "" {
-		first = binary
-	}
 	tmp := t.TempDir()
 	const task = "01.01.01.01"
 
-	original := launch(t, first, tmp)
-	format := original.state(t, 0, "").Format
-	if format != 1 && format != 2 {
-		t.Fatalf("unexpected source format %d", format)
-	}
-	var oldBundle []byte
-	if first != binary {
-		oldBundle = original.call(t, "/bundle/course.json", "", 200)
+	original := launch(t, binary, tmp)
+	if format := original.state(t, 0, "").Format; format != 2 {
+		t.Fatalf("unexpected profile format %d", format)
 	}
 	original.call(t, "/api/save", `{
 		"revision":0, "current":"15.08.01.02",
@@ -163,39 +109,27 @@ func TestPackagedExecutable(t *testing.T) {
 		}
 	}`, 200)
 	original.stop(t)
-	legacy := filepath.Join(tmp, "Учебный профиль", "profile.json")
-	var backup []byte
-	if format == 1 {
-		var err error
-		if backup, err = os.ReadFile(legacy); err != nil {
-			t.Fatal(err)
-		}
-	}
 
-	upgraded := launch(t, binary, tmp)
-	before := upgraded.state(t, 1, original.token)
-	catalog := upgraded.checkAssets(t)
-	if oldBundle != nil {
-		checkProfileReferences(t, oldBundle, format, catalog)
-	}
+	reopened := launch(t, binary, tmp)
+	before := reopened.state(t, 1, original.token)
+	reopened.checkAssets(t)
 	before.checkProject(t)
-	draft, present := before.Tasks[task]
-	if before.Format != 2 || (format == 1 && present) || (format == 2 && draft.Code != "-- черновик") {
-		t.Fatal("draft was lost or attached to a different exercise")
+	if before.Format != 2 || before.Tasks[task].Code != "-- черновик" {
+		t.Fatal("lost draft on restart")
 	}
 	if before.Settings.Theme != "dark" || before.Settings.Indent != 2 || before.Settings.CompletionCounts["keyword:select"] != 2 {
-		t.Fatal("changed preferences or completion history on upgrade")
+		t.Fatal("changed preferences or completion history on restart")
 	}
-	upgraded.call(t, "/api/save", `{"revision":0,"current":"warmup"}`, 409)
-	upgraded.call(t, "/api/save", `{
+	reopened.call(t, "/api/save", `{"revision":0,"current":"warmup"}`, 409)
+	reopened.call(t, "/api/save", `{
 		"revision":1,
 		"settings":{"theme":"dark","fontSize":17,"wrap":true,"suggest":true,"indent":2,"completionCounts":{"keyword:select":3}},
 		"tasks":{"01.01.01.01":{"code":"-- вторая версия","star":true,"history":[]}}
 	}`, 200)
-	upgraded.stop(t)
+	reopened.stop(t)
 
 	restarted := launch(t, binary, tmp)
-	after := restarted.state(t, 2, upgraded.token)
+	after := restarted.state(t, 2, reopened.token)
 	after.checkProject(t)
 	if after.Format != 2 || after.Tasks[task].Code != "-- вторая версия" || !after.Tasks[task].Star {
 		t.Fatal("lost changes on restart")
@@ -204,11 +138,6 @@ func TestPackagedExecutable(t *testing.T) {
 		t.Fatal("lost editor preferences or completion counts on restart")
 	}
 	restarted.stop(t)
-	if format == 1 {
-		if data, err := os.ReadFile(legacy); err != nil || !bytes.Equal(backup, data) {
-			t.Fatal("legacy profile was modified", err)
-		}
-	}
 }
 
 // Decode the public JSON independently of the Go types that produced it.
@@ -385,7 +314,7 @@ func checkLabArchive(t *testing.T, body []byte) {
 	}
 }
 
-func (a *runningApp) checkAssets(t *testing.T) *course.Catalog {
+func (a *runningApp) checkAssets(t *testing.T) {
 	t.Helper()
 	js := regexp.MustCompile(`src="(/assets/index-[\w-]+\.js)"`).FindSubmatch(a.call(t, "/", "", 200))
 	if js == nil {
@@ -399,10 +328,8 @@ func (a *runningApp) checkAssets(t *testing.T) *course.Catalog {
 	if !bytes.Contains(bundle, []byte("15.08.01.13")) {
 		t.Fatal("missing final assignment")
 	}
-	c := loadCatalog(t, bundle)
-	checkPracticeContext(t, c)
+	checkPracticeContext(t, loadCatalog(t, bundle))
 	if !bytes.Contains(a.call(t, "/api/codex", "", 200), []byte(`"missing"`)) {
 		t.Fatal("unexpected Codex client")
 	}
-	return c
 }

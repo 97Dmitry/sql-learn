@@ -111,20 +111,27 @@ func request(t *testing.T, h http.Handler, method, path string, input, result an
 	}
 }
 
-func TestLegacyImportReturnsMigratedSnapshot(t *testing.T) {
+func TestUnsupportedProfileImportLeavesStateUntouched(t *testing.T) {
 	h := application(t, t.TempDir())
 	p := profile.NewProgress()
 	p.Format, p.Current = 1, "01.01.01.01"
-	p.Tasks[p.Current] = profile.Work{Code: "old", History: []profile.Version{}}
 	p.Settings.Indent = 2
-	var saved, current profile.Snapshot
-	request(t, h, "POST", "/api/save", profile.Patch{Replace: &p}, &saved)
+	body, err := json.Marshal(profile.Patch{Replace: &p})
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest("POST", "http://"+host+"/api/save", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer token")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("unexpected status %d", w.Code)
+	}
+	var current profile.Snapshot
 	request(t, h, "GET", "/api/state", nil, &current)
-	for _, s := range []profile.Snapshot{saved, current} {
-		if s.Revision != 1 || s.Profile.Format != 2 || s.Profile.Current != "warmup" ||
-			len(s.Profile.Tasks) != 0 || s.Profile.Settings.Indent != 2 {
-			t.Fatal("old task leaked into new course or compatible preferences lost")
-		}
+	if current.Revision != 0 || current.Profile.Current != "warmup" || current.Profile.Settings.Indent != profile.NewProgress().Settings.Indent {
+		t.Fatal("rejected import changed the profile")
 	}
 }
 

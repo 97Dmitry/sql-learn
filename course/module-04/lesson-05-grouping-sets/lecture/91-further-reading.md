@@ -1,17 +1,15 @@
-# Дальнейшее чтение
+# Повторяющиеся наборы группировки
 
-## Long Read
+В разделе GROUPING SETS, CUBE, and ROLLUP найди пример `ROLLUP(a,b), ROLLUP(a,c)`. Выпиши все сочетания наборов до удаления повторов. Сколько раз встретится набор `(a)`? Проверь, какие из повторов уберёт `GROUP BY DISTINCT` и почему после этого в самом результате всё ещё возможны одинаковые строки.
 
-В разделе GROUPING SETS, CUBE, and ROLLUP разверни пример совместного использования двух `ROLLUP`. Изучи разницу между устранением повторов в наборе ключей и в выходе.
+## Пересечение групп покупателей
 
-## Sources
+Пусть в каждом из двух магазинов покупали по три человека. Назначь им идентификаторы так, чтобы в первом опыте покупателей было шестеро, а во втором четверо. Как узнать размер пересечения, если известны размеры групп и число разных покупателей в обоих магазинах вместе? Почему по двум отдельным счётчикам этот ответ получить нельзя?
 
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `functions-aggregate`](https://www.postgresql.org/docs/18/functions-aggregate.html)
-- [PostgreSQL 18 · `sql-select`](https://www.postgresql.org/docs/18/sql-select.html)
+## Источники
 
-## Self-Study Prompts
-
-Построй две базы с одинаковыми размерами групп и разными общими аудиториями. Какие дополнительные данные нужны, чтобы восстановить пересечение?
+- [PostgreSQL 18: Группировка, HAVING и наборы группировки](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18: Агрегатные функции и типы результатов](https://www.postgresql.org/docs/18/functions-aggregate.html)
+- [PostgreSQL 18: имена столбцов и функциональные зависимости в SELECT](https://www.postgresql.org/docs/18/sql-select.html)
 
 [К оглавлению](README.md)

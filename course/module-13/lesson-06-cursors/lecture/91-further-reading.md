@@ -1,21 +1,19 @@
-# Дальнейшее чтение
+# Прокрутка и сохранение результата курсора
 
-## Long Read
+По описаниям `DECLARE` и `FETCH` выясни, когда PostgreSQL может повторно вычислить изменчивое выражение при движении назад. Может ли измениться значение в той же позиции? Найди, какие признаки открытого курсора показывает `pg_cursors` и что можно по ним узнать о его поведении после фиксации.
 
-Разбери портал, доступный через `pg_cursors`, и поведение изменчивых выражений при обратном перемещении. Изучи последствия `WITH HOLD` для памяти и временного ввода-вывода.
+## Выгрузка при меняющихся данных
 
-## Sources
+Оцени затраты памяти и временного дискового пространства при `WITH HOLD`. Сравни с возобновлением выгрузки новым запросом после разрыва соединения. Какие гарантии можно сохранить по последнему ключу, а для каких понадобится копия исходного результата?
 
-- [PostgreSQL 18 · `sql-declare`](https://www.postgresql.org/docs/18/sql-declare.html)
-- [PostgreSQL 18 · `sql-fetch`](https://www.postgresql.org/docs/18/sql-fetch.html)
-- [PostgreSQL 18 · `sql-move`](https://www.postgresql.org/docs/18/sql-move.html)
-- [PostgreSQL 18 · `sql-close`](https://www.postgresql.org/docs/18/sql-close.html)
-- [PostgreSQL 18 · `plpgsql-cursors`](https://www.postgresql.org/docs/18/plpgsql-cursors.html)
-- [PostgreSQL 18 · `plpgsql-transactions`](https://www.postgresql.org/docs/18/plpgsql-transactions.html)
-- [PostgreSQL 18 · `functions-info`](https://www.postgresql.org/docs/18/functions-info.html)
+## Источники
 
-## Self-Study Prompts
-
-Как возобновлять экспорт при обрыве, если данные изменяются и невозможно удерживать один снимок? Сформулируй, какие гарантии придется ослабить.
+- [PostgreSQL 18 · Объявление курсора и режимы чтения](https://www.postgresql.org/docs/18/sql-declare.html)
+- [PostgreSQL 18 · Выборка строк и позиционирование](https://www.postgresql.org/docs/18/sql-fetch.html)
+- [PostgreSQL 18 · Перемещение без чтения строк](https://www.postgresql.org/docs/18/sql-move.html)
+- [PostgreSQL 18 · Закрытие курсора](https://www.postgresql.org/docs/18/sql-close.html)
+- [PostgreSQL 18 · Работа с курсорами в PL/pgSQL](https://www.postgresql.org/docs/18/plpgsql-cursors.html)
+- [PostgreSQL 18 · Управление транзакциями в PL/pgSQL](https://www.postgresql.org/docs/18/plpgsql-transactions.html)
+- [PostgreSQL 18 · Сведения о сеансе и проверка привилегий](https://www.postgresql.org/docs/18/functions-info.html)
 
 [К оглавлению](README.md)

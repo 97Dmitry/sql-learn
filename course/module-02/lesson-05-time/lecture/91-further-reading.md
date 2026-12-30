@@ -1,21 +1,21 @@
-# Дальнейшее чтение
+# Дополнительное чтение
 
-## Long Read
+## Явный часовой пояс в календарных расчётах
 
-Начни с приложения «Handling of Invalid or Ambiguous Timestamps». Для примера весеннего перехода проследи выбор смещения, затем сравни правила `date_add`, `date_trunc` и четырехаргументного `generate_series`.
+В приложении о неоднозначном местном времени проследи, как PostgreSQL выбирает смещение весной и осенью. Для `date_add`, `date_trunc` и `generate_series` с аргументами типа `timestamptz` найди параметр часового пояса. Какая настройка используется, если его опустить?
 
-## Sources
+## Расписание в день перевода часов
 
-- [PostgreSQL 18 · `datatype-datetime`](https://www.postgresql.org/docs/18/datatype-datetime.html)
-- [PostgreSQL 18 · `functions-datetime`](https://www.postgresql.org/docs/18/functions-datetime.html)
-- [PostgreSQL 18 · `current_setting`](https://www.postgresql.org/docs/18/functions-admin.html)
-- [PostgreSQL 18 · `datetime-invalid-input`](https://www.postgresql.org/docs/18/datetime-invalid-input.html)
-- [PostgreSQL 18 · `functions-srf`](https://www.postgresql.org/docs/18/functions-srf.html)
-- [PostgreSQL 18 · `functions-formatting`](https://www.postgresql.org/docs/18/functions-formatting.html)
-- [PostgreSQL 18 · `view-pg-timezone-names`](https://www.postgresql.org/docs/18/view-pg-timezone-names.html)
+Занятие проходит каждое воскресенье в Нью-Йорке в 02:30. Составь расписание на 3, 10 и 17 марта 2024 года по двум правилам: при отсутствии такого времени занятие отменяют или переносят на час вперёд. Для каждого занятия укажи местное время и момент по UTC. Какие данные понадобятся, чтобы повторить расчёт для другого года?
 
-## Self-Study Prompts
+## Источники
 
-Как хранить еженедельное занятие в 02:30 местного времени, если в одном месяце такого времени нет? Задай две политики и покажи, где расходятся расписания.
+- [PostgreSQL 18 · Типы даты и времени](https://www.postgresql.org/docs/18/datatype-datetime.html)
+- [PostgreSQL 18 · Операции с датами и временем](https://www.postgresql.org/docs/18/functions-datetime.html)
+- [PostgreSQL 18 · Чтение настроек сеанса](https://www.postgresql.org/docs/18/functions-admin.html)
+- [PostgreSQL 18 · Несуществующее и неоднозначное местное время](https://www.postgresql.org/docs/18/datetime-invalid-input.html)
+- [PostgreSQL 18 · Функции, возвращающие набор строк](https://www.postgresql.org/docs/18/functions-srf.html)
+- [PostgreSQL 18 · Форматирование значений](https://www.postgresql.org/docs/18/functions-formatting.html)
+- [PostgreSQL 18 · Справочник часовых поясов](https://www.postgresql.org/docs/18/view-pg-timezone-names.html)
 
 [К оглавлению](README.md)

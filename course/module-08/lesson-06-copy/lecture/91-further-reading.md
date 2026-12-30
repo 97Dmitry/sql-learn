@@ -1,19 +1,19 @@
-# Дальнейшее чтение
+# Параметры чтения CSV и ограничения COPY FROM
 
-## Long Read
+В описании `COPY` сравни `FORCE_NULL` и `FORCE_NOT_NULL`. Найди правила для маркера `NULL` в кавычках и без них. Отдельно проверь, что происходит при совместном применении этих параметров к одному столбцу.
 
-Изучи `FORCE_NULL`, `FORCE_NOT_NULL`, различия `COPY FROM` и `INSERT` для identity и ограничения RLS. Сравни правила завершения CSV-файла в PostgreSQL 18 и ввода через `psql`.
+Сравни `COPY FROM` и `INSERT` для столбцов `IDENTITY` и таблиц с защитой строк (RLS). По примечаниям к выпуску PostgreSQL 18 и документации `psql` выясни, как трактуется строка `\.` в CSV-файле и при вводе через клиент.
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `sql-copy`](https://www.postgresql.org/docs/18/sql-copy.html)
-- [PostgreSQL 18 · `app-psql`](https://www.postgresql.org/docs/18/app-psql.html)
-- [PostgreSQL 18 · `populate`](https://www.postgresql.org/docs/18/populate.html)
-- [PostgreSQL 18 · `monitoring-stats`](https://www.postgresql.org/docs/18/monitoring-stats.html)
-- [PostgreSQL 18 · `release-18`](https://www.postgresql.org/docs/18/release-18.html)
+- [PostgreSQL 18 · Форматы и параметры COPY](https://www.postgresql.org/docs/18/sql-copy.html)
+- [PostgreSQL 18 · Метакоманды клиента psql](https://www.postgresql.org/docs/18/app-psql.html)
+- [PostgreSQL 18 · Массовая загрузка данных](https://www.postgresql.org/docs/18/populate.html)
+- [PostgreSQL 18 · Наблюдение за работой сервера](https://www.postgresql.org/docs/18/monitoring-stats.html)
+- [PostgreSQL 18 · Изменения в версии 18](https://www.postgresql.org/docs/18/release-18.html)
 
-## Self-Study Prompts
+## Сравнение двух выгрузок
 
-Как сверить импорт при изменении кодировки и при наличии встроенного переноса? Какие поля позволят доказать, что две выгрузки несут одинаковое множество записей?
+Получатель изменил кодировку выгрузки, сохранив переводы строк внутри заметок. Почему побайтовое сравнение и подсчёт физических строк не решают задачу проверки? Предложи способ сравнить поля после чтения и обнаружить потерю одной из двух одинаковых записей.
 
 [К оглавлению](README.md)

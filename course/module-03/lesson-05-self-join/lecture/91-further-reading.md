@@ -1,18 +1,18 @@
 # Дальнейшее чтение
 
-## Long Read
+## Как обнаружить повторное посещение узла
 
-В документации о внешних ключах найди self-referential foreign key. Сравни с примером рекурсии и определи, какое дополнительное свойство потребуется для гарантии, что каждая цепочка заканчивается корнем.
+В документации об ограничениях найди пример таблицы со ссылкой на саму себя. Затем прочитай в разделе о рекурсивных запросах, как при обходе сохраняют пройденный путь. Выпиши путь для `A → B → C → B`. На каком шаге становится ясно, что переходы не приведут к корню? Что нужно проверить помимо существования каждого указанного родителя?
 
-## Sources
+## Два пути к одной категории
 
-- [PostgreSQL 18 · `queries-table-expressions`](https://www.postgresql.org/docs/18/queries-table-expressions.html)
-- [PostgreSQL 18 · `functions-comparisons`](https://www.postgresql.org/docs/18/functions-comparisons.html)
-- [PostgreSQL 18 · `queries-with`](https://www.postgresql.org/docs/18/queries-with.html)
-- [PostgreSQL 18 · `ddl-constraints`](https://www.postgresql.org/docs/18/ddl-constraints.html)
+Представь, что у категории теперь может быть два родителя. Нарисуй четыре категории: у верхней две дочерние, у которых одна общая дочерняя категория. Сколько разных путей ведёт от верхней к нижней? Сколько раз нижняя появится после двух соединений по связям? Какие столбцы нужно оставить, чтобы различить пути?
 
-## Self-Study Prompts
+## Источники
 
-Как изменится число выводимых строк, если у категории станет несколько родителей? Построй ромб из четырех узлов и предскажи число разных путей от вершины до основания.
+- [PostgreSQL 18 · Табличные выражения, соединения и псевдонимы](https://www.postgresql.org/docs/18/queries-table-expressions.html)
+- [PostgreSQL 18 · Сравнение конструкторов строк](https://www.postgresql.org/docs/18/functions-comparisons.html)
+- [PostgreSQL 18 · Рекурсивные запросы и обнаружение циклов](https://www.postgresql.org/docs/18/queries-with.html)
+- [PostgreSQL 18 · Уникальность, первичные и внешние ключи](https://www.postgresql.org/docs/18/ddl-constraints.html)
 
 [К оглавлению](README.md)

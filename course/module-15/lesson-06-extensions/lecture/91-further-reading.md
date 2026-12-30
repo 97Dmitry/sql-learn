@@ -1,29 +1,29 @@
 # Дальнейшее чтение
 
-## Long Read
+## Передача выражений удалённому серверу
 
-Проследи, как `postgres_fdw` принимает решение о передаче выражения на другую сторону. Разбери, что меняется, если расширение установлено в разных версиях на двух узлах.
+В документации `postgres_fdw` найди требования к функциям и операторам из расширений. Сравни условия, которые обёртка вправе передать источнику, с теми, которые она должна проверить локально. Как изменится результат, если на двух серверах одноимённые функции по-разному обрабатывают крайнее значение?
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `extend-extensions`](https://www.postgresql.org/docs/18/extend-extensions.html)
-- [PostgreSQL 18 · `sql-createextension`](https://www.postgresql.org/docs/18/sql-createextension.html)
-- [PostgreSQL 18 · `sql-alterextension`](https://www.postgresql.org/docs/18/sql-alterextension.html)
-- [PostgreSQL 18 · `view-pg-available-extensions`](https://www.postgresql.org/docs/18/view-pg-available-extensions.html)
-- [PostgreSQL 18 · `view-pg-available-extension-versions`](https://www.postgresql.org/docs/18/view-pg-available-extension-versions.html)
-- [PostgreSQL 18 · `postgres-fdw`](https://www.postgresql.org/docs/18/postgres-fdw.html)
-- [PostgreSQL 18 · `sql-createforeigntable`](https://www.postgresql.org/docs/18/sql-createforeigntable.html)
-- [PostgreSQL 18 · `pgtrgm`](https://www.postgresql.org/docs/18/pgtrgm.html)
-- [PostgreSQL 18 · `btree-gin`](https://www.postgresql.org/docs/18/btree-gin.html)
-- [PostgreSQL 18 · `btree_gist`](https://www.postgresql.org/docs/18/btree-gist.html)
-- [PostgreSQL 18 · `pgcrypto`](https://www.postgresql.org/docs/18/pgcrypto.html)
-- [PostgreSQL 18 · `uuid-ossp`](https://www.postgresql.org/docs/18/uuid-ossp.html)
-- [PostgreSQL 18 · `functions-uuid`](https://www.postgresql.org/docs/18/functions-uuid.html)
-- [postgis.net](https://postgis.net/docs/ST_DWithin.html)
-- [github.com](https://github.com/timescale/timescaledb)
+- [Устройство и обновление расширений](https://www.postgresql.org/docs/18/extend-extensions.html)
+- [CREATE EXTENSION и права установки](https://www.postgresql.org/docs/18/sql-createextension.html)
+- [ALTER EXTENSION и переход между версиями](https://www.postgresql.org/docs/18/sql-alterextension.html)
+- [Список доступных расширений](https://www.postgresql.org/docs/18/view-pg-available-extensions.html)
+- [Требования отдельных версий](https://www.postgresql.org/docs/18/view-pg-available-extension-versions.html)
+- [postgres_fdw: планирование и транзакции](https://www.postgresql.org/docs/18/postgres-fdw.html)
+- [Определение внешней таблицы](https://www.postgresql.org/docs/18/sql-createforeigntable.html)
+- [Поиск по триграммам](https://www.postgresql.org/docs/18/pgtrgm.html)
+- [Классы операторов btree_gin](https://www.postgresql.org/docs/18/btree-gin.html)
+- [Классы операторов btree_gist](https://www.postgresql.org/docs/18/btree-gist.html)
+- [Функции pgcrypto](https://www.postgresql.org/docs/18/pgcrypto.html)
+- [Дополнительные способы генерации UUID](https://www.postgresql.org/docs/18/uuid-ossp.html)
+- [Встроенные функции UUID](https://www.postgresql.org/docs/18/functions-uuid.html)
+- [PostGIS: расстояние в ST_DWithin](https://postgis.net/docs/ST_DWithin.html)
+- [TimescaleDB: версии и устройство проекта](https://github.com/timescale/timescaledb)
 
-## Self-Study Prompts
+## Проверка пространственного поиска после восстановления
 
-Как доказать после учебного восстановления, что пространственный результат не изменился из-за единиц измерения, обновления зависимостей или смены системы координат?
+После восстановления запрос по радиусу вернул другой набор точек. Выбери точки с известными координатами и расстояниями. Как проверить по отдельности порядок координат, единицы измерения, систему координат и версии зависимостей? Какие различия между `geometry` и `geography` нужно учесть, прежде чем сравнивать результаты?
 
 [К оглавлению](README.md)

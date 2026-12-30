@@ -1,19 +1,19 @@
 # Дальнейшее чтение
 
-## Long Read
+## Кто видит данные представления и когда они обновляются
 
-Сопоставь время жизни `WITH`, обычных представлений и материализованных представлений. Прочти про проверку привилегий на исходные таблицы и необходимость явного обновления сохраненной выдачи.
+Сравни срок действия `WITH` со сроком существования представления. В описании `CREATE VIEW` найди, чьи права проверяются на исходные таблицы и что меняет `security_invoker`. По главе о материализованных представлениях выясни, когда заново выполняется сохранённый запрос и увидит ли пользователь недавно добавленный платёж.
 
-## Sources
+## Источники
 
-- [PostgreSQL 18 · `queries-with`](https://www.postgresql.org/docs/18/queries-with.html)
-- [PostgreSQL 18 · `sql-createview`](https://www.postgresql.org/docs/18/sql-createview.html)
-- [PostgreSQL 18 · `rules-materializedviews`](https://www.postgresql.org/docs/18/rules-materializedviews.html)
-- [PostgreSQL 18 · `functions-datetime`](https://www.postgresql.org/docs/18/functions-datetime.html)
-- [PostgreSQL 18 · `functions-srf`](https://www.postgresql.org/docs/18/functions-srf.html)
+- [PostgreSQL 18: Общие табличные выражения и рекурсивные запросы](https://www.postgresql.org/docs/18/queries-with.html)
+- [PostgreSQL 18: Обычные представления и проверка прав](https://www.postgresql.org/docs/18/sql-createview.html)
+- [PostgreSQL 18: Хранение и обновление материализованных представлений](https://www.postgresql.org/docs/18/rules-materializedviews.html)
+- [PostgreSQL 18: Операции с датами и преобразование часовых поясов](https://www.postgresql.org/docs/18/functions-datetime.html)
+- [PostgreSQL 18: Генерация последовательностей с generate_series](https://www.postgresql.org/docs/18/functions-srf.html)
 
-## Self-Study Prompts
+## Восстановление отчёта на прошлую дату
 
-Достаточно ли имеющейся истории, чтобы воспроизвести опубликованный месяц назад отчет после позднего возврата? Какой именно факт понадобилось бы сохранить?
+Отчёт опубликовали 1 мая. Позже часть апрельских платежей вернули, и их статус изменился. Сравни два требования: заново посчитать апрель по текущим данным и воспроизвести опубликованные значения. Достаточно ли для каждого из них времени списания и текущего статуса? Опиши, что пришлось бы хранить дополнительно.
 
 [К оглавлению](README.md)
