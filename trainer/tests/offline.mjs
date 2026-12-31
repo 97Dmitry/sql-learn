@@ -46,8 +46,8 @@ assert.ok(await checkTrial(fixed,0,named))
 assert.equal(await checkTrial({...fixed,ignoreNames:true},0,named),'')
 const witness = {inputs:[{rules:[{...rule,bags:rule.bags.slice(0,1)}],proof:[a,a,b,c].map(r=>bag([r]))}]}
 assert.doesNotMatch(await checkTrial(witness,0,{columns:[{name:'wrong'}],rows:[['wrong']],count:1}), /строку №/)
-assert.match(await checkTrial(witness,0,grid([a,a,a,c])), /№3.+чаще/)
-assert.match(await checkTrial(witness,0,grid([a,a,[...b.slice(0,2),null],c])), /№3.+нет в контрольном/)
+assert.match(await checkTrial(witness,0,grid([a,a,a,c])), /№3.+чаще, чем в контрольной выборке/)
+assert.match(await checkTrial(witness,0,grid([a,a,[...b.slice(0,2),null],c])), /№3.+В контрольной выборке такой строки нет/)
 const unknown = {inputs:[{}]}
 assert.equal(await checkTrial(unknown,0,grid([a])),undefined)
 assert.equal(await checkTrial(unknown,0,grid([b,a]),grid([a,b])), '')

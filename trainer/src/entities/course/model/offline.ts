@@ -47,16 +47,16 @@ export async function checkTrial(part: TrialPart, input: number, grid: Grid, con
   const rules = part.inputs[input].rules
   if (!grid.columns.length || grid.clipped || grid.count !== grid.rows.length ||
       grid.rows.some(r => r.length !== grid.columns.length)) {
-    return 'Для проверки нужна таблица со всеми строками и полными значениями.'
+    return 'Тренажёр получил неполный результат. Для проверки нужны все строки и значения целиком.'
   }
   if (!rules?.length) {
     if (!control) return undefined
     if (!control.columns.length || control.clipped || control.count !== control.rows.length ||
         control.rows.some(r => r.length !== control.columns.length)) {
-      return 'Контрольный запрос должен вернуть полную таблицу.'
+      return 'Результат контрольного запроса неполный. Для сравнения нужны все строки и значения целиком.'
     }
     const keys = part.controlKeys?.length ? part.controlKeys : undefined
-    if (keys?.some(k => k >= control.columns.length)) return 'В контрольном результате нет всех столбцов сортировки.'
+    if (keys?.some(k => k >= control.columns.length)) return 'В результате контрольного запроса не хватает столбцов для проверки порядка строк.'
     const {bag, order} = await resultHashes(control.rows, {keys})
     return discrepancy({columns:control.columns.map(c => c.name), count:control.count, bags:[bag],
       keys, orders:order ? [order] : undefined}, grid)
@@ -69,20 +69,20 @@ export async function checkTrial(part: TrialPart, input: number, grid: Grid, con
       const times = grid.rows[0]
       return grid.columns.every(c => c.type === 'timestamp with time zone') &&
         times.every((v,i) => v !== null && (!i || v >= times[i-1]!))
-        ? '' : 'Сверь типы и последовательность трёх моментов времени.'
+        ? '' : 'Проверь типы столбцов и порядок меток времени. В этих столбцах не должно быть NULL.'
     }
     if (part.equal) {
       const keys = part.equal
       if (grid.count !== rule.count || rule.columns.length !== grid.columns.length ||
-          rule.columns.some((name,i) => name !== grid.columns[i].name)) return 'Проверь столбцы и число строк.'
+          rule.columns.some((name,i) => name !== grid.columns[i].name)) return 'Проверь число строк, названия и порядок столбцов.'
       return grid.rows.every(row => keys.every(i => row[i] != null && row[i] === row[keys[0]]))
-        ? '' : 'Значения в сравниваемых столбцах должны совпадать в каждой строке.'
+        ? '' : 'В каждой строке сравниваемые значения должны совпадать. NULL в этих столбцах недопустим.'
     }
     if (grid.columns.length !== rule.columns.length) {
       issue ||= 'Проверь число столбцов в результате.'
       continue
     }
-    if (!('bags' in rule)) throw new Error('В сборке отсутствует критерий проверки.')
+    if (!('bags' in rule)) throw new Error('Для этого набора данных нет критерия проверки. Сверь результат с условием задания.')
     const message = await discrepancy(part.ignoreNames ? {...rule, columns:grid.columns.map(c => c.name)} : rule, grid)
     if (!message) return ''
     if (!issue || grid.count === rule.count) issue = message
@@ -100,7 +100,7 @@ export async function checkTrial(part: TrialPart, input: number, grid: Grid, con
       if (!n) {
         const sample = JSON.stringify(grid.rows[i])
         return issue + ' Проверь строку №' + (i+1) + ' ' + (sample.length > 110 ? sample.slice(0,110)+'…' : sample) +
-          (remaining.has(bag) ? '. Она повторяется чаще, чем должна.' : '. Такой строки нет в контрольном результате.')
+          (remaining.has(bag) ? '. Она встречается чаще, чем в контрольной выборке.' : '. В контрольной выборке такой строки нет.')
       }
       remaining.set(bag,n-1)
     }

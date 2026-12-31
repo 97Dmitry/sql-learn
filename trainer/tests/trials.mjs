@@ -109,7 +109,7 @@ export async function trialFlows() {
     await button(d,'Все три набора').click()
     await d.locator('.trial-list [data-state=mismatch]').nth(2).waitFor({timeout:65000})
     await close(page)
-    await page.locator('.trials-summary').getByText(/осталось 0 из 3/).waitFor()
+    await page.locator('.trials-summary').getByText(/Осталось проверок — 0 из 3\./).waitFor()
     assert.equal(await button(page,'Начать практику').count(),0)
 
     await choose('01','01.01.01',13)
