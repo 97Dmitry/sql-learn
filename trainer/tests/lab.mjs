@@ -103,7 +103,12 @@ await launch(async ({page, start}) => {
   const b = await query("SELECT current_setting('application_name') AS session;", 'course-B')
   await checkSession('B')
   // An in-flight query must not be mistaken for an earlier successful run.
-  await type('SELECT pg_sleep(0.7), 48945 AS marker')
+  const gate = Promise.withResolvers()
+  await page.route('**/api/lab/query', async route => {
+    await gate.promise
+    await route.continue()
+  }, {times:1})
+  await type('SELECT 48945 AS marker')
   await page.keyboard.press('Control+Enter')
   await lab.getByRole('button', {name:'Прервать сеанс'}).waitFor()
   for (const name of ['Сравнить запросы', 'ER-диаграмма']) {
@@ -111,6 +116,7 @@ await launch(async ({page, start}) => {
   }
   await click('Прервать сеанс')
   await decide('Отмена')
+  gate.resolve()
   await lab.locator('.results-table').getByText('48945').waitFor()
   assert.equal(await pid(), b)
   await click('Наблюдатель')
