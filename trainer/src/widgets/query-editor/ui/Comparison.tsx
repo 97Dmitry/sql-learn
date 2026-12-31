@@ -18,9 +18,9 @@ function stale({run, code}: Variant, source: string) {
 
 function comparisonIssue({run, code, index}: Variant, number: number, source: string) {
   if (!run) return `Сначала выполни вариант ${number}.`
-  if (run.answer.error) return `Не удалось выполнить вариант ${number}. Открой вкладку «Результаты», чтобы узнать причину.`
+  if (run.answer.error) return `Не удалось выполнить вариант ${number}. Причину смотри на вкладке «Результаты».`
   if (run.source !== source) return `Результат варианта ${number} получен в другом сеансе. Перед повторным запуском проверь, какие изменения сохранились.`
-  if (run.code !== code) return `Текст варианта ${number} изменился после запуска. Для сравнения выполни его заново.`
+  if (run.code !== code) return `Текст варианта ${number} изменился после запуска. Выполни изменённый запрос ещё раз.`
   if (!run.answer.grids[index]?.columns.length) {
     return run.answer.grids.some(grid => grid.columns.length)
       ? `В варианте ${number} выбери результат команды, которая вернула таблицу.`
@@ -84,7 +84,7 @@ export function Comparison({context, filename, value, apply, run, index, close}:
     compare(false)
   }
   async function execute(side: Side) {
-    if (!session.ready || pending !== undefined) return notify('Дождись, когда база будет готова.')
+    if (!session.ready || pending !== undefined) return notify('Дождись, пока база будет готова.')
     const fragment = inputs[side].current!.selection()
     if (!fragment.sql.trim()) return notify('Введи запрос или выдели его часть.')
     const {code} = variants[side]
@@ -106,7 +106,7 @@ export function Comparison({context, filename, value, apply, run, index, close}:
     const code = variants[side].code
     if (code !== variants[other].code) {
       if (variants[other].code && !await confirm({title: `Заменить вариант ${other + 1}?`,
-        text: `Вместо текущего текста появится копия варианта ${side + 1}.`, accept: 'Заменить'})) return
+        text: `Текст варианта ${side + 1} заменит текст варианта ${other + 1}.`, accept: 'Заменить'})) return
       change(other, {code})
     }
     choose(other)
@@ -123,7 +123,7 @@ export function Comparison({context, filename, value, apply, run, index, close}:
   }
   async function dismiss() {
     if (variants.some(v => v.code !== initial.current && v.code !== value) && !await confirm({title: 'Закрыть сравнение?',
-      text: 'При закрытии окна оба варианта и их результаты исчезнут. Чтобы сохранить запрос, скопируй его или нажми «В редактор».',
+      text: 'При закрытии окна оба варианта и их результаты удалятся. Чтобы сохранить запрос, скопируй его или нажми «В редактор».',
       accept: 'Закрыть сравнение'})) return
     close()
   }
@@ -131,7 +131,7 @@ export function Comparison({context, filename, value, apply, run, index, close}:
     <div className="compare-body">
       <div className="compare-intro">
         <strong>{session.source}</strong>
-        <span>Оба запроса выполняются в одном сеансе. Чтобы перенести текст в {filename}, перед закрытием окна нажми «В редактор».</span>
+        <span>Чтобы перенести выбранный запрос в {filename}, нажми «В редактор».</span>
       </div>
       <div className="switch-variant tabs">
         {sides.map(i => <button key={i} aria-pressed={i === active} onClick={() => choose(i)}>Вариант {i + 1}</button>)}
@@ -162,7 +162,7 @@ export function Comparison({context, filename, value, apply, run, index, close}:
               <p>{v.run.source}{v.run.partial && ` · Начало выделения в строке ${v.run.code.slice(0, v.run.offset).split('\n').length}`}</p>
               <pre>{v.run.sql}</pre>
             </details>}
-            {v.run && v.run.source !== session.source && <span className="compare-expired">Результат из прошлого сеанса. Перед повторным запуском проверь, какие изменения сохранились.</span>}
+            {v.run && v.run.source !== session.source && <span className="compare-expired">Результат получен в предыдущем сеансе. Перед повторным запуском проверь, какие изменения сохранились.</span>}
             <Results status={{phase: pending === i ? 'busy' : 'ready'}} run={v.run} index={v.index}
               stale={!!v.run && v.run.code !== v.code} setIndex={index => change(i, {index})} locate={pos => inputs[i].current?.locate(pos)}/>
           </section>

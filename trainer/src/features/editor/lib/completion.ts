@@ -113,7 +113,7 @@ export function completion({tables, related, signatures, onHelp}: CompletionOpti
   for (const t of tables) {
     const group = schema[t.schema ?? 'academy'] ??= Object.create(null)
     const self: Suggestion = {
-      label: t.name, apply: identifier(t.name), type: 'class', detail: `${t.schema ?? 'academy'} · ${t.columns.length} пол.`,
+      label: t.name, apply: identifier(t.name), type: 'class', detail: `${t.schema ?? 'academy'} · столбцов: ${t.columns.length}`,
       usageKey: academy(t) ? `table:${tableName(t)}` : undefined,
       info: t.columns.map(c => `${c.name}: ${shortType(c.type)}`).join('\n'),
       boost: important.has(tableName(t)) ? 24 : 1,
@@ -157,7 +157,7 @@ export function completion({tables, related, signatures, onHelp}: CompletionOpti
     const forms = functions.get(value)
     const chapter = onHelp && reading.get(value)
     const matching = tables.filter(t => t.name === value)
-    const lines = matching.map(t => `${tableName(t)} · ${t.columns.length} пол.`)
+    const lines = matching.map(t => `${tableName(t)} · столбцов: ${t.columns.length}`)
     if (forms && !lines.length) lines.push(...forms)
     if (!lines.length && !chapter) {
       const used = inQuery(view.state, tables, pos)

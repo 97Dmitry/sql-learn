@@ -28,14 +28,14 @@ function LessonRow({lesson, wins}: {lesson: Lesson; wins: Map<string,string>}) {
   async function remove() {
     if (!unit || busy) return
     if (profile.units?.some(u => u.from === unit.id+'.01')) {
-      notify('У этого урока есть пересдача. Сначала удали связанный урок.')
+      notify('Сначала удали урок для пересдачи этой практики.')
       return
     }
-    if (db.state().phase === 'busy') return notify('Дождись завершения SQL или останови запрос.')
+    if (db.state().phase === 'busy') return notify('Дождись, пока запрос выполнится, или останови его.')
     const archived = unit.from && (profile.practices[unit.from]?.findIndex(a => a.at === unit.attemptAt) ?? -1) >= 5
     if (!await confirm({title: `Удалить урок ${unit.id}?`, danger: true, accept: 'Удалить урок',
-      text: 'Будут удалены материалы и прогресс этого урока. Зачёт, полученный через него, больше не будет учитываться.' +
-        (archived ? ' Будет удалён и архив исходной попытки: она старше пяти последних. Сначала сохрани копию профиля.' :
+      text: 'Ты потеряешь материалы и прогресс по этому уроку. Если это пересдача, зачёт за неё перестанет учитываться.' +
+        (archived ? ' Исходная попытка не входит в число пяти последних и тоже будет удалена. Сначала сохрани копию профиля.' :
           unit.from ? ' Исходная попытка останется в истории.' : '')})) return
     try {
       await store.replace(removeUnit(store.value, unit.id))

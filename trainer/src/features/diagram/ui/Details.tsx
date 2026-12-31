@@ -32,8 +32,8 @@ function Relations({catalog, table, row, open, busy}: {
       <code>{from} {outgoing ? '→' : '←'} {to}</code>
       <span>{fk.name} <strong>{cardinality}</strong></span>
       {!fk.enforced ? <span>NOT ENFORCED · PostgreSQL не проверяет этот внешний ключ.</span> :
-        !fk.validated ? <span>NOT VALID · PostgreSQL ещё не проверил все ранее добавленные строки.</span> :
-        <span>{fk.required ? 'Ссылка на родительскую строку обязательна' : 'Ссылка на родительскую строку необязательна'}</span>}
+        !fk.validated ? <span>NOT VALID · PostgreSQL проверяет новые и изменённые строки. Часть старых строк может нарушать ограничение.</span> :
+        <span>{fk.required ? 'Каждая дочерняя строка должна ссылаться на родительскую' : 'Дочерняя строка может не ссылаться на родительскую'}</span>}
       {missing && <span>{hasNull ? 'Переход недоступен. В ключе есть NULL.' : 'Переход недоступен. Значение ключа показано не полностью.'}</span>}
     </button>
   }
@@ -49,7 +49,7 @@ function Relations({catalog, table, row, open, busy}: {
       {incoming.map(fk => link(fk, false))}
     </section>}
     {!outgoing.length && !incoming.length && <p className="sub">Нет связей с доступными таблицами.</p>}
-    {!row && (outgoing.length + incoming.length > 0) && <p className="er-hint">Стрелка ведёт от дочерней таблицы к родительской. Числа рядом с ключом показывают, сколько связанных строк может быть у каждой строки выбранной таблицы. 0…1 означает «не больше одной», 0…N — «любое число».</p>}
+    {!row && (outgoing.length + incoming.length > 0) && <p className="er-hint">Стрелка указывает на родительскую таблицу. Числа рядом с ключом показывают, сколько связанных строк может быть у одной строки выбранной таблицы. Например, 0…1 означает «не больше одной», а 0…N допускает любое число строк.</p>}
   </>
 }
 

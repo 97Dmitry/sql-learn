@@ -28,7 +28,7 @@ export function CodexSettings() {
     <div className="status-card">
       <span className={cx('dot', ready ? 'ok' : 'waiting')}/>
       <div><b>{status ? labels[status] : 'Подключение к Codex…'}</b>
-        <p className="sub">{busy ? `Идёт проверка ${busy}` : transient ? 'Вход действует до остановки процесса Codex.' : 'Отдельный профиль SQL Learn'}</p>
+        <p className="sub">{busy ? `Идёт проверка ${busy}` : transient ? 'Сеанс действует, пока работает процесс Codex.' : 'Отдельный профиль SQL Learn'}</p>
       </div>
       <IconButton className={cx('push', !!loading && 'spin')} icon={RefreshCw} label="Обновить список моделей" disabled={!idle} onClick={() => reviews.refresh()}/>
     </div>
@@ -36,7 +36,7 @@ export function CodexSettings() {
     {status === 'missing' && <p>Установи <a href="https://developers.openai.com/codex/cli/" target="_blank" rel="noreferrer">Codex CLI</a>, затем перезапусти SQL Learn. Можно указать путь параметром <code>-codex</code>.</p>}
     {status === 'unavailable' && !authError && <p>Проверь версию Codex CLI и доступ к сети. Попробуй обновить список моделей.</p>}
     {login ? <div className="device-code">
-      <p>Открой страницу входа, авторизуйся в ChatGPT и введи код. Доступ по коду устройства включается в настройках безопасности ChatGPT.</p>
+      <p>Открой страницу входа, войди в ChatGPT и введи код. Если вход по коду устройства отключён, включи его в настройках безопасности ChatGPT.</p>
       <div className="inline"><code>{login.userCode}</code><CopyButton text={login.userCode} label="Копировать код входа"/></div>
       <p className="sub">Не передавай этот код другим. После подтверждения окно обновится автоматически.</p>
       <div className="inline wrap">
@@ -46,7 +46,7 @@ export function CodexSettings() {
     </div> : status === 'login' ? <button className="btn primary" disabled={!idle} onClick={() => reviews.refresh('login')}>
       {loading ? <LoaderCircle className="spin" size={16}/> : <LogIn size={16}/>}Войти по коду устройства
     </button> : ready && <button className="link" disabled={!idle} onClick={async () => {
-      if (await confirm({title: 'Выйти из Codex?', text: 'Выйдет только профиль SQL Learn. Прогресс и решения сохранятся.', accept: 'Выйти'})) void reviews.refresh('logout')
+      if (await confirm({title: 'Выйти из Codex?', text: 'Сеанс Codex завершится только в SQL Learn. Прогресс и решения сохранятся.', accept: 'Выйти'})) void reviews.refresh('logout')
     }}><LogOut size={15}/>Выйти из аккаунта</button>}
     <hr/>
     <h3>Модель проверки</h3>
@@ -67,10 +67,10 @@ export function CodexSettings() {
         </select>
       </label>
       {valid && <div className="model-description">{levels.find(l => l.reasoningEffort === effort)?.description}</div>}
-      {!valid && <p className="warn-text">Выбранная комбинация недоступна. <button className="link" onClick={() => set('', '')}>Использовать настройки Codex</button></p>}
-    </> : <p className="sub">{loading ? 'Получаем каталог…' : 'Список моделей и уровней effort запрашивается у Codex CLI. После входа обнови список.'}</p>}
-    <p className="sub">Модель и effort сохраняются с профилем. Более глубокий разбор может занять больше времени и лимита. Доступность зависит от аккаунта.</p>
+      {!valid && <p className="warn-text">Эти настройки недоступны. <button className="link" onClick={() => set('', '')}>Использовать настройки Codex</button></p>}
+    </> : <p className="sub">{loading ? 'Загружаем список моделей…' : 'После входа обнови список моделей. Codex CLI сообщит, какие настройки доступны для каждой модели.'}</p>}
+    <p className="sub">Тренажёр сохранит модель и глубину рассуждения в профиле. Доступные варианты зависят от аккаунта. Чем подробнее разбор, тем дольше может идти проверка и тем быстрее расходуется лимит аккаунта.</p>
     <hr/>
-    <p>Проверка запускается после подтверждения. В Codex уходят текст ответа, задание, критерии и схема учебной БД. Вывод SQL прикладывается по желанию. При создании урока передаётся тема, при пересдаче — условия и отзыв. Для отправки прошлых решений на пересдачу нужно отдельное согласие. Для каждого запроса создаётся временный диалог.</p>
+    <p>После подтверждения тренажёр отправит в Codex ответ, условия, материалы урока, критерии проверки и схему учебной базы. К ответу можно приложить фрагмент результата. Для нового урока укажи тему. Для пересдачи Codex получит условия и отзыв, а прошлые решения только с твоего согласия. Каждый запрос открывает отдельный временный диалог.</p>
   </div>
 }

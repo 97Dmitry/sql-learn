@@ -10,7 +10,7 @@ import (
 func TestRetakeHistoryMustMatchOriginal(t *testing.T) {
 	const id = "01.01.01"
 	c, p := testkit.Catalog(t), NewProgress()
-	r := course.Verdict{Feedback: "Нужно уточнение", Next: "Объясните границу", Blockers: []string{"Граница"}, Scores: []int{40, 18, 10, 8, 9},
+	r := course.Verdict{Feedback: "Нужно уточнение", Next: "Объясни границу", Blockers: []string{"Граница"}, Scores: []int{40, 18, 10, 8, 9},
 		Items: []course.ReviewItem{{ID: id + ".01", Status: "ok", Note: "Да"}, {ID: id + ".02", Status: "revise", Note: "Нет"}}}
 	for i := int64(6); i > 0; i-- {
 		p.Practices[id] = append(p.Practices[id], Assessment{At: i, Review: r,

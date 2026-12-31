@@ -75,15 +75,15 @@ export function useLab(id: string, selection: () => Fragment) {
     if (busy.current || waiting) return
     let proof = ''
     if (action === 'stop') {
-      if (!await confirm({title:'Остановить PostgreSQL?', text:'Завершатся все подключения к этой лаборатории, включая psql. Незавершённые транзакции откатятся. Зафиксированные изменения и текст в редакторах сохранятся.', accept:'Остановить сервер'})) return
+      if (!await confirm({title:'Остановить PostgreSQL?', text:'Сервер закроет все соединения с лабораторией, в том числе через psql, и откатит незавершённые транзакции. Зафиксированные изменения и текст в редакторах сохранятся.', accept:'Остановить сервер'})) return
       proof = state?.name || ''
     }
     if (action === 'reset') {
-      if (!await confirm({title:'Вернуть базу в исходное состояние?', text:`SQL Learn подготовит и проверит новый PostgreSQL 18. Затем закроет все сеансы и удалит том ${state?.volume} вместе со всеми данными, ролями и таблицами. Отменить это действие нельзя. Ответы и прогресс сохранятся.`, accept:'Удалить данные и пересоздать', danger:true})) return
+      if (!await confirm({title:'Вернуть базу в исходное состояние?', text:`SQL Learn создаст и проверит новый экземпляр PostgreSQL 18. Затем закроет все сеансы и удалит том ${state?.volume} вместе со всеми данными, ролями и таблицами. Отменить это действие нельзя. Ответы и прогресс сохранятся.`, accept:'Удалить данные и пересоздать', danger:true})) return
       proof = state?.volume || ''
     }
     if (action === 'cleanup') {
-      if (!await confirm({title:'Удалить неиспользуемый том?', text:`После прерванной операции осталась отдельная копия sql-learn-${state?.pending}-data. Все её данные будут удалены. Текущая база сохранится.`, accept:'Удалить копию', danger:true})) return
+      if (!await confirm({title:'Удалить неиспользуемый том?', text:`После прерванной операции осталась копия базы в томе sql-learn-${state?.pending}-data. Тренажёр удалит том со всеми данными. Текущая база сохранится.`, accept:'Удалить копию', danger:true})) return
       proof = state?.pending || ''
     }
     busy.current = true
@@ -130,7 +130,7 @@ export function useLab(id: string, selection: () => Fragment) {
       patch(slot, {pending:undefined, transaction, pid, session})
       return {...result, source:source(pid)}
     } catch (e) {
-      const error = request.signal.aborted ? 'Соединение прервано. Команда могла успеть выполниться. Сверь данные перед повтором.' : message(e)
+      const error = request.signal.aborted ? 'Связь с сервером прервалась. Команда могла выполниться. Проверь данные перед повторным запуском.' : message(e)
       patch(slot, {...detached, run:undefined, error})
       if (current.session) void disconnect([current.session]).catch(() => {})
       throw new Error(error)
@@ -153,7 +153,7 @@ export function useLab(id: string, selection: () => Fragment) {
   }
   async function detach() {
     if (!active.session || active.pending) return
-    if (active.transaction !== 'I' && !await confirm({title:'Завершить сеанс?', text:'Незавершённая транзакция откатится. Текст редактора сохранится.', accept:'Закрыть сеанс'})) return
+    if (active.transaction !== 'I' && !await confirm({title:'Завершить сеанс?', text:'PostgreSQL откатит незавершённую транзакцию. Текст останется в редакторе.', accept:'Закрыть сеанс'})) return
     try {
       await disconnect([active.session])
       patch(slot, {...detached, run:undefined, error:undefined})
@@ -164,18 +164,18 @@ export function useLab(id: string, selection: () => Fragment) {
     const unsaved = slots.some(k => tabs[k].code && tabs[k].code !== tabs[k].saved)
     const open = slots.some(k => tabs[k].transaction && tabs[k].transaction !== 'I')
     if ((unsaved || open) && !await confirm({title:'Закрыть лабораторию?', text:
-      `${unsaved ? 'Несохранённый текст сеансов исчезнет. ' : ''}${open ? 'Незавершённые транзакции откатятся. ' : ''}Контейнер продолжит работу, если он запущен.`, accept:'Закрыть лабораторию'})) return
+      `${unsaved ? 'Ты потеряешь несохранённый текст в редакторах лаборатории. ' : ''}${open ? 'PostgreSQL откатит незавершённые транзакции. ' : ''}Если контейнер запущен, он продолжит работу.`, accept:'Закрыть лабораторию'})) return
     panel(null)
   }
   async function fromTask() {
     const code = store.get(id).code
-    if (!code) return notify('В редакторе задания пока пусто.')
-    if (active.code && active.code !== code && !await confirm({title:'Заменить текст сеанса?', text:'Текущий текст этого сеанса будет заменён черновиком из задания. SQL не запустится.', accept:'Загрузить черновик'})) return
+    if (!code) return notify('Редактор задания пуст.')
+    if (active.code && active.code !== code && !await confirm({title:'Загрузить черновик задания?', text:'Черновик заменит текст в редакторе этого сеанса. Тренажёр не выполнит команды.', accept:'Загрузить черновик'})) return
     patch(slot, {code, saved:code})
   }
   async function save() {
     if (!active.code.trim() || admin) return notify('Скопируй нужный текст вручную. Административные команды не сохраняются в ответах автоматически.')
-    if (!await confirm({title:'Записать в ответ задания?', text:`Весь текст «${labels[slot]}» станет текущим черновиком ${id === 'warmup' ? 'разминки' : id}. Предыдущий текст останется в истории. Проверь, что здесь нет паролей и других секретов.`, accept:'Сохранить в задание'})) return
+    if (!await confirm({title:'Обновить черновик задания?', text:`Текст с вкладки «${labels[slot]}» заменит черновик ${id === 'warmup' ? 'разминки' : 'задания ' + id}. Предыдущий текст останется в истории. Убедись, что в новом тексте нет паролей и других секретов.`, accept:'Сохранить в задание'})) return
     const previous = store.get(id).code
     if (previous !== active.code) {
       if (previous) store.record(id, {kind:'save', code:previous, summary:'Перед переносом из Docker'})

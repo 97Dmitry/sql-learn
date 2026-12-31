@@ -37,7 +37,7 @@ func (api API) generateLesson(w http.ResponseWriter, r *http.Request) {
 func (api API) review(w http.ResponseWriter, r *http.Request) {
 	var sub tutor.Submission
 	if strictjson.Decode(http.MaxBytesReader(w, r.Body, 512<<10), &sub) != nil {
-		problem(w, 400, "Проверьте формат и размер сдачи.")
+		problem(w, 400, "Проверь формат и размер работы.")
 		return
 	}
 
@@ -71,9 +71,9 @@ func reviewError(err error) (int, string) {
 	case profile.ErrConflict:
 		return http.StatusConflict, staleMaterial
 	case course.ErrAnswers:
-		return 400, "Укажите решение для каждого выбранного задания."
+		return 400, "Введи решение для каждого выбранного задания."
 	case course.ErrSubmissionSize:
-		return 413, "Сдача слишком велика: до 64 КиБ на ответ и 180 КиБ на практику."
+		return 413, "Сократи текст. На один ответ отводится до 64 КиБ, на всю практику до 180 КиБ."
 	case codex.ErrLogin, codex.ErrHome:
 		return 503, err.Error()
 	case codex.ErrBusy:
@@ -83,7 +83,7 @@ func reviewError(err error) (int, string) {
 	case tutor.ErrReviewResult, tutor.ErrLessonResult, codex.ErrLoginAction, codex.ErrUnknown:
 		return 502, err.Error()
 	case context.DeadlineExceeded, context.Canceled:
-		return 504, "Проверка отменена или превысила пять минут."
+		return 504, "Запрос отменён или не завершился за пять минут."
 	default:
 		return 502, codex.ErrUnavailable.Error()
 	}

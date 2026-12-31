@@ -103,7 +103,7 @@ export function Editor(props: Props) {
           selection: {anchor: offset}, scrollIntoView: true})
         view.focus()
       } catch {
-        current.current.onNotice('Форматтер не распознал этот фрагмент. Исходный текст сохранён.')
+        current.current.onNotice('Не удалось отформатировать этот фрагмент. Текст не изменился.')
       }
     },
   }), [])
@@ -121,7 +121,7 @@ export function Editor(props: Props) {
           placeholder('Напиши запрос…   Ctrl + Пробел — подсказки'),
           EditorState.changeFilter.of(tr => {
             if (tr.newDoc.length <= 16000 || bytes(tr.newDoc.toString()) <= 65536) return true
-            queueMicrotask(() => current.current.onNotice('Ответ превышает 64 КиБ. Вставь фрагмент поменьше.'))
+            queueMicrotask(() => current.current.onNotice('Ответ превышает 64 КиБ. Вставь более короткий фрагмент.'))
             return false
           }),
           EditorView.updateListener.of(update => {

@@ -57,7 +57,7 @@ export function ProgressPage() {
           <div><b>{n}</b> / {total}</div><Meter done={n} total={total}/>
         </div>)}
       </div>
-      <p className="sub">Разминка не входит в счётчик заданий. Зачёты учитываются для текущих версий ответов. Успешная пересдача закрывает исходную практику один раз и сохраняет прежнюю оценку.</p>
+      <p className="sub">Тренажёр считает задания без разминки и учитывает зачёты за текущие версии ответов. После успешной пересдачи практика засчитывается один раз. Прежняя оценка остаётся в истории.</p>
       <NextStep profile={profile} wins={wins}/>
       <section className="panel activity">
         <select className="progress-filter" aria-label="Показать задания и оценки" value={tab}
@@ -77,7 +77,7 @@ export function ProgressPage() {
               <b>{passed(a.review) ? 'Зачёт' : 'Доработать'} · {score(a.review)} / 100</b></div>
             <ChevronRight size={17}/>
           </button>
-        }) : <Empty icon={GraduationCap} title="Оценок ещё нет">Отправь полную практику на разбор во вкладке «Проверка».</Empty> :
+        }) : <Empty icon={GraduationCap} title="Оценок ещё нет">На вкладке «Проверка» отправь на разбор все ответы по практике.</Empty> :
           items.length ? items.slice(0, limit).map(item => <Resume key={item.task.id} item={item}/>) :
             <Empty icon={tab === 'saved' ? Bookmark : History} title={tab === 'saved' ? 'Нет закладок' : 'Здесь пока пусто'}>
               <button className="link" onClick={() => select(profile.current)}>Вернуться в тренажёр<ArrowRight size={15}/></button>

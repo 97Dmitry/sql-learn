@@ -83,7 +83,7 @@ async function execute(db: PGlite, {sql, sandbox}: Request): Promise<Answer> {
 
 async function start(input = 0, events = false) {
   const [db, init] = await Promise.all([PGlite.create(), fetch('/bundle/init.sql')])
-  if (!init.ok) throw new Error('В сборке отсутствует набор academy.')
+  if (!init.ok) throw new Error('В сборке нет данных для схемы academy.')
   // The database dies with this worker. No persistent filesystem, connection
   // string or credentials of a host installation are accepted.
   await db.exec('CREATE ROLE sql_admin NOLOGIN SUPERUSER; SET ROLE sql_admin;')
@@ -110,7 +110,7 @@ async function start(input = 0, events = false) {
            AND has_schema_privilege('sandbox','CREATE')
            AND EXISTS(SELECT 1 FROM academy.products) AS valid`)
   const {version, locale, valid} = check.rows[0]
-  if (!valid || !version.startsWith('18.')) throw new Error('Версия PostgreSQL или права sql_student не соответствуют курсу.')
+  if (!valid || !version.startsWith('18.')) throw new Error('Проверь версию PostgreSQL и права роли sql_student. Они должны соответствовать требованиям курса.')
   const catalog = await db.query<{id: number; name: string}>('SELECT oid::int AS id, format_type(oid,NULL) AS name FROM pg_type')
   // PGlite merges parser maps by enumerating their own properties.
   for (const row of catalog.rows) {

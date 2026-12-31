@@ -10,7 +10,7 @@ import (
 func (api API) save(w http.ResponseWriter, r *http.Request) {
 	var d profile.Patch
 	if strictjson.Decode(http.MaxBytesReader(w, r.Body, profile.SizeLimit+1024), &d) != nil {
-		problem(w, 400, "Неверный формат сохранения или превышен предел 48 МиБ.")
+		problem(w, 400, "Проверь формат и размер профиля. Предел составляет 48 МиБ.")
 		return
 	}
 	saved, err := api.Store.Save(d)
@@ -24,12 +24,12 @@ func (api API) save(w http.ResponseWriter, r *http.Request) {
 			reply(w, 200, map[string]uint64{"revision": saved.Revision})
 		}
 	case profile.ErrConflict:
-		problem(w, 409, "Другая вкладка уже сохранила изменения. Скачайте свою копию и обновите страницу.")
+		problem(w, 409, "Профиль изменился в другой вкладке. Скачай копию своих изменений и обнови страницу.")
 	case profile.ErrInvalid:
 		problem(w, 422, "Профиль несовместим с этой версией курса.")
 	case profile.ErrFull:
-		problem(w, 413, "Профиль больше 48 МиБ. Выгрузите копию и очистите старые версии.")
+		problem(w, 413, "Размер профиля превышает 48 МиБ. Скачай копию и удали старые версии.")
 	default:
-		problem(w, 500, "Не удалось записать профиль. Проверьте свободное место и права на каталог.")
+		problem(w, 500, "Не удалось сохранить профиль. Проверь свободное место на диске и права на запись в каталог.")
 	}
 }

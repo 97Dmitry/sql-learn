@@ -136,7 +136,7 @@ function Browser({catalog, sql, related, editor, busy, refresh, read}: Pick<Prop
           {value === 'all' ? name : value === 'task' ? 'Задание' : 'Текущий SQL'}
         </button>)}
       </div>
-      <Filter query={query} set={reset} hint="Поиск по схеме" aria-label="Поиск по имени таблицы или столбца"/>
+      <Filter query={query} set={reset} hint="Таблица или столбец" aria-label="Поиск по имени таблицы или столбца"/>
       {editor && <button className="bare er-edit" aria-expanded={editing} onClick={() => edit(!editing)}
         aria-label={editing ? 'Скрыть SQL' : 'Редактировать SQL'}>
         <FileCode2 size={16}/><span>{editing ? 'Скрыть' : 'Редактировать'}</span> SQL
@@ -145,7 +145,7 @@ function Browser({catalog, sql, related, editor, busy, refresh, read}: Pick<Prop
     </div>
     {editing && <div className="code-area er-editor">{editor}</div>}
     {!selected ? <Empty icon={Database} title={!catalog.tables.length ? 'Нет доступных таблиц' :
-      query ? 'Нет совпадений' : scope === 'sql' ? 'В запросе не удалось найти доступные таблицы' : 'Для задания не найдены доступные таблицы'}>
+      query ? 'Нет совпадений' : scope === 'sql' ? 'В запросе не найдены доступные таблицы' : 'Для этого задания нет доступных таблиц'}>
       <button className="link" onClick={() => {setScope('all'); reset('')}}>Показать всю схему</button>
     </Empty> :
       <div className="er-body">
@@ -194,7 +194,7 @@ export function Diagram({execute, source, cancel, onClose, ...props}: Props) {
     </div>
     {catalog ? <Browser {...props} catalog={catalog} busy={busy} refresh={refresh}
       read={async (table, filter, offset) => (await request(run => preview(run, table, filter, offset), source))?.value}/> :
-      !busy && <Empty icon={Database} title={loaded ? 'Схема относится к предыдущему сеансу' : 'Не удалось загрузить схему'}>
+      !busy && <Empty icon={Database} title={loaded ? 'Сеанс изменился. Загрузи схему заново' : 'Не удалось загрузить схему'}>
         <button className="link" onClick={refresh}>{loaded ? 'Обновить схему' : 'Повторить'}</button>
       </Empty>}
   </Dialog>, document.body)

@@ -57,7 +57,7 @@ export function useQuery(task: Task, phase: DatabaseStatus['phase'], view: Query
       panel('database')
       return notify('Для локальной сверки переключись в режим чтения.')
     }
-    if (db.state().phase !== 'ready') return notify('Дождись готовности PostgreSQL.')
+    if (db.state().phase !== 'ready') return notify('Дождись, пока PostgreSQL будет готов к работе.')
     const original = store.get(id).code
     const fragment = check ? {sql: original, offset: 0, partial: false} : view.selection()
     if (!fragment.sql.trim()) return notify('Сначала введи запрос.')
@@ -83,7 +83,7 @@ export function useQuery(task: Task, phase: DatabaseStatus['phase'], view: Query
       if (!active.current) return
       const same = store.get(id).code === original
       const summary = issue || (warm || rule?.keys ? 'Столбцы, значения и порядок строк соответствуют условию.' :
-        'Столбцы и состав строк совпали. Порядок не сравнивался.')
+        'Столбцы и строки совпали. В этом задании порядок строк не проверяется.')
       setRun(current => current?.answer === answer ? {...current, comparison: {ok: !issue, summary}} : current)
       store.record(id, {kind: issue ? 'mismatch' : 'match', code: original, summary}, warm && same ? {done: !issue} : {})
       if (store.value.current === id && same) view.checked()

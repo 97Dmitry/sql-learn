@@ -41,7 +41,7 @@ async function start() {
     )
   } catch (e) {
     root.render(<main className="boot"><img src="/logo.svg" alt=""/><h1>Не удалось открыть тренажёр</h1>
-      <p role="alert">{message(e)}</p><p>Проверь, что сервер SQL Learn работает. Открой ссылку из текущего окна сервера.</p>
+      <p role="alert">{message(e)}</p><p>Проверь, запущен ли SQL Learn. Открой ссылку из окна работающего сервера.</p>
       <button className="btn primary" onClick={start}>Повторить</button></main>)
   }
 }

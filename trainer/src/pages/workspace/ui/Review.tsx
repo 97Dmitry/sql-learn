@@ -53,7 +53,7 @@ function WarmupReview({item, check}: {item: Exercise; check: () => void}) {
       {ok ? <CheckCircle2 size={19}/> : attempt ? <CircleAlert size={19}/> : <CheckCheck size={19}/>}
       {ok ? 'Все пять строк совпали' : attempt ? 'Проверь решение' : 'Локальная проверка'}
     </h3>
-    <p>{attempt?.summary || 'Сравним столбцы, значения и порядок строк с контрольной выборкой.'}</p>
+    <p>{attempt?.summary || 'Тренажёр сверит столбцы, значения и порядок строк с контрольной выборкой.'}</p>
     <p className="sub">За разминку баллы не начисляются.</p>
     {ok ? <button className="btn primary" onClick={() => select(item.practice.tasks[0].id)}>Начать практику<ArrowRight size={16}/></button> :
       <button className="btn soft" onClick={check}>Проверить ещё раз</button>}
@@ -75,7 +75,7 @@ function LocalReview({code, check, result}: {code: string; check: () => void; re
           <CheckCheck size={15}/>Выполнить и сверить</button>}
     </div>
     {result && <p role="status">{result.summary}</p>}
-    <p className="sub">Выполняется весь текст редактора. Тренажёр сравнивает результат на учебных данных, не отправляя запрос в Codex. За совпадение баллы не начисляются.</p>
+    <p className="sub">Тренажёр выполнит весь запрос из редактора и сверит результат на учебных данных. Тренажёр не отправит запрос в Codex. За совпадение баллы не начисляются.</p>
   </div>
 }
 
@@ -101,7 +101,7 @@ function OutputCheck({parts, run, project}: {
       const issue = await discrepancy(part, grid)
       setResult({run, label: part.label, issue})
     } catch {
-      notify('В этом браузере недоступна локальная сверка.')
+      notify('Этот браузер не поддерживает локальную сверку.')
     }
   }
   return <div className="local-check">
@@ -181,11 +181,11 @@ export function ReviewPane({item, run, selection, check, attemptAt, resetAttempt
     const output = !full && share ? sample : ''
     if (!await confirm({
       title: full ? 'Отправить практику в Codex?' : 'Отправить решение в Codex?',
-      text: `${selected.label}. В Codex уйдут ${full ? `ответы на ${taskText(target.length)}` : 'текст ответа'}${output ? ' и фрагмент результата' : ''}, условия практики, материалы урока, учебная схема и критерии проверки. Удали секреты и личные данные. Используются сеть и лимиты твоего аккаунта.`, accept: 'Отправить',
+      text: `${selected.label}. Тренажёр отправит в Codex ${full ? `ответы на ${taskText(target.length)}` : 'текст ответа'}${output ? ' и фрагмент результата' : ''}, условия практики, материалы урока, учебная схема и критерии проверки. Удали секреты и личные данные. Для проверки нужен интернет. Запрос расходует лимит твоего аккаунта.`, accept: 'Отправить',
     })) return
     if (chosen) resetAttempt()
     const ok = await reviews.check(id, answers, output, selected.model.model, selected.effort)
-    notify(ok ? 'Разбор Codex готов. Он доступен во вкладке «Проверка».' : reviews.state().error || 'Проверка отменена.')
+    notify(ok ? 'Открой разбор Codex на вкладке «Проверка».' : reviews.state().error || 'Проверка отменена.')
   }
   return <div className="review-box">
     {busy && <div className="inline working"><LoaderCircle size={16} className="spin"/>
@@ -212,7 +212,7 @@ export function ReviewPane({item, run, selection, check, attemptAt, resetAttempt
         {work.done ? <><CheckCircle2 size={16}/>Снять отметку</> : <><Circle size={16}/>Отметить выполненным</>}
       </button>
     </div>
-    <p className="sub">Отметка учитывается в личном прогрессе. Для разбора логики и ошибок отправь ответ в Codex. Он читает текст без выполнения SQL.</p>
+    <p className="sub">Отметка о выполнении влияет только на личный прогресс. Для разбора решения отправь ответ в Codex. Он проверит текст без запуска SQL.</p>
     <TutorAccess/>
     {sample && <><label className="choice"><input type="checkbox" checked={share} onChange={e => setShare(e.target.checked)}/>Приложить фрагмент результата</label>
       {share && <pre className="sample">{sample}</pre>}</>}
@@ -222,7 +222,7 @@ export function ReviewPane({item, run, selection, check, attemptAt, resetAttempt
     <hr/>
     <div className="inline section-head"><h3>Практика {practice.id}</h3>
       <button className="link push" onClick={() => read(practice.path)}>Критерии</button></div>
-    <p className="sub">Заполнено {practice.tasks.length - missing.length} из {practice.tasks.length}. Оценка выставляется за всю практику. Для зачёта нужны 70 баллов и больше, без блокирующих ошибок и непроверенных требований.</p>
+    <p className="sub">Ответов: {practice.tasks.length - missing.length} из {practice.tasks.length}. Codex оценивает практику целиком. Для зачёта нужно не менее 70 баллов. Если есть блокирующая ошибка или не удалось проверить обязательное требование, практика не засчитывается.</p>
     <div className="inline wrap">
       <button className="btn soft" disabled={!!missing.length || !enabled} onClick={() => send(true)}>
         <CloudUpload size={16}/>Отправить практику

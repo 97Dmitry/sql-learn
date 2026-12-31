@@ -150,7 +150,7 @@ try {
     assert.deepEqual((await preview(execute, reverse.table, reverse)).rows, [use])
   }
   await assert.rejects(preview(execute, {...orders, schema: 'pg_catalog'}))
-  await assert.rejects(loadCatalog(async () => ({grids: [{clipped: true}]})), /не полностью/)
+  await assert.rejects(loadCatalog(async () => ({grids: [{clipped: true}]})), /Тренажёр получил только часть схемы/)
 
   const used = (sql, ...ids) => assert.deepEqual(sqlTables(sql, catalog.tables), new Set(ids), sql)
   used('select products.* from orders AS products JOIN academy.users u on u.user_id = products.value',

@@ -48,7 +48,7 @@ export function ExercisePanel({item, tab, setTab, target, tables, insert, openDi
             onClick={() => store.update(task.id, {star: !work.star})} className="star" size={21}/>
         </div>
         <h1 tabIndex={-1}>{!warm && <span className="sr-only">Задание {task.id}. </span>}{warm ? 'Выборка товаров' : block}</h1>
-        {!!task.targets?.length && <p className="sub">Повторение по заданиям: {task.targets.join(', ')}</p>}
+        {!!task.targets?.length && <p className="sub">Повтори материал заданий {task.targets.join(', ')}</p>}
         {practice.blockIntros?.[task.block] && <Prose text={practice.blockIntros[task.block]} path={practice.path}/>}
         <Prose text={task.text} path={practice.path} className="statement"/>
         {!warm && <div className="requirements">
@@ -63,15 +63,15 @@ export function ExercisePanel({item, tab, setTab, target, tables, insert, openDi
         </>}
         {practical && <div className="lab-note">
           <FlaskConical size={18}/><div><strong>Лабораторная работа</strong>
-            <p>В браузере доступен один сеанс. Для записи включи временную песочницу. Несколько сеансов и административные действия требуют отдельного стенда.</p>
+            <p>В PGlite доступен один сеанс. Чтобы менять данные, включи песочницу. Для работы в нескольких сеансах или с правами администратора нужен отдельный стенд PostgreSQL.</p>
             <button className="link" onClick={() => panel('database')}>Выбрать режим</button>
             <button className="link" onClick={() => read('course/labs/README.md')}>Инструкция</button>
           </div>
         </div>}
         <details className="hint">
           <summary><Lightbulb size={18}/>Подсказка<ChevronDown size={16}/></summary>
-          <p>{warm ? 'После WHERE записано условие отбора. Проверь его на трёх ценах: 59, 60 и 61.' :
-            lesson.hint ?? 'Составь небольшой пример, для которого можешь получить ответ вручную. Сравни его с результатом запроса.'}</p>
+          <p>{warm ? 'Проверь, какие товары пройдут отбор при ценах 59, 60 и 61.' :
+            lesson.hint ?? 'Подбери несколько строк и определи результат вручную. Сравни его с тем, что вернул запрос.'}</p>
           <button className="link" onClick={() => setTab('theory')}>Материалы урока <ArrowRight size={14}/></button>
         </details>
       </>}

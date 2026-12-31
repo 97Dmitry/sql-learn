@@ -19,7 +19,7 @@ function Preview({unit}: {unit: Unit}) {
     <ul>{l.focus.map((f,i) => <li key={i}>{f}</li>)}</ul>
     {l.sections.map((s,i) => <section key={i}>
       <h3>{i+1}. {s.title}</h3><p>{s.body}</p><pre>{s.sql}</pre>
-      <p><b>Прогноз:</b> {s.expected}</p><p><b>Граничный случай:</b> {s.pitfall}</p>
+      <p><b>Ожидаемый результат:</b> {s.expected}</p><p><b>Граничный случай:</b> {s.pitfall}</p>
     </section>)}
     <h3>Самопроверка</h3><ol>{l.questions.map((t,i) => <li key={i}>{t}</li>)}</ol>
     <div className="inline wrap">{l.reading.map(key =>
@@ -61,14 +61,14 @@ export function Author({origin, close, added}: Props) {
     try {await run()}
     catch (e) {
       setError(e instanceof DOMException && e.name === 'AbortError' ?
-        'Создание остановлено. Профиль не изменён. Codex мог учесть уже отправленный запрос.' : message(e))
+        'Создание урока отменено. Профиль не изменился. Отправленный запрос мог израсходовать часть лимита Codex.' : message(e))
     } finally {setWait(false)}
   }
   async function generate() {
     if (!enabled || !selected.model) return
-    const data = origin ? `условия практики ${origin.from}, материалы урока, отзыв о выбранной сдаче и номера заданий для повторения${share ? ', а также ответы этой попытки' : ''}` : 'указанную тему'
+    const data = origin ? `условия практики ${origin.from}, материалы урока, разбор выбранной попытки и номера заданий для повторения${share ? ', а также ответы этой попытки' : ''}` : 'указанную тему'
     if (!await confirm({title: 'Отправить запрос в Codex?', accept: 'Отправить',
-      text: `${selected.label}. Отправим ${data}, учебную схему и правила составления урока. Используются сеть и лимиты твоего аккаунта. Проверь, что в материалах нет личных данных и секретов.`})) return
+      text: `${selected.label}. Тренажёр отправит в Codex ${data}, схему учебной базы и правила составления урока. Для этого нужен интернет. Запрос расходует лимит твоего аккаунта. Удали из материалов личные данные и секреты.`})) return
     const model = selected.model.model
     await action(async () => preview(await reviews.generate({
       kind: origin ? 'retake' : 'lesson', ...origin, topic: topic.trim(), share, model, effort: selected.effort,
@@ -76,7 +76,7 @@ export function Author({origin, close, added}: Props) {
   }
   async function add() {
     if (!unit || busy) return
-    if (db.state().phase === 'busy') return setError('Дождись завершения SQL или останови запрос.')
+    if (db.state().phase === 'busy') return setError('Дождись, пока запрос выполнится, или останови его.')
     await action(async () => {
       const p = store.value
       await store.replace({...p, units: [...p.units ?? [], unit]})
@@ -87,11 +87,11 @@ export function Author({origin, close, added}: Props) {
   const title = unit ? 'Предпросмотр урока' : origin ? 'Персональная пересдача' : 'Новый урок'
   return <Dialog title={title} prefix={<BookPlus size={20}/>} className="author" onClose={() => {
     if (!unit) close()
-    else void confirm({title: 'Закрыть без добавления?', text: 'Предпросмотр будет потерян. Другие уроки сохранятся.', accept: 'Закрыть'}).then(ok => {if (ok) close()})
+    else void confirm({title: 'Закрыть без добавления?', text: 'Этот урок не сохранится. Остальные уроки останутся в курсе.', accept: 'Закрыть'}).then(ok => {if (ok) close()})
   }} busy={wait}>
     <div className="author-body scroll" key={unit?.id ?? 'form'}>
       {unit ? <>
-        <p className="sub">Структура проверена. Проверь смысл заданий и прогнозы: SQL из этого урока автоматически не выполнялся.</p>
+        <p className="sub">Тренажёр проверил структуру урока без запуска SQL. Прочитай условия заданий и проверь, верно ли описаны результаты примеров.</p>
         <Preview unit={unit}/>
       </> : <>
         {origin && attempt ? <>
@@ -99,7 +99,7 @@ export function Author({origin, close, added}: Props) {
           <h3>Повторение по результатам проверки</h3>
           <p>{attempt.review.feedback}</p>
           {attempt.review.blockers.map((b,i) => <p key={i} className="warn-text">{b}</p>)}
-          <p>Codex получит условия, отзыв и номера проблемных заданий. В новом уроке будут объяснения и другая практика. Исходная оценка и решения сохранятся.</p>
+          <p>Codex получит условия, отзыв и номера заданий для повторения. В новый урок войдут объяснения и другие упражнения. Исходная оценка и решения сохранятся.</p>
           <label className="choice"><input type="checkbox" checked={share} disabled={wait} onChange={e => setShare(e.target.checked)}/>
             Передать также мои ответы из этой попытки</label>
         </> : <label>Что хочешь изучить или повторить?
@@ -109,10 +109,10 @@ export function Author({origin, close, added}: Props) {
           <span className={bytes(topic) > 2000 ? 'danger-text' : 'sub'}>{bytes(topic)} / 2000 байт</span>
         </label>}
         <TutorAccess/>
-        <p className="sub">Сначала появится предпросмотр с теорией, примерами, источниками и 12–20 заданиями. Ты решаешь, добавлять ли его в свой курс.</p>
+        <p className="sub">Перед добавлением в курс ты сможешь просмотреть урок. В нём будут объяснения, примеры, источники и 12–20 заданий.</p>
         {!origin && <section className="lesson-import">
           <h3>Урок из файла</h3>
-          <p className="sub">Скачай формат с описанием базы и передай его Codex вместе с темой. Открой полученный JSON урока (до 192 КиБ). Для импорта вход в Codex не нужен.</p>
+          <p className="sub">Скачай описание формата урока и учебной базы. Передай файл и тему урока в Codex. Полученный урок открой в формате JSON (до 192 КиБ). Для импорта вход в Codex не нужен.</p>
           <div className="inline wrap">
             <button className="btn soft" disabled={wait} onClick={() => action(async () => {
               download('SQL-Learn-lesson-format.json', JSON.stringify(await api('lesson/schema'), null, 2), 'application/json')

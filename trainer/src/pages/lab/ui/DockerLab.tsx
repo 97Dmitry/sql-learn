@@ -38,9 +38,9 @@ export function DockerLab({item}: {item: Exercise}) {
         {operation && ['start','reset'].includes(operation) && <p>При первом запуске Docker скачает образ и подготовит 17 таблиц. Это может занять несколько минут.</p>}
         {state?.message && <p className="danger-text">{state.message}</p>}
         {lab.error && <p className="danger-text" role="alert">{lab.error}</p>}
-        {state?.state === 'lost' && <p>Docker не находит прежний том. Для создания чистой базы подтверди сброс.</p>}
+        {state?.state === 'lost' && <p>Docker не нашёл прежний том. Чтобы создать базу заново, подтверди сброс.</p>}
         {state?.pending && <div className="lab-warning">
-          <p>Осталась копия после незавершённой операции. Перед созданием новой базы её нужно удалить.</p>
+          <p>После прерванной операции осталась копия базы. Удали её перед созданием новой базы.</p>
           <button className="link danger-text" onClick={() => lab.manage('cleanup')} disabled={!ready}>Удалить лишний том</button>
         </div>}
         <div className="lab-actions">
@@ -50,20 +50,20 @@ export function DockerLab({item}: {item: Exercise}) {
         </div>
         <section>
           <h4 className="inline"><HardDrive size={16}/>Постоянный том</h4>
-          <p>Зафиксированные изменения переживут остановку и перезапуск. Закрытие окна завершит сеансы, сервер останется запущенным.</p>
+          <p>Зафиксированные изменения сохранятся после перезапуска сервера. При закрытии окна сеансы завершатся. Если сервер запущен, он продолжит работу.</p>
           {state?.volume && <details><summary>Имя тома</summary><code>{state.volume}</code></details>}
         </section>
         <section>
           <h4>Как работать</h4>
-          <p>Сеансы A и B работают независимо под <code>sql_student</code>. Читай <code>academy</code>, создавай свои объекты в <code>sandbox</code>. Если запрос ждёт блокировку, переключись на соседнюю вкладку.</p>
-          <p>Команда — до 60 с, ожидание блокировки — 8 с. Простой в транзакции — 3 минуты, вне её — 15 минут.</p>
+          <p>Сеансы A и B независимы. В обоих ты работаешь от имени <code>sql_student</code>. В схеме <code>academy</code> можно читать данные, в <code>sandbox</code> можно создавать свои объекты. Если запрос ждёт освобождения блокировки, переключись на соседнюю вкладку.</p>
+          <p>Команда может выполняться до 60 с и ждать освобождения блокировки до 8 с. При бездействии сервер закроет сеанс через 3 минуты в транзакции или через 15 минут вне её.</p>
           {running && command && !admin && <details>
             <summary>Подключить psql</summary>
-            <p>Отдельное соединение. Скопируй команду в терминал с Docker.</p>
+            <p>Выполни команду в терминале на компьютере с Docker. Она откроет отдельный сеанс.</p>
             <code>{command}</code><CopyButton text={command} label="Скопировать команду psql"/>
           </details>}
         </section>
-        <p>Начни с сеанса A. Текст сеанса временный. Ctrl + S переносит SQL в задание после подтверждения, без запуска. Локальная сверка доступна в основном редакторе на PGlite.</p>
+        <p>Начни с сеанса A. Чтобы сохранить текст в задании, нажми Ctrl + S и подтверди перенос. Запрос при этом не выполнится. Для локальной сверки вернись в основной редактор PGlite.</p>
       </aside>
       <div className="lab-console">
         <nav className="tabs lab-tabs" aria-label="Сеансы PostgreSQL">
@@ -79,7 +79,7 @@ export function DockerLab({item}: {item: Exercise}) {
           {active.session && <IconButton icon={Unplug} className="push" label="Завершить сеанс" disabled={!!active.pending} onClick={lab.detach}/>}
         </div>
         {admin && <p className="lab-warning"><ShieldAlert size={17}/>Полные права внутри контейнера. Проверь каждую команду. Не вводи секреты.</p>}
-        {slot === 'observer' && <p className="lab-hint">Наблюдение: транзакции по умолчанию открываются только для чтения.</p>}
+        {slot === 'observer' && <p className="lab-hint">В сеансе наблюдателя транзакции по умолчанию открываются только для чтения.</p>}
         <div className="code-area">
           <QueryEditor key={slot} ref={editor} value={active.code} settings={store.value.settings} tables={course.data.tables} related={related}
             filename={`${slot}.sql`} run={active.run} index={active.index}

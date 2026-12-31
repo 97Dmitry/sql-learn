@@ -57,7 +57,7 @@ function RunButton({run, disabled}: {run: () => void; disabled: boolean}) {
   const session = useBrowserSession()
   const {phase} = useDatabaseStatus()
   if (phase === 'busy') return <button className="btn stop" onClick={session.cancel}><Square size={14} fill="currentColor"/>Остановить</button>
-  return <button className="btn execute" onClick={run} disabled={disabled || phase !== 'ready'} title="Выполнить запрос или выделение (Ctrl + Enter)">
+  return <button className="btn execute" onClick={run} disabled={disabled || phase !== 'ready'} title="Выполнить запрос или выделенный фрагмент (Ctrl + Enter)">
     {phase === 'loading' ? <LoaderCircle size={17} className="spin"/> : <Play size={15} fill="currentColor"/>}
     Выполнить<kbd>Ctrl ↵</kbd>
   </button>
@@ -127,7 +127,7 @@ export function Workspace({item, view, change, visible}: {
   async function replace(next: string, reset: boolean) {
     if (next === code) return
     if (code && !await confirm({title: reset ? 'Сбросить запрос?' : 'Восстановить версию?',
-      text: 'Текущий текст останется в истории задания. Отметка о выполнении будет снята.', accept: reset ? 'Сбросить' : 'Восстановить', danger: reset})) return
+      text: 'Текущий текст останется в истории задания. Тренажёр снимет отметку о выполнении.', accept: reset ? 'Сбросить' : 'Восстановить', danger: reset})) return
     store.record(id, {code, kind: reset ? 'reset' : 'restore'}, {code: next, done: false})
     clear()
     change({bottom: 'result', attemptAt: undefined})
@@ -153,7 +153,7 @@ export function Workspace({item, view, change, visible}: {
             filename={warm ? 'запрос.sql' : `${id}.sql`} run={run} index={index} session={session}
             signatures={status.info?.signatures} onHelp={lookup}
             onChange={s => store.edit(id, s)} problem={problem} onNotice={notify} onRun={execute} onSave={save}>
-            <button className="format" aria-label="Форматировать" title="Форматировать запрос или выделение (Shift + Alt + F)" disabled={!code.trim()}
+            <button className="format" aria-label="Форматировать" title="Форматировать запрос или выделенный фрагмент (Shift + Alt + F)" disabled={!code.trim()}
               onClick={() => editor.current?.format()}><AlignLeft size={17}/><span>Форматировать</span></button>
             <i className="splitter"/>
             <IconButton icon={RotateCcw} label="Сбросить запрос" size={17} disabled={code === initial(id)}
@@ -218,13 +218,13 @@ export function Experiment({item, initialCode, close}: {item: Exercise; initialC
     setIndex(Math.max(0, answer.grids.length - 1))
   }
   return <Dialog title="Пример из лекции" className="experiment" onClose={async () => {
-    if (code === initialCode || await confirm({title: 'Закрыть пример?', text: 'Изменения в этом черновике не сохранятся. Решение задания останется на месте.', accept: 'Закрыть пример'})) close()
+    if (code === initialCode || await confirm({title: 'Закрыть пример?', text: 'Изменения в примере не сохранятся. Текст решения останется в редакторе задания.', accept: 'Закрыть пример'})) close()
   }}>
     <div className="code-area">
       <QueryEditor ref={editor} filename="пример.sql" run={run} index={index} session={session}
         value={code} settings={store.value.settings} tables={tables} related={course.tables(item.task)} problem={problem}
         signatures={status.info?.signatures}
-        onChange={edit} onNotice={notify} onRun={execute} onSave={() => notify('Это временный редактор. Скопируй текст перед закрытием.')}/>
+        onChange={edit} onNotice={notify} onRun={execute} onSave={() => notify('Чтобы сохранить пример, скопируй текст перед закрытием окна.')}/>
       <div className="run-bar">
         <RunButton run={execute} disabled={!code.trim()}/>
         <CopyButton text={code} label="Копировать запрос"/>

@@ -25,7 +25,7 @@ export function NextStep({profile, wins}: {profile: Profile; wins: Map<string, s
   </section>
   if (task.id === 'warmup' && !wins.has(active)) {
     return card(`Урок ${lesson.id} · ${lesson.title}`,
-      'Прочитай, как формируется строка результата, и попробуй первую практику. В упражнениях черновик сохраняется автоматически.',
+      'Прочитай, как запрос формирует строки результата, и выполни первые задания. Тренажёр сохранит черновики автоматически.',
       ['К лекции', () => read(lesson.chapters.find(p => !profile.read[p]) ?? lesson.path)],
       ['К упражнениям', () => select(practice.tasks[0].id)])
   }
@@ -40,13 +40,13 @@ export function NextStep({profile, wins}: {profile: Profile; wins: Map<string, s
     const later = core.slice(core.indexOf(original.practice) + 1)
     const next = later.find(p => !wins.has(p.id)) ?? core.find(p => !wins.has(p.id))
     const title = `Практика ${root} зачтена` + (wins.get(root) !== root ? ' через пересдачу' : '')
-    if (!next) return card(title, 'Все практики основного курса зачтены. Проверь, сможет ли другой человек повторить расчёт отчёта по твоему описанию.',
+    if (!next) return card(title, 'Все практики основного курса зачтены. Проверь, сможет ли другой человек по твоему описанию получить те же значения в отчёте.',
       ['К итоговой работе', () => read(core.at(-1)!.path)], self)
     const target = course.byID.get(next.tasks[0].id)!
     const moduleID = original.module.id === 'P' ? target.module.id : original.module.id
     const repeat = target.lesson === original.lesson
     const topic = repeat ? `Практика ${next.id} · закрепление` : `Урок ${target.lesson.id} · ${target.lesson.title}`
-    return card(title, topic + '. Проверь по программе модуля, какие темы стоит повторить.',
+    return card(title, topic + '. Посмотри в программе модуля, что стоит повторить.',
       [repeat ? 'К практике' : `К уроку ${target.lesson.id}`, () => repeat ? select(next.tasks[0].id) : read(target.lesson.path)],
       [`К модулю ${moduleID}`, () => navigate('course', moduleID)])
   }

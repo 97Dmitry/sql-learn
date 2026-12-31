@@ -46,7 +46,7 @@ export class Database {
     try {
       const worker = new Worker(new URL('./postgres.worker.ts', import.meta.url), {type: 'module'})
       this.worker = worker
-      this.timeout = window.setTimeout(() => this.fail('База не загрузилась за минуту. Проверь память и перезапусти среду.'), 60000)
+      this.timeout = window.setTimeout(() => this.fail('База не загрузилась за минуту. Проверь, хватает ли оперативной памяти, и перезапусти базу.'), 60000)
       worker.onerror = e => {
         if (this.worker === worker) this.fail(e.message || 'Не удалось загрузить модуль PostgreSQL.')
       }
@@ -65,13 +65,13 @@ export class Database {
   }
   run(sql: string): Promise<Answer> {
     const worker = this.worker
-    if (!worker || this.status.phase !== 'ready') throw new Error('Дождись готовности учебной базы.')
+    if (!worker || this.status.phase !== 'ready') throw new Error('Дождись, пока база будет готова к работе.')
     this.publish({...this.status, phase: 'busy'})
     return new Promise(resolve => {
       this.finish = resolve
       const seconds = this.sandbox ? 60 : 15
       this.timeout = window.setTimeout(() => {
-        this.start(this.sandbox, `Превышено ${seconds} с. Вычисления остановлены, временная база пересоздана.`)
+        this.start(this.sandbox, `Запрос не завершился за ${seconds} с. Тренажёр остановил его и создал временную базу заново.`)
       }, seconds * 1000)
       worker.postMessage({sql, sandbox: this.sandbox} satisfies Request)
     })

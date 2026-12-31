@@ -43,7 +43,7 @@ func (s *session) close() {
 	})
 }
 
-var errSessionLost = errors.New("Соединение с лабораторией закрыто. Результат последней команды может быть неизвестен. Проверь состояние базы перед повтором.")
+var errSessionLost = errors.New("Соединение с лабораторией закрыто. Последняя команда могла выполниться. Перед повторным запуском проверь состояние базы.")
 
 func (s *session) connect(ctx context.Context, d dockerCLI, container string) error {
 	processCtx, cancel := context.WithCancel(context.Background())

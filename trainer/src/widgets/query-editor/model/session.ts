@@ -28,7 +28,7 @@ export function useBrowserSession(): Session {
       return {...await db.run(sql), source}
     },
     async cancel() {
-      if (sandbox && !await confirm({title: 'Остановить запрос?', text: 'Тренажёр пересоздаст песочницу. Все изменения в базе исчезнут, а текст запроса останется в редакторе.', accept: 'Остановить', danger: true})) return
+      if (sandbox && !await confirm({title: 'Остановить запрос?', text: 'Тренажёр создаст песочницу заново. Ты потеряешь все изменения в базе. Текст запроса останется в редакторе.', accept: 'Остановить', danger: true})) return
       if (db.source === source && db.state().phase === 'busy') db.start()
     },
   }

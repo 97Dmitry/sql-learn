@@ -12,5 +12,5 @@ export function QueryDiagram({context, value, edit, close}: {
     execute={session.query} cancel={session.cancel} onClose={close}
     editor={<Editor {...editor} ref={ref} label="SQL-запрос" value={value} onChange={edit}
         onRun={() => editor.onNotice('Чтобы выполнить запрос, закрой диаграмму и нажми Ctrl+Enter.')}
-        onSave={() => editor.onNotice('Изменения уже видны в исходном редакторе.')}/>}/>
+        onSave={() => editor.onNotice('Правки сразу попадают в исходный редактор.')}/>}/>
 }
