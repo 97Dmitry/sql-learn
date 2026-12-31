@@ -131,7 +131,7 @@ export function Comparison({context, filename, value, apply, run, index, close}:
     <div className="compare-body">
       <div className="compare-intro">
         <strong>{session.source}</strong>
-        <span>Оба варианта используют один сеанс базы данных. Чтобы перенести выбранный запрос в {filename}, нажми «В редактор».</span>
+        <span>Чтобы перенести выбранный запрос в {filename}, нажми «В редактор».</span>
       </div>
       <div className="switch-variant tabs">
         {sides.map(i => <button key={i} aria-pressed={i === active} onClick={() => choose(i)}>Вариант {i + 1}</button>)}
