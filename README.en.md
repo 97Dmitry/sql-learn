@@ -1,6 +1,6 @@
 # SQL Learn · an interactive PostgreSQL 18 course
 
-Write SQL against an online store’s database and check your results as you go. Start with a query on a single table. Then investigate why a `JOIN` tripled reported revenue and how to spot errors in a report whose totals look right.
+In the first lesson, you’ll select two columns from an online store’s suppliers table. Later, you’ll join tables, calculate revenue and check whether a report counts the same payment more than once.
 
 **[Download for Windows x64](https://github.com/97Dmitry/sql-learn/releases/latest/download/sql-learn.exe)** · **[Download for Linux x64](https://github.com/97Dmitry/sql-learn/releases/latest/download/sql-learn)** · [15-second demo](docs/images/join-demo.gif) · [Русский](README.md)
 
@@ -17,7 +17,7 @@ The **lessons and interface are in Russian**. One download includes the course, 
 
 1. On Windows, run `sql-learn.exe`. On Linux, run `chmod +x sql-learn`, then `./sql-learn`. Leave the program running.
 2. Your browser opens **Разминка** (Warm-up). If you’re new to SQL, start with the [suppliers example](course/module-01/lesson-01-select-core/lecture/00-orientation.md). Try selecting two columns from a table. Choose **К практике** (Practice) for the first exercise or open the lesson in the **Теория** (Theory) tab once you’re there.
-3. If you know `SELECT`, try the warm-up. Edit the sample query to find the five cheapest products **priced at 60 or above**. Break price ties by lowest `product_id`. Keep the same columns in the same order. Press `Ctrl+Enter`, then choose **Проверить** (Check).
+3. If you know `SELECT`, try the warm-up. Edit the sample query to find the five cheapest products **priced at 60 or above**. For products with the same price, sort by `product_id` in ascending order. Keep the same columns in the same order. Press `Ctrl+Enter`, then choose **Проверить** (Check).
 
 ## How the lessons work
 
@@ -27,7 +27,7 @@ The **lessons and interface are in Russian**. One download includes the course, 
 
 ## Three problems from the course
 
-**How can two bills of 40 add up to either 240 or 40?** Each bill has three tags. After the join, `SUM` counts each bill three times, while `SUM(DISTINCT amount)` counts the two equal amounts only once.
+**Double counting after a join.** Two bills of 40 each have three tags apiece. Joining the bills to their tags produces six rows, so `SUM(amount)` returns 240. Both bills have the same amount, so `SUM(DISTINCT amount)` adds it just once and returns 40.
 
 <details>
 <summary>Try the JOIN example and verify the total of 80</summary>
@@ -43,7 +43,7 @@ You get **2 bills totaling 80**. Each bill has its own ID even though the amount
 
 </details>
 
-**Why is one query waiting for another?** In the [PostgreSQL lab](course/labs/README.md), you can start two transactions and see which session holds a lock.
+**Lock waits.** In the [PostgreSQL lab](course/labs/README.md), you can start two transactions and see which session holds a lock.
 
 <details>
 <summary>Open two sessions and an observer in Docker</summary>
@@ -58,13 +58,13 @@ WHERE datname = current_database()
 ORDER BY application_name COLLATE "C";
 ```
 
-Match the three distinct PIDs to the session IDs in the lab. Now you can [observe a lock wait](course/labs/README.md#как-подтвердить-ожидание).
+Check that each session has a distinct process ID (PID) and that each PID matches the one shown in the lab. Now you can [observe a lock wait](course/labs/README.md#как-подтвердить-ожидание).
 
 ![Three PostgreSQL sessions in the observer panel](docs/images/lab-sessions.png)
 
 </details>
 
-**Is a report ready to publish if the total is right?** One order is a cent over and another is a cent short. In the [final project](course/module-15/lesson-08-capstone/lecture/README.md), you’ll reconcile orders, payments and refunds against source documents, then test what happens when two people publish the same report at once.
+**Reconciling an order report.** If one order is a cent over and another is a cent short, the total still looks right. In the [final project](course/module-15/lesson-08-capstone/lecture/README.md), you’ll reconcile orders, payments and refunds against source documents, then test what happens when two people publish the same report at once.
 
 ---
 
