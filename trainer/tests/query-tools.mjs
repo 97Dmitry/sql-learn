@@ -92,6 +92,20 @@ export async function checkCommands(page) {
 export async function checkCatalog() {
   const tasks = course.modules.flatMap(m => m.lessons.flatMap(l =>
     l.practices.flatMap(p => p.tasks.map((t, i) => [m.id, p.id, i, t.id]))))
+  const checked = JSON.parse(readFileSync(new URL('../variants/coverage.json',import.meta.url),'utf8'))
+  const plans = [['warmup',course.warmupPlan], ...course.modules.flatMap(m => m.lessons.flatMap(l =>
+    l.practices.flatMap(p => p.tasks.map(t => [t.id,t.trials]))))]
+  assert.deepEqual(plans.map(([id]) => id),Object.keys(checked))
+  for (const [id,plan] of plans) {
+    assert.deepEqual([plan.version,plan.parts.map(p=>p.label)],checked[id],id)
+    for (const part of plan.parts) {
+      assert.equal(part.inputs.length,part.kind === 'rows' ? 3 : 2,id)
+      for (const [i,test] of part.inputs.entries()) {
+        assert.ok(test.instruction.trim() && part.criteria.trim(),id)
+        if (part.kind === 'rows') assert.ok(test.rules.length || !i && part.adapt,id)
+      }
+    }
+  }
   const examples = Object.entries(course.docs).flatMap(([path, body]) => {
     const sql = [...body.matchAll(/^```sql[ \t]*\n([\s\S]*?)\n```/gim)].map(m => m[1])
     return sql.length ? [[path, sql]] : []
@@ -137,6 +151,8 @@ export async function checkCatalog() {
           const filename = get('.workbench .filename').textContent
           if (filename !== (i < 0 ? 'запрос' : id) + '.sql') throw Error(id + ' → ' + filename)
           inspect('.workbench', id)
+          await click([...document.querySelectorAll('.result-tabs button')].find(b => b.textContent === 'Проверка'))
+          if (get('.trials-summary')?.dataset.task !== id || !get('.trials-summary button')) throw Error('Нет проверки ' + id)
           if (i === 0) await new Promise(resolve => setTimeout(resolve, 0))
         }
         await click([...document.querySelectorAll('.top-nav button')].find(b => b.textContent === 'Справочник'))

@@ -155,6 +155,10 @@ func TestLessonProposalsRequireSeparateSave(t *testing.T) {
 	if err != nil || generated.Kind != "lesson" || generated.ID != file.ID || generated.Model != "resolved" {
 		t.Fatalf("unexpected generated lesson: %v", err)
 	}
+	if parts := generated.Content.Tasks[1].Trials; len(parts) != 3 || len(parts[0].Keys) != 2 || parts[0].Keys[0] != 2 ||
+		parts[1].Kind != "reason" || parts[2].Kind != "lab" {
+		t.Fatal("generated lesson lost the required parts of an answer")
+	}
 	model.text = `{"id":"P05","content":` + string(raw) + `}`
 	if _, err := service.GenerateLesson(t.Context(), q); err != tutor.ErrLessonResult {
 		t.Fatalf("accepted model-supplied identity: %v", err)
@@ -165,5 +169,31 @@ func TestLessonProposalsRequireSeparateSave(t *testing.T) {
 	}
 	if snap := store.Read(); snap.Revision != 0 || len(snap.Profile.Units) != 0 {
 		t.Fatal("preview changed the profile")
+	}
+}
+
+func TestOnlyLegacyLessonsCanOmitTrials(t *testing.T) {
+	service, store, model := setup(t)
+	content := testkit.Lesson(nil)
+	q := tutor.LessonRequest{Kind: "lesson", Topic: "Порядок товаров"}
+	for _, count := range []int{1, len(content.Tasks)} {
+		for i := range count {
+			content.Tasks[i].Trials = nil
+		}
+		raw, err := json.Marshal(content)
+		if err != nil {
+			t.Fatal(err)
+		}
+		model.text = string(raw)
+		if _, err := service.GenerateLesson(t.Context(), q); err != tutor.ErrLessonResult {
+			t.Fatalf("expected generation to fail with %d missing plans, got %v", count, err)
+		}
+		_, err = service.Preview(content)
+		if (err == nil) != (count == len(content.Tasks)) {
+			t.Fatalf("unexpected preview result with %d missing plans: %v", count, err)
+		}
+	}
+	if store.Read().Revision != 0 {
+		t.Fatal("lesson proposal changed the profile")
 	}
 }

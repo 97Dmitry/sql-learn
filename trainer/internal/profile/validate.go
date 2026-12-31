@@ -3,6 +3,7 @@ package profile
 import (
 	"regexp"
 	"slices"
+	"strings"
 
 	"sqllearn/trainer/internal/course"
 	"sqllearn/trainer/internal/llm"
@@ -52,7 +53,39 @@ func (o Options) valid() bool {
 		(o.Indent == 2 || o.Indent == 4)
 }
 
+var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
+
 func (w Work) valid(id string) bool {
+	if len(w.Evidence) > 96 {
+		return false
+	}
+	seen := map[[2]int]bool{}
+	for _, e := range w.Evidence {
+		key := [2]int{e.Part, e.Input}
+		if seen[key] || e.Part < 0 || e.Part >= 32 || e.Input < 0 || e.Input > 2 || !course.ValidTime(e.At) || e.At == 0 ||
+			!digest.MatchString(e.Answer) || !digest.MatchString(e.Query) || !digest.MatchString(e.Version) ||
+			strings.TrimSpace(e.Skill) == "" || len(e.Skill) > 512 || len(e.Detail) > 2048 {
+			return false
+		}
+		if len(e.Notes) > 0 {
+			if e.Status != "manual" && e.Status != "mismatch" || len(e.Notes) != 1 && len(e.Notes) != 5 {
+				return false
+			}
+			for _, note := range e.Notes {
+				if strings.TrimSpace(note) == "" || len(note) > 2048 {
+					return false
+				}
+			}
+		} else if e.Status == "manual" {
+			return false
+		}
+		switch e.Status {
+		case "match", "mismatch", "error", "observed", "manual":
+		default:
+			return false
+		}
+		seen[key] = true
+	}
 	if w.History == nil || len(w.History) > historyLimit ||
 		len(w.Code) > course.AnswerLimit || !course.ValidTime(w.Updated) {
 		return false

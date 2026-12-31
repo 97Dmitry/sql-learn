@@ -11,7 +11,7 @@ TRAINER = Path(__file__).resolve().parents[1] / "trainer"
 PUBLIC = TRAINER / "public"
 WEB = TRAINER / "cmd/sql-learn/web"
 DIST = WEB / "dist"
-FILES = {"logo.svg", "bundle/course.json", "bundle/init.sql", "bundle/sql-learn-lab.zip"}
+FILES = {"logo.svg", "bundle/course.json", "bundle/init.sql", "bundle/case-1.sql", "bundle/case-2.sql", "bundle/sql-learn-lab.zip"}
 ASSET = re.compile(r"assets/[\w.-]+-[\w-]{8}\.(js|css|woff2|wasm|data)", re.ASCII)
 
 

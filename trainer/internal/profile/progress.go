@@ -29,12 +29,28 @@ type Version struct {
 	Review  *course.Verdict `json:"review,omitempty"`
 }
 
+// Evidence describes a trial, never a grade or a submitted answer.
+type Evidence struct {
+	Part     int      `json:"part"`
+	Input    int      `json:"input"`
+	Skill    string   `json:"skill"`
+	Version  string   `json:"version"`
+	Answer   string   `json:"answer"`
+	Query    string   `json:"query"`
+	At       int64    `json:"at"`
+	Status   string   `json:"status"`
+	Detail   string   `json:"detail"`
+	Separate bool     `json:"separate,omitempty"`
+	Notes    []string `json:"notes,omitempty"`
+}
+
 type Work struct {
-	Code    string    `json:"code"`
-	Updated int64     `json:"updated"`
-	Star    bool      `json:"star"`
-	Done    bool      `json:"done"`
-	History []Version `json:"history"`
+	Evidence []Evidence `json:"evidence,omitempty"`
+	Code     string     `json:"code"`
+	Updated  int64      `json:"updated"`
+	Star     bool       `json:"star"`
+	Done     bool       `json:"done"`
+	History  []Version  `json:"history"`
 }
 
 type Assessment struct {

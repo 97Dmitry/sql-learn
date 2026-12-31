@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {launch, shot} from './app.mjs'
+import {personalTrials} from './trials.mjs'
 import {checkTools, sandbox} from './query-tools.mjs'
 
 // The only executable passed to -codex in this suite is a Go test binary.
@@ -20,6 +21,7 @@ await launch(async ({page, start, url}) => {
   const answerAll = async id => {
     for (let i=1;i<=12;i++) {
       await text('.filename',id+'.'+String(i).padStart(2,'0'))
+      if (id === 'P01.01' && i === 2) await personalTrials(page,false,true)
       await answer(i)
       if (i<12) await click('Далее')
     }
@@ -93,6 +95,7 @@ await launch(async ({page, start, url}) => {
   await text('.lesson-card','Пересдача 02.01.01')
   await click('Решать')
   await text('.filename','P01.01.01')
+  await personalTrials(page,true)
   await checkTools(page)
   await sandbox(page)
   await checkTools(page)
@@ -127,6 +130,7 @@ await launch(async ({page, start, url}) => {
   const json = await readFile(await (await receipt).path(),'utf8')
   const content = JSON.parse(json)
   assert.equal(content.tasks.length,12)
+  assert.deepEqual(content.tasks[1].trials.map(p=>p.kind),['rows','reason','lab'])
   assert.equal(content.sections.length,2)
   assert.ok(!('answers' in content) && !('review' in content))
   await click('Создать урок')
@@ -139,6 +143,7 @@ await launch(async ({page, start, url}) => {
   await close()
   await page.getByRole('button',{name:'Решать',exact:true}).last().click()
   await text('.filename','P03.01.01')
+  await personalTrials(page)
   await checkTools(page)
   await answer(90352)
   await page.keyboard.press('Control+Enter')
@@ -159,6 +164,8 @@ await launch(async ({page, start, url}) => {
   await page.waitForFunction(()=>document.querySelectorAll('.lesson-card').length===2)
   await click('Создать урок')
   content.title = 'Новый урок под освободившимся номером'
+  // Lesson files from earlier builds have no per-task criteria.
+  for (const t of content.tasks) delete t.trials
   await file.setInputFiles({name:'replacement.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(content))})
   await text('.lesson-preview',content.title)
   await click('Добавить в курс')
@@ -166,6 +173,7 @@ await launch(async ({page, start, url}) => {
   await close()
   await page.getByRole('button',{name:'Решать',exact:true}).last().click()
   await text('.filename','P03.01.01')
+  await personalTrials(page)
   await checkTools(page)
   assert.equal(await find('.cm-placeholder').count(),1)
   const stale = old.waitForResponse(r => r.url().endsWith('/api/review'))

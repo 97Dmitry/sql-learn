@@ -1,10 +1,12 @@
 import {searchText, words} from '../../../shared/lib'
 import {tableName, type Table} from '../../../shared/sql'
 import type {ResultRule} from './offline'
+import type {TrialPlan} from './trials'
 import {warmup} from './warmup'
 
 export type Task = {
   id: string; number: number; block: string; text: string; tables?: string[]; targets?: number[]
+  trials?: TrialPlan
   check?: ResultRule
   parts?: (ResultRule & {label: string})[]
 }
@@ -12,6 +14,7 @@ export type Practice = {id: string; path: string; intro: string; blockIntros?: R
 export type Lesson = {id: string; title: string; path: string; chapters: string[]; hint?: string; practices: Practice[]}
 export type Module = {id: string; title: string; path: string; goals?: string; lessons: Lesson[]}
 export type Bundle = {
+  warmupPlan?: TrialPlan
   modules: Module[]; docs: Record<string, string>; cards: string[]; guides: string[]; tables: Table[]
 }
 export type Exercise = {task: Task; practice: Practice; lesson: Lesson; module: Module}
@@ -95,7 +98,7 @@ export class Course {
         }
       }
     }
-    this.byID.set(warmup.id, {...this.exercises[0], task: warmup})
+    this.byID.set(warmup.id, {...this.exercises[0], task: {...warmup, trials: data.warmupPlan}})
     this.related.set(warmup.id, data.tables.filter(t => t.name === 'products'))
     for (const [path, body] of Object.entries(data.docs)) {
       const lesson = this.lessonByPath.get(path)

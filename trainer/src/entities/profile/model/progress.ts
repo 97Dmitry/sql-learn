@@ -1,5 +1,5 @@
 import {api, ApiError, message} from '../../../shared/api'
-import {blank, type Assessment, type Profile, type Version, type Work} from './profile'
+import {blank, type Evidence, type Assessment, type Profile, type Version, type Work} from './profile'
 
 export type Snapshot = {profile: Profile; revision: number}
 type Change = Partial<Pick<Profile, 'current'|'settings'|'read'>> & {
@@ -70,6 +70,12 @@ export class Progress {
 
   edit(id: string, code: string) {
     if (this.get(id).code !== code) this.update(id, {code, done: false}, 400)
+  }
+
+  observe(id: string, value: Evidence) {
+    const old = this.get(id).evidence ?? []
+    const evidence = [value, ...old.filter(e => e.input !== value.input || e.part !== value.part)]
+    this.update(id, {evidence:evidence.slice(0,96)})
   }
 
   recordCompletion(key: string) {

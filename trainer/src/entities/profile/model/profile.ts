@@ -15,7 +15,12 @@ export type Version = {
   summary?: string; review?: Verdict
 }
 export type Assessment = {at: number; review: Verdict; answers: Record<string, string>}
-export type Work = {code: string; star: boolean; done: boolean; updated: number; history: Version[]}
+export type Evidence = {
+  part: number; input: number; skill: string; version: string; answer: string; query: string; at: number
+  status: 'match' | 'mismatch' | 'error' | 'observed' | 'manual'
+  detail: string; separate?: boolean; notes?: string[]
+}
+export type Work = {evidence?: Evidence[]; code: string; star: boolean; done: boolean; updated: number; history: Version[]}
 export type Profile = {
   format: 2; current: string; settings: Settings; read: Record<string, boolean>
   tasks: Record<string, Work>; practices: Record<string, Assessment[]>
