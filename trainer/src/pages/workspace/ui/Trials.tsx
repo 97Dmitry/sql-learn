@@ -40,7 +40,7 @@ export function Trials({item, run, selection}: Props) {
     let current = true
     Promise.all([fingerprint(code), fingerprint([task.id, practice.intro, practice.blockIntros, task.text, plan])])
       .then(([answer,version]) => {if (current) setIdentity({code, plan, answer, version})})
-      .catch(() => {if (current) fail('Браузер не поддерживает локальную проверку.')})
+      .catch(() => {if (current) fail('Не удалось подготовить проверку. Открой тренажёр в актуальной версии Chrome или Edge.')})
     return () => {current = false}
   }, [code, task, practice, plan])
   if (!plan) return null
@@ -62,7 +62,7 @@ export function Trials({item, run, selection}: Props) {
       </button>
     </div>
     {error && <p className="danger-text">{error}</p>}
-    <p className="sub">Без проверки осталось {pending.length} из {total}. За самопроверку баллы не начисляются.</p>
+    <p className="sub">Осталось проверок — {pending.length} из {total}. Самопроверка не влияет на оценку.</p>
     {log.length > 0 && <details>
       <summary>Результаты по частям</summary>
       {plan.parts.map((p,i) => <p key={i}>{p.label} · {p.inputs.map((t,j) =>
@@ -149,7 +149,7 @@ function TrialDialog({item, plan, records, start, source, hash, sql, run, close}
   async function dismiss() {
     stop()
     if ((Object.keys(drafts).length || Object.keys(notes).length) && !await confirm({title:'Закрыть проверку?',
-      text:'Несохранённые наблюдения и правки в копии запроса исчезнут. Ответ в задании останется прежним.',
+      text:'При закрытии окна ты потеряешь несохранённые наблюдения и правки в копии запроса. Ответ в задании останется прежним.',
       accept:'Закрыть проверку'})) return
     close()
   }
@@ -160,7 +160,7 @@ function TrialDialog({item, plan, records, start, source, hash, sql, run, close}
   async function isolated(j: number, text: string, signal: AbortSignal) {
     const result = await runIsolated(j,text,signal,part.events)
     if (result.error) throw new Error([result.error.code,result.error.message].filter(Boolean).join(' · '))
-    if (!result.grids[0]?.columns.length) throw new Error('Выполни одну выборку, которая возвращает таблицу.')
+    if (!result.grids[0]?.columns.length) throw new Error('Запрос не вернул таблицу. Выполни один запрос SELECT.')
     return result.grids[0]
   }
   const separate = code !== sql || sql !== original.current || !!other.trim()
@@ -182,10 +182,10 @@ function TrialDialog({item, plan, records, start, source, hash, sql, run, close}
           const controlGrid = !existing && !part.inputs[j].rules?.length && other.trim() ? await isolated(j,other,action.signal) : undefined
           const issue = await checkTrial(part,j,grid,controlGrid)
           const status = issue === undefined ? 'observed' : issue ? 'mismatch' : 'match'
-          const detail = issue ?? 'Для сверки добавь контрольный запрос. Можно также сравнить результаты вручную.'
+          const detail = issue ?? 'Добавь контрольный запрос или проверь результат самостоятельно.'
           value = {separate,status,grid,control:controlGrid,detail:detail || (controlGrid ?
-            'Результаты двух запросов совпали по указанным критериям. Проверь, что оба запроса соответствуют условию.' :
-            'Результат совпал с контрольным для этого набора.')}
+            'Результаты совпали по заданным критериям. Убедись, что оба запроса соответствуют условию.' :
+            'Для этого набора данных результат соответствует критериям проверки.')}
         } catch (e) {
           value = {separate,status:'error',detail:message(e)}
         }
@@ -226,8 +226,8 @@ function TrialDialog({item, plan, records, start, source, hash, sql, run, close}
         <div className="trial-heading">
           <h3>{part.label} · {test.title}</h3>
           <p>{part.criteria}</p>
-          {part.kind === 'rows' && !test.rules?.length && <p>Напиши контрольный запрос другим способом. Тренажёр сравнит названия столбцов, строки и число повторов. {part.controlKeys?.length
-            ? 'Для проверки порядка используй столбцы ' + part.controlKeys.map(k => k+1).join(', ') + '.'
+          {part.kind === 'rows' && !test.rules?.length && <p>Реши ту же задачу другим способом на вкладке «Контрольный запрос». Тренажёр сравнит названия столбцов, значения в строках и число повторов каждой строки. {part.controlKeys?.length
+            ? 'Порядок строк тренажёр проверит по ключу сортировки (номера столбцов — ' + part.controlKeys.map(k => k+1).join(', ') + ').'
             : 'Если в условии задан порядок строк, проверь его отдельно.'}</p>}
           <div className="trial-input">{part.kind === 'reason' && !item.practice.path.startsWith('personal/')
             ? <Prose text={test.instruction} path={item.practice.path}/> : test.instruction}</div>
@@ -249,7 +249,7 @@ function TrialDialog({item, plan, records, start, source, hash, sql, run, close}
               settings={profile.settings} tables={course.data.tables} related={course.tables(task)} signatures={info?.signatures}
               filename={control ? 'контроль.sql' : 'проверка.sql'} index={0} session={session}
               onChange={edit} onNotice={notify} onRun={() => execute([input])}
-              onSave={() => notify('В этом окне ты меняешь копию запроса. Исходный ответ сохранён в задании.')}/>
+              onSave={() => notify('Правки в копии запроса не сохраняются. Скопируй нужный текст перед закрытием окна.')}/>
           </div>
           <div className="trial-actions inline wrap">
             {busy ? <button className="btn stop" onClick={stop}><Square size={14}/>Отменить проверку</button> : <>
@@ -263,13 +263,13 @@ function TrialDialog({item, plan, records, start, source, hash, sql, run, close}
               {ready && <button className="link" onClick={() => execute([0],ready)}>Сверить готовый результат</button>}
             </>}
           </div>
-          <p className="sub">Запрос выполняется в отдельной базе от имени sql_student. Изменения в этой копии не затронут твой ответ.</p>
+          <p className="sub">Для каждого запуска тренажёр создаёт отдельную базу и выполняет запрос от имени sql_student. Правки в этом окне не меняют ответ в задании.</p>
           <div role="status" className="trial-verdict">
             {busy ? 'Выполняется проверка…' : sample ?
               <><strong data-state={sample.status}>{sample.status === 'match' ? <CheckCircle2 size={16}/> : <CircleAlert size={16}/>}
                 {title(sample)}{sample.grid && ' · ' + rowText(sample.grid.count)}</strong> {sample.detail}</> :
               previous && !modified(index,input) ? <>{title(previous)} · {when(previous.at)} · {previous.detail}</> :
-              prior(index,input) && !modified(index,input) ? 'Сохранённый результат относится к другой копии запроса. Для текущей копии выполни проверку заново.' :
+              prior(index,input) && !modified(index,input) ? 'Сохранённый результат относится к другой версии запроса. Проверь текущую версию.' :
               'Запрос ещё не проверен.'}
           </div>
           {!busy && sample?.grid && <>
@@ -297,10 +297,10 @@ function Observation({part,saved,drafts,edit,record}: {
   const complete = values.every(v => v.trim())
   const verified = lab ? compareObservation(values[2],values[3]) : undefined
   return <div className="trial-notes">
-    {lab && <p>Проведи опыт на стенде из условия. Если достаточно расчётного плана, не выполняй саму команду. Для измерений укажи версию PostgreSQL, единицы и условия опыта.</p>}
+    {lab && <p>Используй стенд, указанный в задании. Если нужен только план запроса, выполни EXPLAIN без ANALYZE. Если проводишь измерения, укажи версию PostgreSQL, условия опыта и единицы измерения.</p>}
     {lab && <details><summary>Как проверить код ошибки или измерение</summary>
-      <p>В прогнозе укажи код ошибки в формате SQLSTATE 22012 или числовое условие, например &gt;= 2.
-        В поле наблюдения введи код или число в тех же единицах. Описание опыта проверь самостоятельно.</p>
+      <p>В поле «Ожидаемый результат или SQLSTATE» введи код ошибки в формате SQLSTATE 22012 или числовое условие, например &gt;= 2.
+        В поле «Что произошло на стенде» укажи полученный код или число без единиц измерения. Для прогноза и результата используй одни и те же единицы.</p>
     </details>}
     {fields.map((label,i) => <label key={i}>{label}
       <textarea value={values[i]} onChange={e => edit(values.map((v,j) => i===j ? e.target.value : v))} maxLength={480} rows={lab?2:6}/>
@@ -313,6 +313,6 @@ function Observation({part,saved,drafts,edit,record}: {
       {lab && <button className="link" disabled={!complete || !drafts} onClick={() => record(values,false)}>Отметить расхождение</button>}
       {saved && <span className="sub">{title(saved)} · {when(saved.at)}</span>}
     </div>
-    <p className="sub">Наблюдения сохраняются в профиле. Обоснование и ход опыта нужно проверить отдельно.</p>
+    <p className="sub">Тренажёр сохраняет записи в профиле. Обоснование и ход опыта проверь самостоятельно.</p>
   </div>
 }

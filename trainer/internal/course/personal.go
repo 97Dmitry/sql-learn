@@ -174,11 +174,11 @@ func (t Exercise) validateTrials() error {
 		label := normalized(part.Label)
 		if !prose(part.Label, 1, 100) || strings.ContainsAny(part.Label, "\n\r") || label == "" || labels[label] ||
 			!prose(part.Criteria, 15, 1200) {
-			return fmt.Errorf("часть %d требует уникального названия и критерия проверки", i+1)
+			return fmt.Errorf("для части %d укажи критерий проверки и название, которое не повторяется в других частях", i+1)
 		}
 		labels[label] = true
 		if part.Inputs == nil || part.Keys == nil {
-			return fmt.Errorf("в части %d нужны списки inputs и keys", i+1)
+			return fmt.Errorf("в части %d укажи оба списка, inputs и keys", i+1)
 		}
 		switch part.Kind {
 		case "rows":
@@ -186,7 +186,7 @@ func (t Exercise) validateTrials() error {
 			seen := map[int]bool{}
 			for _, k := range part.Keys {
 				if k < 1 || k > 1664 || seen[k] {
-					return fmt.Errorf("в части %d укажи разные номера столбцов сортировки от 1 до 1664", i+1)
+					return fmt.Errorf("в части %d перечисли номера столбцов сортировки от 1 до 1664 без повторов", i+1)
 				}
 				seen[k] = true
 			}
@@ -195,15 +195,15 @@ func (t Exercise) validateTrials() error {
 			}
 		case "reason", "lab":
 			if len(part.Keys) != 0 {
-				return fmt.Errorf("в части %d нет выборки, оставь keys пустым", i+1)
+				return fmt.Errorf("для части %d оставь список keys пустым, поскольку в ней нет выборки", i+1)
 			}
 		default:
-			return fmt.Errorf("для части %d укажи вид rows, reason или lab", i+1)
+			return fmt.Errorf("в поле kind части %d укажи rows, reason или lab", i+1)
 		}
 		// Inputs may differ by just a number's sign or the case of a letter.
 		if len(part.Inputs) != 2 || !prose(part.Inputs[0], 5, 1200) || !prose(part.Inputs[1], 5, 1200) ||
 			strings.TrimSpace(part.Inputs[0]) == strings.TrimSpace(part.Inputs[1]) {
-			return fmt.Errorf("в части %d нужны два разных описания в inputs", i+1)
+			return fmt.Errorf("в поле inputs части %d укажи два разных описания длиной от 5 до 1200 знаков каждое", i+1)
 		}
 	}
 	return nil
