@@ -125,7 +125,7 @@ export function Graph({tables, links, selected, matches, choose}: Catalog & {
               <span><Table2 size={15}/><b>{table.name}</b>{marked && <CodeXml size={16} aria-label="В SQL"/>}</span>
               <span>{table.schema === 'sandbox' && <em>sandbox</em>}
                 {pk ? <><KeyRound size={13}/><code>{pk.columns.join(', ')}</code></> :
-                  `${table.columns.length} ${words(table.columns.length, ['поле','поля','полей'])}`}</span>
+                  `${table.columns.length} ${words(table.columns.length, ['столбец','столбца','столбцов'])}`}</span>
             </button>
           })}
         </div>
@@ -133,11 +133,11 @@ export function Graph({tables, links, selected, matches, choose}: Catalog & {
     </div>
     <div className="er-legend">
       <span>{tables.length} {words(tables.length, ['таблица','таблицы','таблиц'])}</span>
-      <span>FK → ключ</span>
+      <span>Внешний ключ → ключ родительской таблицы</span>
       <span className="success-text"><CodeXml size={15}/> В SQL</span>
       <span className="push">
         <IconButton icon={Minus} label="Уменьшить" disabled={scale <= .5} onClick={() => setZoom(Math.max(.5, scale-.15))}/>
-        <IconButton icon={Maximize} label="По размеру области" onClick={() => setZoom('fit')}/>
+        <IconButton icon={Maximize} label="Уместить диаграмму в окне" onClick={() => setZoom('fit')}/>
         <IconButton icon={Plus} label="Увеличить" disabled={scale >= 1.75} onClick={() => setZoom(Math.min(1.75, scale+.15))}/>
       </span>
     </div>

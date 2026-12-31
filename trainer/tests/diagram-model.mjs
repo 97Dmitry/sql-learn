@@ -135,7 +135,7 @@ try {
   assert.equal(tail.next, undefined)
   assert.deepEqual([...notes.rows, ...tail.rows].map(r => r[0]), Array.from({length:108}, (_, i) => String(i+1)))
   for (const invalid of [-1, 0.1, NaN, Number.MAX_SAFE_INTEGER+1, '1; SELECT 1']) {
-    await assert.rejects(preview(execute, orders, undefined, invalid), /смещение/)
+    await assert.rejects(preview(execute, orders, undefined, invalid), /первую строку страницы/)
   }
   const legacy = catalog.links.find(f => f.child === 'sandbox.legacy')
   assert(!legacy.validated && legacy.enforced && !legacy.required)

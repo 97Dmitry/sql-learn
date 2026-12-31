@@ -104,7 +104,7 @@ export async function checkPostgresDiagram(page) {
     assert.deepEqual(actual.columns, table.columns.map(([column,type,required]) =>
       [column, label(type) + ' · ' + (required ? 'NOT NULL' : 'NULL')]), name)
     assert.deepEqual(actual.keys.sort(), table.keys.map(([key,primary,columns]) =>
-      [key,primary ? 'PK' : 'UQ',columns.join(', ')]).sort(), name)
+      [key,primary ? 'Первичный' : 'Уникальный',columns.join(', ')]).sort(), name)
     assert.deepEqual(actual.links.sort(), table.links.sort(), name)
   }
   await diagram.getByRole('button', {name:'Закрыть', exact:true}).click()

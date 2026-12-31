@@ -138,7 +138,7 @@ export function useLab(id: string, selection: () => Fragment) {
   }
   async function execute() {
     const fragment = selection()
-    if (!fragment.sql.trim()) return notify('Введи SQL или выдели фрагмент.')
+    if (!fragment.sql.trim()) return notify('Введи запрос или выдели его часть.')
     const answer = await query(fragment.sql).catch(() => undefined) // query already reports connection errors in the slot
     if (!answer) return
     const run = {id, ...fragment, code:active.code, answer, sandbox:true, source:answer.source}
@@ -147,7 +147,7 @@ export function useLab(id: string, selection: () => Fragment) {
   async function cancel() {
     const request = active.pending
     if (!request || !await confirm({title: 'Прервать сеанс?',
-      text: 'Подключение закроется. Незавершённая транзакция откатится. Команда могла успеть выполниться. Перед повтором проверь данные.',
+      text: 'Подключение закроется, и PostgreSQL откатит незавершённую транзакцию. Команда могла уже выполниться. Перед повторным запуском проверь данные.',
       accept: 'Прервать сеанс', danger: true})) return
     if (latest.current[slot].pending === request) request.abort()
   }

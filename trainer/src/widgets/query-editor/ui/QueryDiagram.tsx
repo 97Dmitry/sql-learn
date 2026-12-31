@@ -10,7 +10,7 @@ export function QueryDiagram({context, value, edit, close}: {
   const ref = useRef<Handle>(null)
   return <Diagram sql={value} related={context.related} source={session.source}
     execute={session.query} cancel={session.cancel} onClose={close}
-    editor={<Editor {...editor} ref={ref} label="SQL для подсветки" value={value} onChange={edit}
-        onRun={() => editor.onNotice('Закрой диаграмму для запуска запроса. Подсветка работает без выполнения SQL.')}
-        onSave={() => editor.onNotice('Правки уже переданы в открытый редактор.')}/>}/>
+    editor={<Editor {...editor} ref={ref} label="SQL-запрос" value={value} onChange={edit}
+        onRun={() => editor.onNotice('Чтобы выполнить запрос, закрой диаграмму и нажми Ctrl+Enter.')}
+        onSave={() => editor.onNotice('Изменения уже видны в исходном редакторе.')}/>}/>
 }

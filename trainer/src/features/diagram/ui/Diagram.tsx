@@ -117,7 +117,7 @@ function Browser({catalog, sql, related, editor, busy, refresh, read}: Pick<Prop
         {history.length > 1 && <button className="bare" disabled={busy} onClick={() => setHistory(history.slice(0, -1))}>
           <ArrowLeft size={16}/>Назад
         </button>}
-        <span className="sub">Выбери строку, чтобы увидеть её поля и связи.</span>
+        <span className="sub">Выбери строку и перейди по внешнему ключу.</span>
       </div>
       <div className="er-body">
         <Rows snapshot={snapshot} busy={busy} turn={turn}
@@ -136,7 +136,7 @@ function Browser({catalog, sql, related, editor, busy, refresh, read}: Pick<Prop
           {value === 'all' ? name : value === 'task' ? 'Задание' : 'Текущий SQL'}
         </button>)}
       </div>
-      <Filter query={query} set={reset} hint="Таблица или поле"/>
+      <Filter query={query} set={reset} hint="Поиск по схеме" aria-label="Поиск по имени таблицы или столбца"/>
       {editor && <button className="bare er-edit" aria-expanded={editing} onClick={() => edit(!editing)}
         aria-label={editing ? 'Скрыть SQL' : 'Редактировать SQL'}>
         <FileCode2 size={16}/><span>{editing ? 'Скрыть' : 'Редактировать'}</span> SQL
@@ -145,7 +145,7 @@ function Browser({catalog, sql, related, editor, busy, refresh, read}: Pick<Prop
     </div>
     {editing && <div className="code-area er-editor">{editor}</div>}
     {!selected ? <Empty icon={Database} title={!catalog.tables.length ? 'Нет доступных таблиц' :
-      query ? 'Нет совпадений' : scope === 'sql' ? 'В запросе не найдены доступные таблицы' : 'В задании нет доступных таблиц'}>
+      query ? 'Нет совпадений' : scope === 'sql' ? 'В запросе не удалось найти доступные таблицы' : 'Для задания не найдены доступные таблицы'}>
       <button className="link" onClick={() => {setScope('all'); reset('')}}>Показать всю схему</button>
     </Empty> :
       <div className="er-body">
@@ -171,7 +171,7 @@ export function Diagram({execute, source, cancel, onClose, ...props}: Props) {
       const value = await load(async sql => {
         const answer = await execute(sql)
         if (!answer) throw new Error('Запрос отменён.')
-        if (session && session !== answer.source) throw new Error('Сеанс изменился. Обнови схему.')
+        if (session && session !== answer.source) throw new Error('Подключение изменилось. Обнови схему.')
         session = answer.source
         return answer
       })
@@ -194,7 +194,7 @@ export function Diagram({execute, source, cancel, onClose, ...props}: Props) {
     </div>
     {catalog ? <Browser {...props} catalog={catalog} busy={busy} refresh={refresh}
       read={async (table, filter, offset) => (await request(run => preview(run, table, filter, offset), source))?.value}/> :
-      !busy && <Empty icon={Database} title={loaded ? 'Сеанс изменился' : 'Не удалось загрузить схему'}>
+      !busy && <Empty icon={Database} title={loaded ? 'Схема относится к предыдущему сеансу' : 'Не удалось загрузить схему'}>
         <button className="link" onClick={refresh}>{loaded ? 'Обновить схему' : 'Повторить'}</button>
       </Empty>}
   </Dialog>, document.body)
