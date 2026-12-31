@@ -68,4 +68,4 @@ Match the three distinct PIDs to the session IDs in the lab. Now you can [observ
 
 ---
 
-[User guide](trainer/README.md) · [Database schema](db/README.md) · [Build from source](trainer/README.md#сборка-из-исходников) · [Architecture](trainer/ARCHITECTURE.md) · [Project documentation](docs/README.md)
+[User guide](trainer/README.md) · [Database schema](db/README.md) · [Build from source](trainer/README.md#сборка-из-исходников) · [Architecture](trainer/ARCHITECTURE.md) · [Project documentation](docs/README.md) · [Roadmap (in Russian)](docs/roadmap/README.md)
