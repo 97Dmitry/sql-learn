@@ -8,6 +8,6 @@
 4. [Самопроверка](90-self-check.md)
 5. [Чтение и источники](91-further-reading.md)
 
-Примеры рассчитаны на PostgreSQL 18. Выполняй их под `sql_student` при `search_path = pg_catalog, academy` и `TimeZone = UTC`. В результатах `│` разделяет столбцы, `∅` обозначает `NULL`, `t` и `f` — истину и ложь.
+[Настройки PostgreSQL 18 и обозначения в результатах запросов](../../../00-overview.md#как-читать-результаты-запросов)
 
 [Практика 01](../practices/practice-01.md) · [Условия перехода](../../../progression-policy.md)

@@ -1,6 +1,6 @@
 # 02.07. Документ JSONB и реляционные значения
 
-[К модулю](../../README.md) · [Выжимка](../summary.md) · [Карта тем](../topics.md) · [Карточка](../../../reference/module-02.md#урок-07)
+[К модулю](../../README.md) · [Конспект](../summary.md) · [Карта тем](../topics.md) · [Карточка](../../../reference/module-02.md#урок-07)
 
 1. [Как прочитать свойства товара](00-orientation.md)
 2. [Извлечение значений из json и jsonb](01-representation.md) · [Тип значения JSON](01-representation.md#какой-тип-у-корня-документа)
@@ -9,6 +9,6 @@
 5. [Самопроверка](90-self-check.md)
 6. [Дополнительное чтение и документация](91-further-reading.md)
 
-Примеры выполнены в PostgreSQL 18 под ролью `sql_student` с настройками `search_path = pg_catalog, academy` и `TimeZone = UTC`. В результатах `│` разделяет столбцы, `∅` обозначает SQL `NULL`, `t` и `f` — истину и ложь.
+[Настройки PostgreSQL 18 и обозначения в результатах запросов](../../../00-overview.md#как-читать-результаты-запросов)
 
 [Практика 01](../practices/practice-01.md) · [Условия перехода](../../../progression-policy.md)
