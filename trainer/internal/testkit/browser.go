@@ -43,7 +43,7 @@ func BrowserTurn(raw []byte) string {
 	if data.Practice.Lesson == "" || len(data.Practice.Tasks) < 12 || !bytes.Contains(request.OutputSchema, []byte(`"scores"`)) {
 		return "incomplete course context"
 	}
-	v := course.Verdict{Feedback: "Проверка учебной версии", Next: "Сверьте границы диапазона.", Scores: []int{}, Blockers: []string{}}
+	v := course.Verdict{Feedback: "Проверка учебной версии", Next: "Сверь границы диапазона.", Scores: []int{}, Blockers: []string{}}
 	full := data.Practice.ID == data.Student.ID
 	failed := !strings.HasPrefix(data.Practice.ID, "P")
 	if full {
@@ -59,9 +59,9 @@ func BrowserTurn(raw []byte) string {
 		if strings.TrimSpace(data.Student.Answers[t.ID]) == "" {
 			return "missing answer"
 		}
-		item := course.ReviewItem{ID: t.ID, Status: "ok", Note: "Контракт соблюдён."}
+		item := course.ReviewItem{ID: t.ID, Status: "ok", Note: "Решение соответствует условию."}
 		if failed && (!full || t.Number == 1 || t.Number == 3) {
-			item.Status, item.Note = "revise", "Проверьте случай равных значений."
+			item.Status, item.Note = "revise", "Проверь случай равных значений."
 		}
 		v.Items = append(v.Items, item)
 	}

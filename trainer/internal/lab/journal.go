@@ -44,7 +44,7 @@ func (l *Manager) save(state journal) error {
 		err = platform.WritePrivate(l.path, raw)
 	}
 	if err != nil {
-		return errors.New("Не удалось сохранить привязку Docker в каталоге профиля. Проверь права и место на диске.")
+		return errors.New("Не удалось записать параметры лаборатории Docker в каталог профиля. Проверь права на запись и свободное место на диске.")
 	}
 	return nil
 }
@@ -86,7 +86,7 @@ func (s journal) status(ctx context.Context, d dockerCLI) (Status, error) {
 func (s journal) docker(ctx context.Context) (dockerCLI, string, error) {
 	d, id, err := connectDocker(ctx)
 	if err == nil && s.Engine != "" && s.Engine != id {
-		return d, id, errors.New("Выбран другой Docker Engine. Вернись к локальному движку, на котором создана лаборатория.")
+		return d, id, errors.New("Выбран другой Docker Engine. Переключись на тот локальный экземпляр Docker, в котором ты создал лабораторию.")
 	}
 	return d, id, err
 }

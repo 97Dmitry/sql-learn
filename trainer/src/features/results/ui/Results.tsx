@@ -49,7 +49,7 @@ export const TableView = memo(function TableView({grid}: {grid: Grid}) {
     Изменено строк: {count}
   </Empty>
   return <div className="grid-scroll scroll">
-    <span id={hint} className="sr-only">По номерам строк можно перемещаться стрелками вверх и вниз, Home и End. Enter открывает строку целиком.</span>
+    <span id={hint} className="sr-only">Выбери номер строки стрелками вверх и вниз. Клавиша Home переводит к первой строке, End к последней. Нажми Enter, чтобы открыть строку целиком.</span>
     <table className="results-table" aria-label="Результат запроса" aria-describedby={hint}>
       <thead><tr><th scope="col">#</th>{columns.map((c, i) =>
         <th key={i} scope="col" title={`${c.name} · ${c.type}`}>{c.name}<span>{shortType(c.type)}</span></th>)}</tr></thead>
@@ -58,7 +58,7 @@ export const TableView = memo(function TableView({grid}: {grid: Grid}) {
           current={index === Math.min(current, rows.length - 1)} select={select} inspect={inspect}/>)}
       </tbody>
     </table>
-    {!rows.length && <Empty icon={Table2} title="Ни одной строки">{count ? 'Достигнут предел отображения.' : 'Запрос выполнен. Условия не выбрали данных.'}</Empty>}
+    {!rows.length && <Empty icon={Table2} title="Ни одной строки">{count ? 'Лимит вывода исчерпан.' : 'В результате нет данных.'}</Empty>}
     {expanded !== undefined && rows[expanded] && <Dialog title={`Строка ${expanded + 1}`} onClose={() => inspect(undefined)}>
       <div className="scroll row-detail">
         {columns.map((c, i) => <div key={i}>
@@ -74,11 +74,11 @@ const help: Record<string, string> = {
   '42601': 'Проверь запятые, скобки и кавычки в отмеченном месте и перед ним. В режиме чтения запускай по одной команде.',
   '42703': 'В этой части запроса нет столбца с таким именем. Проверь написание имени и место, где ты используешь псевдоним.',
   '42P01': 'Проверь имя таблицы и схему. Если в FROM ты задал таблице псевдоним, обращайся к ней по этому псевдониму.',
-  '42702': 'Это имя подходит сразу к нескольким столбцам. Уточни, из какой таблицы взять значение.',
-  '42803': 'Проверь, где в запросе стоят агрегатные функции. Для каждого выражения в SELECT должно быть понятно, какое одно значение оно возвращает для группы.',
-  '22012': 'В запросе возникло деление на ноль. Какой результат требуется в этом случае по условию?',
-  '25006': 'Запись запрещена в транзакции только для чтения. Для опыта в браузере открой настройки PGlite и выбери песочницу.',
-  '42501': 'У sql_student нет прав на это действие. Свои объекты создавай только в sandbox.',
+  '42702': 'У нескольких столбцов одно имя. Уточни, из какой таблицы взять значение.',
+  '42803': 'Проверь группировку и вызовы агрегатных функций. Каждое выражение в списке SELECT должно давать одно значение для всей группы.',
+  '22012': 'Делитель равен нулю. Какой результат в этом случае требует условие задания?',
+  '25006': 'В транзакции только для чтения нельзя менять данные. Для опытов с записью в браузере включи песочницу в настройках базы.',
+  '42501': 'У текущей роли нет прав на это действие. Свои объекты создавай в схеме sandbox.',
   '25P02': 'Найди первую ошибку в этой транзакции. Чтобы продолжить работу, откати транзакцию или вернись к точке сохранения, созданной до ошибки.',
 }
 
@@ -87,7 +87,7 @@ export function ResultTools({grid}: {grid?: Grid}) {
   if (!grid?.columns.length) return null
   return <div className="result-tools">
     <CopyButton text={text} label="Скопировать показанные строки с заголовками"/>
-    <IconButton icon={Download} size={17} label="Скачать показанные строки CSV"
+    <IconButton icon={Download} size={17} label="Скачать показанные строки в формате CSV"
       onClick={() => download('sql-learn.csv', '\uFEFF' + exportText(grid, true), 'text/csv')}/>
   </div>
 }
@@ -114,7 +114,7 @@ export function Results({status, run, index, setIndex, stale, locate}: {
         </select>}
         {stale && <span>После запуска текст изменён</span>}
         {run.partial && <span>Выделенный фрагмент</span>}
-        {grid?.clipped && <span>Вывод сокращён. Экспортируются только показанные данные.</span>}
+        {grid?.clipped && <span>Вывод сокращён. В файл попадут только показанные данные.</span>}
         {!!notices.length && <details><summary>Сообщения ({notices.length})</summary>
           {notices.map((text, i) => <p key={i}>{text}</p>)}</details>}
       </div>}

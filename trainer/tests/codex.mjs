@@ -30,7 +30,7 @@ await launch(async ({page, start, url}) => {
   }
   const setup = async () => {
     await click('Настройки')
-    await page.getByRole('button', {name:/^Codex · модель и effort/}).click()
+    await page.getByRole('button', {name:/^Codex · модель и глубина рассуждения/}).click()
     await find('.codex-settings').waitFor()
   }
   await setup()
@@ -58,7 +58,7 @@ await launch(async ({page, start, url}) => {
   await click('Разобрать в Codex')
   await text('.confirm','advanced')
   await confirm()
-  await text('.report','Проверьте случай равных значений.')
+  await text('.report','Проверь случай равных значений.')
   await text('.report','advanced · high')
   await answerAll('02.01.01')
   await text('.assessment','Требуется доработка')

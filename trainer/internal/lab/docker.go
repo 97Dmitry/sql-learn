@@ -27,7 +27,7 @@ const (
 var (
 	tokenPattern = regexp.MustCompile(`^[0-9a-f]{32}$`)
 	dockerID     = regexp.MustCompile(`^[0-9a-f]{64}$`)
-	errOwner     = errors.New("Не удалось подтвердить принадлежность контейнера или тома этому профилю. Операция остановлена.")
+	errOwner     = errors.New("Тренажёр остановил операцию, поскольку не удалось подтвердить, что контейнер или том принадлежит этому профилю.")
 	errDocker    = errors.New("Docker недоступен. Запусти Docker Engine или Docker Desktop в режиме Linux-контейнеров и обнови статус.")
 )
 
@@ -168,7 +168,7 @@ func (d dockerCLI) create(ctx context.Context, r *resource, seed []byte) error {
 		"-e", "POSTGRES_DB=sql_learn", "-e", "POSTGRES_USER=sql_admin", "-e", "POSTGRES_PASSWORD="+randomToken(),
 		r.Image, "postgres", "-c", "listen_addresses=127.0.0.1")
 	if err != nil {
-		return errors.New("Не удалось создать контейнер. Проверь место на диске и доступность 1 ГиБ памяти в Docker.")
+		return errors.New("Не удалось создать контейнер. Убедись, что на диске хватает места и для Docker выделен хотя бы 1 ГиБ памяти.")
 	}
 	if !dockerID.MatchString(id) {
 		return errOwner
@@ -239,7 +239,7 @@ func (d dockerCLI) start(ctx context.Context, r resource, fresh bool) error {
 		check, err := d.run(wait, nil, "exec", "--user", "postgres", "-e", "PGOPTIONS=-c default_transaction_read_only=on -c statement_timeout=10s",
 			c.ID, "psql", "-XqAt", "-U", "sql_student", "-d", "sql_learn", "-c", query)
 		if err != nil || check != "t" {
-			return errors.New("Новый экземпляр не прошёл проверку версии, таблиц или прав.")
+			return errors.New("Проверь версию PostgreSQL, состав таблиц и права ролей в новой базе. По крайней мере одно из требований не выполнено.")
 		}
 	}
 	return nil

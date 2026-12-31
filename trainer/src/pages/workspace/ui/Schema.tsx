@@ -30,7 +30,7 @@ function DataPreview({table, grid, close}: {table: Table; grid: Grid; close: () 
       <ResultTools grid={filtered}/>
     </div>
     <TableView key={query} grid={filtered}/>
-    <div className="result-foot">По первичному ключу · Нажми на номер строки для просмотра всех полей.</div>
+    <div className="result-foot">Строки упорядочены по первичному ключу. Нажми на номер строки, чтобы увидеть все значения.</div>
   </Dialog>
 }
 
@@ -55,11 +55,11 @@ export function Relation({table, insert, compact = false, open, toggle, onRefere
   const canPreview = course.data.tables.includes(table) && !table.schema && columns.some(c => c.key)
   async function inspect() {
     if (!canPreview) return
-    if (db.state().phase !== 'ready') return notify('Дождись готовности PostgreSQL.')
+    if (db.state().phase !== 'ready') return notify('Дождись, пока PostgreSQL будет готов к работе.')
     const list = (cols: Column[]) => cols.map(c => identifier(c.name)).join(', ')
     const result = await db.run(`SELECT ${list(columns)} FROM academy.${identifier(name)}
       ORDER BY ${list(columns.filter(c => c.key))} LIMIT 500`)
-    if (result.error || !result.grids.length) return notify(result.error?.message ?? 'Не удалось открыть данные.')
+    if (result.error || !result.grids.length) return notify(result.error?.message ?? 'Не удалось получить строки таблицы.')
     setData(result.grids[0])
   }
   return <section className={cx('relation', compact && 'mini')} data-relation={name}>
@@ -113,8 +113,8 @@ export function Schema({item, tables, target, insert, openDiagram}: {
   }, [target])
   return <div className="schema-view">
     <button className="link" onClick={openDiagram} disabled={phase !== 'ready'}><Network size={16}/>Связи на ER-диаграмме</button>
-    <Filter query={query} set={set} hint="Таблица, поле или тип"/>
-    <p className="sub">Нажми на поле для вставки. <Eye size={14}/> данные, <KeyRound size={12} className="pk"/> ключ, <Link2 size={13} className="fk"/> связь, <b>?</b> допускает NULL.</p>
+    <Filter query={query} set={set} hint="Таблица, столбец или тип"/>
+    <p className="sub">Нажми на имя столбца, чтобы вставить его в запрос. <Eye size={14}/> строки таблицы, <KeyRound size={12} className="pk"/> первичный ключ, <Link2 size={13} className="fk"/> внешний ключ, <b>?</b> допускает NULL.</p>
     <div ref={body}>
       {list.map(t => <Relation key={tableName(t)} table={t} insert={insert}
         open={opened.has(t.name) || !!search && list.length <= 3}
@@ -125,7 +125,7 @@ export function Schema({item, tables, target, insert, openDiagram}: {
           open(next)
           if (search && list.length <= 3) set('')
         }} onReference={schema}/>)}
-      {!list.length && <Empty icon={Table2} title="Нет таких полей или таблиц"/>}
+      {!list.length && <Empty icon={Table2} title="Нет таких таблиц или столбцов"/>}
     </div>
   </div>
 }

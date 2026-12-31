@@ -85,7 +85,7 @@ func (p *Practice) includeNotes(module string, chapters []string, docs map[strin
 			(module >= "08" && body || strings.Contains(conditions, name) ||
 				strings.HasSuffix(name, "-contract.md") || strings.HasSuffix(name, "-policy.md"))) {
 			if docs[key] == "" {
-				return errors.New("нет материала проверки: " + key)
+				return errors.New("не удалось найти материал для проверки: " + key)
 			}
 			p.Notes = append(p.Notes, docs[key])
 			hasEvents = hasEvents || key == eventsContract
@@ -94,7 +94,7 @@ func (p *Practice) includeNotes(module string, chapters []string, docs map[strin
 	if !hasEvents && (strings.Contains(conditions, "08.07") || strings.Contains(conditions, "sandbox.events") ||
 		strings.Contains(conditions, "`events`")) {
 		if docs[eventsContract] == "" {
-			return errors.New("отсутствует контракт стенда 08.07")
+			return errors.New("нет описания требований к стенду урока 08.07")
 		}
 		p.Notes = append(p.Notes, docs[eventsContract])
 	}
@@ -151,7 +151,7 @@ func Load(files fs.FS) (*Catalog, error) {
 					return nil, err
 				}
 				if _, exists := c.practices[p.ID]; exists || len(p.Tasks) == 0 || p.ID == "" {
-					return nil, errors.New("повтор или отсутствие практики в курсе")
+					return nil, errors.New("в курсе пропущена или повторяется практика")
 				}
 				c.practices[p.ID] = p
 				for _, t := range p.Tasks {
@@ -164,7 +164,7 @@ func Load(files fs.FS) (*Catalog, error) {
 		}
 	}
 	if len(c.practices) == 0 || len(c.docs) == 0 || len(c.schema) == 0 {
-		return nil, errors.New("учебный набор неполон")
+		return nil, errors.New("в сборке нет части учебных материалов")
 	}
 	return c, nil
 }

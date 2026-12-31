@@ -117,7 +117,7 @@ export function App({course: base}: {course: Course}) {
     },
   }), [course, navigate, notify, store])
   if (stopped) return <main className="boot"><img src="/logo.svg" alt=""/><h1>Сервер остановлен</h1>
-    <p>Окно можно закрыть. Для продолжения снова запусти SQL Learn.</p></main>
+    <p>Закрой окно. Чтобы продолжить работу, снова запусти SQL Learn.</p></main>
   return <CourseProvider value={course}><NavigationProvider value={navigation}>
     <header className="masthead">
       <div className="topbar">

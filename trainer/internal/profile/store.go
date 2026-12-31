@@ -48,12 +48,12 @@ func Open(dir string, c *course.Catalog) (*Store, error) {
 	}
 	lock, err := platform.LockProfile(filepath.Join(dir, "profile.lock"))
 	if err != nil {
-		return nil, fmt.Errorf("профиль недоступен. Закройте вторую копию SQL Learn или выберите -data: %w", err)
+		return nil, fmt.Errorf("профиль недоступен. Закрой вторую копию SQL Learn или укажи другой каталог параметром -data: %w", err)
 	}
 	s := &Store{path: filepath.Join(dir, "profile-v2.json"), lock: lock, base: c, active: c}
 	if err := s.load(); err != nil {
 		lock.Close()
-		return nil, fmt.Errorf("%s: %w. Файл сохранён без изменений; для чистого профиля используйте -data с другим каталогом", s.path, err)
+		return nil, fmt.Errorf("%s: %w. Файл не изменился. Для нового профиля укажи другой каталог параметром -data", s.path, err)
 	}
 	return s, nil
 }

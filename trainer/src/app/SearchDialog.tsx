@@ -33,7 +33,7 @@ export function SearchDialog({item, initialTerm}: {item: Exercise; initialTerm: 
         role="combobox" aria-label="Поиск по курсу" aria-autocomplete="list" aria-expanded={results.length > 0}
         aria-controls={results.length ? listID : undefined} aria-activedescendant={results.length ? `${listID}-${index}` : undefined}/>
       <span role="status" className="sr-only">{query.trim() && (results.length ?
-        `Показано результатов: ${results.length}. Выбор стрелками вверх и вниз, открыть — Enter.` : 'Совпадений нет')}</span>
+        `Показано результатов: ${results.length}. Выбери результат стрелками вверх и вниз. Нажми Enter, чтобы открыть его.` : 'Совпадений нет')}</span>
       <div className="scroll search-list" ref={list} id={listID} role={results.length ? 'listbox' : undefined}
         aria-label={results.length ? 'Результаты поиска' : undefined}>
         {!query.trim() ? <>

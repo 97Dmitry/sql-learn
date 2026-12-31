@@ -13,7 +13,7 @@ import (
 func TestRetakeUsesOnlySelectedAttempt(t *testing.T) {
 	c, p := testkit.Catalog(t), profile.NewProgress()
 	const id = "01.01.01"
-	r := course.Verdict{Feedback: "Нужно уточнение", Next: "Объясните границу", Blockers: []string{"Граница"}, Scores: []int{40, 18, 10, 8, 9},
+	r := course.Verdict{Feedback: "Нужно уточнение", Next: "Объясни границу", Blockers: []string{"Граница"}, Scores: []int{40, 18, 10, 8, 9},
 		Items: []course.ReviewItem{{ID: id + ".01", Status: "ok", Note: "Да"}, {ID: id + ".02", Status: "revise", Note: "Нет"}}}
 	p.Practices[id] = []profile.Assessment{
 		{At: 200, Review: r, Answers: map[string]string{id + ".01": "outsideAttempt"}},

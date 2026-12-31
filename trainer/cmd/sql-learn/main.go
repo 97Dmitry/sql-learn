@@ -75,7 +75,7 @@ func run(opt options) error {
 	}
 	base, err := course.Load(files)
 	if err != nil {
-		return fmt.Errorf("нет сборки интерфейса, выполните npm run build перед go build: %w", err)
+		return fmt.Errorf("интерфейс не собран. Перед go build выполни npm run build: %w", err)
 	}
 	data, err := profileDir(opt.data)
 	if err != nil {
@@ -109,11 +109,11 @@ func run(opt options) error {
 	host, token := listener.Addr().String(), fmt.Sprintf("%x", secret)
 	handler := api.Handler(host, token, files)
 	url := "http://" + host + "/#key=" + token
-	fmt.Printf("SQL Learn  •  PostgreSQL 18\n\nВаша локальная ссылка (не передавайте её другим):\n%s\n\nПрофиль: %s\nОставьте окно открытым. Для остановки нажмите Ctrl+C.\n", url, store.Path())
+	fmt.Printf("SQL Learn  •  PostgreSQL 18\n\nОткрой локальную ссылку в браузере. Не передавай её другим.\n%s\n\nПрофиль: %s\nОставь это окно открытым. Чтобы остановить сервер, нажми Ctrl+C.\n", url, store.Path())
 	if !opt.noBrowser {
 		go func() {
 			if err := platform.Browser(url).Run(); err != nil {
-				fmt.Println("Не удалось открыть браузер. Воспользуйтесь ссылкой выше.")
+				fmt.Println("Не удалось открыть браузер. Открой ссылку выше вручную.")
 			}
 		}()
 	}

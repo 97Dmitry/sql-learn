@@ -101,38 +101,38 @@ func checkedLesson(unit course.Unit, c *course.Catalog) (course.Unit, error) {
 func (q LessonRequest) prepare(p profile.Progress, c *course.Catalog) (course.Unit, llm.Request, error) {
 	u := course.NextUnit(p.Units, q.Kind)
 	if u.ID == "" {
-		return u, llm.Request{}, LessonError("в профиле уже 100 личных уроков")
+		return u, llm.Request{}, LessonError("В профиле уже 100 личных уроков.")
 	}
 	if !llm.ValidChoice(q.Model, q.Effort) {
 		return u, llm.Request{}, llm.ErrSelection
 	}
 	input := map[string]any{"topic": q.Topic, "academy": c.Schema(), "sources": c.Sources()}
-	mode := "Составь новый урок на тему topic. Выдели в focus результаты обучения. Все targets пустые."
+	mode := "Составь новый урок на тему из поля topic. В focus перечисли навыки, которые студент освоит. Все targets пустые."
 	switch q.Kind {
 	case "lesson":
 		if len(q.Topic) > 2000 || strings.TrimSpace(q.Topic) == "" || q.From != "" || q.AttemptAt != 0 || q.Share {
-			return u, llm.Request{}, LessonError("задай тему нового урока, до 2000 байт")
+			return u, llm.Request{}, LessonError("Укажи тему нового урока. Максимальная длина текста в UTF-8 составляет 2000 байт.")
 		}
 	case "retake":
 		pr, ok := c.Practice(q.From)
 		i := slices.IndexFunc(p.Practices[q.From], func(a profile.Assessment) bool { return a.At == q.AttemptAt })
 		if !ok || i < 0 || q.Topic != "" {
-			return u, llm.Request{}, LessonError("эта попытка недоступна; обнови страницу")
+			return u, llm.Request{}, LessonError("Эта попытка недоступна. Обнови страницу.")
 		}
 		a := p.Practices[q.From][i]
 		u.From, u.AttemptAt = pr.ID, a.At
 		var pass bool
 		u.Score, u.Focus, pass = a.Review.Remediation(pr)
 		if pass {
-			return u, llm.Request{}, LessonError("эта попытка уже зачтена")
+			return u, llm.Request{}, LessonError("Эта попытка уже зачтена.")
 		}
 		input["practice"], input["feedback"], input["targetNumbers"] = pr, a.Review, u.Focus
 		if q.Share {
 			input["answers"] = a.Answers
 		}
-		mode = `Подготовь персональную пересдачу practice на основании feedback. В focus опиши повторяемые навыки, в лекции проясни причины ошибок без решения прежних задач. Сохрани уровень, широту и результаты обучения, но смени условия и комбинации ловушек. Для каждой задачи укажи targets: только относящиеся к ней номера из targetNumbers или пустой список. Все номера targetNumbers должны встретиться хотя бы один раз. Не копируй прежние формулировки.`
+		mode = `Подготовь персональную пересдачу практики из поля practice по отзыву из feedback. В focus перечисли навыки для повторения. В лекции объясни причины ошибок, не раскрывая решения прежних задач. Сохрани уровень сложности, набор тем и проверяемые навыки. Измени условия и подбери другие сочетания пограничных случаев. Для каждой задачи укажи targets: только относящиеся к ней номера из targetNumbers или пустой список. Все номера targetNumbers должны встретиться хотя бы один раз. Не копируй прежние формулировки.`
 	default:
-		return u, llm.Request{}, LessonError("неизвестный вид урока")
+		return u, llm.Request{}, LessonError("Неизвестный вид урока.")
 	}
 	payload, err := json.Marshal(input)
 	return u, llm.Request{Role: author, Instructions: mode, Schema: lessonSchema, Payload: payload, Model: q.Model, Effort: q.Effort}, err

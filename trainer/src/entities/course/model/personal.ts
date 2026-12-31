@@ -38,12 +38,12 @@ export function material(u: Unit) {
       '> Личный урок. Проверь текст запроса перед запуском. Сравни полученный результат с ожидаемым и сверь объяснение с документацией PostgreSQL.',
     ...l.sections.map(s => `# ${text(s.title)}\n\n${text(s.body)}\n\n\`\`\`sql\n${s.sql.trim()}\n\`\`\`\n\n` +
       `${text(s.expected)}\n\n${text(s.pitfall)}`),
-    `# Самопроверка и чтение\n\n${bullets(l.questions)}\n\n## Источники PostgreSQL 18\n\n` +
+    `# Вопросы для самопроверки\n\n${bullets(l.questions)}\n\n## Документация PostgreSQL 18\n\n` +
       l.reading.map(key => `- [${key}](${reference(key)})`).join('\n'),
   ]
   const docs = Object.fromEntries(contents.map((body,i) => [`${path}${pad(i)}.md`, body]))
   const intro = `## Контекст\n\n${text(l.context)}\n\n## Правила сдачи\n\n${bullets(l.rules)}\n\n` +
-    `## Блокирующие ошибки\n\n${bullets(l.blockers)}\n\nПорог — 70 из 100 без блокирующих ошибок и непроверенных ответов. [Критерии оценки](../../course/review-rubric.md).`
+    `## Блокирующие ошибки\n\n${bullets(l.blockers)}\n\nДля зачёта нужно набрать не менее 70 баллов из 100. Все ответы должны быть проверены. Если в решении есть блокирующая ошибка, практика не засчитывается. [Критерии оценки](../../course/review-rubric.md).`
   const id = u.id + '.01'
   const tasks = l.tasks.map((t, i): Task => ({
     id: `${id}.${pad(i+1)}`, number: i+1, text: text(t.text), block: `Блок ${t.block}. ${groups[t.block]}`,

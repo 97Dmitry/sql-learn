@@ -29,7 +29,7 @@ type Submission struct {
 //go:embed prompts/teacher.txt
 var teacher string
 
-var ErrReviewResult = errors.New("ответ Codex не прошёл проверку формата. Оценка не сохранена")
+var ErrReviewResult = errors.New("Ответ Codex не соответствует формату проверки. Оценка не сохранена.")
 
 // Review uses the same set of exercise IDs to request and verify the grade.
 func (s *Service) Review(ctx context.Context, sub Submission) (course.Verdict, error) {
@@ -63,10 +63,10 @@ type reviewPlan struct {
 func (s Submission) prepare(c *course.Catalog) (reviewPlan, error) {
 	p, full := c.Practice(s.ID)
 	ids := []string{s.ID}
-	mode := `Проверь только одну задачу с указанным ID в answers, по остальным дан только контекст. В items одна запись с этим ID. scores = []. Не выдавай процента и не решай вопрос о зачёте всей практики.`
+	mode := `Проверь только задание с идентификатором из answers. Остальные задания задают контекст. В items оставь одну запись с этим идентификатором. Верни scores = []. Не выставляй баллы, не указывай процент и не определяй зачёт за всю практику.`
 	if full {
 		ids = p.IDs()
-		mode = `Оцени всю практику за одну попытку. В items ровно одна запись на каждый ID из answers. scores = пять целых баллов по категориям рубрики (максимумы 45,20,15,10,10 в этом порядке). Объясни снятые баллы в feedback. В blockers укажи все критические дефекты, даже при сумме >=70. Для непроверяемого обязательного требования укажи unclear, опиши недостающие доказательства.`
+		mode = `Оцени одну попытку по всей практике. В items добавь ровно одну запись на каждый идентификатор из answers. В scores укажи пять целых чисел по категориям рубрики. Максимумы по порядку составляют 45, 20, 15, 10 и 10 баллов. В feedback объясни, за что сняты баллы. В blockers перечисли все блокирующие ошибки, даже если студент набрал 70 баллов или больше. Если обязательное требование нельзя проверить, укажи unclear и объясни, каких данных не хватает.`
 	} else {
 		p, _ = c.ForTask(s.ID)
 	}

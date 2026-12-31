@@ -20,7 +20,7 @@ export function choice(settings: Settings, models: Model[] = []) {
   const levels = model?.supportedReasoningEfforts ?? []
   const effort = settings.effort || model?.defaultReasoningEffort || ''
   const valid = !!model && (!effort || levels.some(l => l.reasoningEffort === effort))
-  return {model, levels, effort, valid, label: valid ? [model.displayName, effort].filter(Boolean).join(' · ') : 'Выбери модель и effort'}
+  return {model, levels, effort, valid, label: valid ? [model.displayName, effort].filter(Boolean).join(' · ') : 'Выбери модель и глубину рассуждения'}
 }
 
 // Reviews outlive tab and exercise switches. The submitted snapshot is kept
@@ -77,7 +77,7 @@ export class Reviews {
     this.publish({busy: id, error: '', last: id})
     try {
       await store.flush()
-      if (store.state().error) throw new Error('Сначала сохрани черновики. Проверка не отправлена.')
+      if (store.state().error) throw new Error('Не удалось сохранить черновики. Тренажёр не отправил ответы в Codex.')
       const review = await api<Verdict>('review', {id, answers, output, model, effort, revision: store.savedRevision}, controller.signal)
       if (controller.signal.aborted) return false
       if (Object.hasOwn(answers, id)) {
@@ -100,7 +100,7 @@ export class Reviews {
       return true
     } catch (e) {
       this.publish({error: controller.signal.aborted ?
-        'Запрошена отмена. Повторной отправки не будет. Уже начатая проверка могла использовать лимит Codex.' : message(e)})
+        'Тренажёр запросил отмену проверки и не отправит ответы повторно. Начатая проверка могла израсходовать часть лимита Codex.' : message(e)})
       return false
     } finally {
       this.request = undefined

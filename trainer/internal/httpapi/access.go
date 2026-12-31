@@ -31,7 +31,7 @@ func authenticated(token string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		site := r.Header.Get("Sec-Fetch-Site")
 		if (site != "" && site != "same-origin") || token == "" || r.Header.Get("Authorization") != "Bearer "+token {
-			problem(w, http.StatusUnauthorized, "Откройте ссылку из окна запущенного SQL Learn.")
+			problem(w, http.StatusUnauthorized, "Открой ссылку из окна запущенного SQL Learn.")
 			return
 		}
 		if r.Method == http.MethodPost {

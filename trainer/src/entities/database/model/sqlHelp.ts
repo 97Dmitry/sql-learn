@@ -24,13 +24,13 @@ export function callForm(row: Signature) {
 }
 
 export const special = new Map<string, string>([
-  ['coalesce', 'COALESCE(значение, …) → первое значение, отличное от NULL, или NULL'],
+  ['coalesce', 'COALESCE(значение, …) → первое значение, отличное от NULL. Если такого значения нет, результат NULL'],
   ['nullif', 'NULLIF(a, b) → NULL при равенстве, иначе первый аргумент после разрешения типов'],
-  ['greatest', 'GREATEST(значение, …) → максимум известных значений; NULL, если все неизвестны'],
-  ['least', 'LEAST(значение, …) → минимум известных значений; NULL, если все неизвестны'],
-  ['grouping', 'GROUPING(выражение, …) → integer · битовая маска отсутствующих ключей'],
+  ['greatest', 'GREATEST(значение, …) → наибольшее значение. PostgreSQL пропускает NULL и возвращает NULL, только если все аргументы NULL'],
+  ['least', 'LEAST(значение, …) → наименьшее значение. PostgreSQL пропускает NULL и возвращает NULL, только если все аргументы NULL'],
+  ['grouping', 'GROUPING(выражение, …) → integer · битовая маска выражений, которые не входят в текущий набор группировки'],
   ['extract', 'EXTRACT(поле FROM источник) → numeric'],
   ['normalize', 'NORMALIZE(строка [, форма]) → text · форма NFC, NFD, NFKC или NFKD'],
-  ['position', 'POSITION(подстрока IN строка) → integer · 0 при отсутствии'],
+  ['position', 'POSITION(подстрока IN строка) → integer · 0, если подстрока не найдена'],
   ['trim', 'TRIM([LEADING | TRAILING | BOTH] [символы] FROM строка) → text'],
 ])

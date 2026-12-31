@@ -36,7 +36,7 @@ type Model struct {
 }
 
 var (
-	ErrSelection = errors.New("модель или уровень рассуждения недоступны. Обнови список в настройках Codex")
+	ErrSelection = errors.New("Выбранная модель или глубина рассуждения недоступна. Обнови список в настройках Codex.")
 	modelName    = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_./:+-]{0,149}$`)
 	effortName   = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,39}$`)
 )

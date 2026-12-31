@@ -34,7 +34,7 @@ export async function resultHashes(input: Cell[][], {decimal, keys}: Pick<Result
 // Return the first observable discrepancy, without giving away an answer.
 // A matching snapshot is evidence for this dataset only; it never grants credit.
 export async function discrepancy(rule: ResultRule, grid?: Grid): Promise<string> {
-  if (!grid || grid.columns.length !== rule.columns.length) return 'Количество столбцов в результате не совпадает с указанным в задании.'
+  if (!grid || grid.columns.length !== rule.columns.length) return 'Количество столбцов отличается от указанного в задании.'
   const changed = grid.columns.findIndex((c, i) => c.name !== rule.columns[i])
   if (changed !== -1) return `Столбец №${changed + 1}: проверь название столбца и его место в списке SELECT.`
   if (grid.count !== rule.count) return `Строк ${grid.count > rule.count ? 'больше' : 'меньше'}, чем в контрольной выборке.`
@@ -42,7 +42,7 @@ export async function discrepancy(rule: ResultRule, grid?: Grid): Promise<string
     return 'Результат сокращён. Для сравнения нужны все строки и значения целиком.'
   }
   const {bag, order} = await resultHashes(grid.rows, rule)
-  if (!rule.bags.includes(bag)) return 'Число строк совпадает. Проверь значения в столбцах и число повторений каждой строки.'
+  if (!rule.bags.includes(bag)) return 'Число строк совпадает. Проверь значения и то, сколько раз встречается каждая строка.'
   if (order && !rule.orders?.includes(order)) {
     return 'Все строки совпадают, но их порядок отличается от указанного в задании.'
   }

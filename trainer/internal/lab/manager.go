@@ -37,7 +37,7 @@ type provisioner interface {
 // Save the new pointer before touching any data on the retired volume.
 func (l *Manager) replace(ctx context.Context, d provisioner, s *journal) error {
 	if s.Pending != nil {
-		return errors.New("Сначала заверши очистку неиспользуемого тома.")
+		return errors.New("Сначала удали неиспользуемый том.")
 	}
 	seed, err := fs.ReadFile(l.assets, "bundle/init.sql")
 	if err != nil || len(seed) == 0 {
@@ -81,7 +81,7 @@ func (l *Manager) resume(ctx context.Context, d dockerCLI, s *journal) error {
 		return err
 	}
 	if !volume {
-		return errors.New("Том удалён вне тренажёра. Для новой базы требуется подтверждение сброса.")
+		return errors.New("Том удалили вне тренажёра. Чтобы создать новую базу, подтверди сброс.")
 	}
 	// A manually removed container can be rebuilt from its verified
 	// named volume. Never initialize an empty replacement implicitly.

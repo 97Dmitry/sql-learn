@@ -126,12 +126,12 @@ func (s *session) run(sql string) (a Answer, err error) {
 		case *pgproto3.NotificationResponse:
 			a.notice(m.Channel + ": " + m.Payload)
 		case *pgproto3.CopyInResponse:
-			s.client.Send(&pgproto3.CopyFail{Message: "Для потока COPY FROM STDIN используй psql."})
+			s.client.Send(&pgproto3.CopyFail{Message: "Чтобы передать данные через COPY FROM STDIN, используй psql."})
 			if err = s.client.Flush(); err != nil {
 				return a, err
 			}
 		case *pgproto3.CopyOutResponse:
-			a.notice("Для получения потока COPY TO STDOUT используй psql.")
+			a.notice("Чтобы получить данные через COPY TO STDOUT, используй psql.")
 		case *pgproto3.CopyBothResponse:
 			return a, errSessionLost
 		case *pgproto3.ReadyForQuery:

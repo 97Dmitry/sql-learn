@@ -123,13 +123,13 @@ func (l Content) validateText(sources []string) error {
 	raw, err := json.Marshal(l)
 	if err != nil || len(raw) > ContentLimit || !prose(l.Title, 3, 100) || strings.ContainsAny(l.Title, "\n\r") ||
 		!prose(l.Objective, 15, 1500) || !prose(l.Prerequisites, 10, 1500) || !prose(l.Context, 20, 5000) {
-		return errors.New("проверь название, цель, предварительные знания и условия практики; размер урока не должен превышать 192 КиБ")
+		return errors.New("проверь название, цель, требования к подготовке и условия практики. Размер урока не должен превышать 192 КиБ")
 	}
 	if !listOK(l.Focus, 2, 8) || !listOK(l.Questions, 3, 8) || !listOK(l.Rules, 2, 8) || !listOK(l.Blockers, 2, 8) {
-		return errors.New("нужны разные цели, вопросы самопроверки, правила и блокирующие ошибки")
+		return errors.New("проверь списки навыков, вопросов для самопроверки, правил и блокирующих ошибок. Соблюдай ограничения на длину и число пунктов, исключи повторы")
 	}
 	if len(l.Reading) < 2 || len(l.Reading) > 6 {
-		return errors.New("нужны 2–6 источников по PostgreSQL 18")
+		return errors.New("укажи от двух до шести источников по PostgreSQL 18")
 	}
 	for i, key := range l.Reading {
 		if !slices.Contains(sources, key) || slices.Contains(l.Reading[:i], key) {
@@ -144,7 +144,7 @@ func (l Content) validateText(sources []string) error {
 		sql := strings.TrimSuffix(strings.TrimSpace(sec.SQL), ";")
 		if !prose(sec.Title, 3, 150) || strings.ContainsAny(sec.Title, "\n\r") || titles[normalized(sec.Title)] ||
 			!prose(sec.Body, 300, 8000) || !prose(sec.Pitfall, 20, 2000) || !prose(sec.Expected, 10, 2000) {
-			return fmt.Errorf("раздел %d: нужны заголовок, объяснение от 300 знаков, результат и контрпример", i+1)
+			return fmt.Errorf("раздел %d: нужны уникальный заголовок, объяснение длиной от 300 до 8000 знаков, ожидаемый результат и контрпример", i+1)
 		}
 		if len(sql) > 4096 || !firstKeyword.MatchString(sql) || unsuitable.MatchString(sql) || examples[normalized(sql)] {
 			return fmt.Errorf("раздел %d: нужен отдельный пример SELECT, WITH или VALUES без команд изменения данных и комментариев", i+1)
@@ -157,7 +157,7 @@ func (l Content) validateText(sources []string) error {
 func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 	tasks := u.Content.Tasks
 	if len(tasks) < 12 || len(tasks) > 20 {
-		return errors.New("ожидается от 12 до 20 заданий")
+		return errors.New("в практике должно быть от 12 до 20 заданий")
 	}
 	known, needed := map[string]bool{}, map[int]bool{}
 	for _, t := range parent.Tasks {
@@ -165,7 +165,7 @@ func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 	}
 	for _, n := range u.Focus {
 		if n < 1 || n > len(parent.Tasks) || needed[n] {
-			return errors.New("неверные номера для повторения")
+			return errors.New("проверь номера заданий для повторения")
 		}
 		needed[n] = true
 	}
@@ -175,16 +175,16 @@ func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 		text := normalized(t.Text)
 		if len(t.Block) != 1 || !strings.Contains("ABCDE", t.Block) || t.Block < last ||
 			!prose(t.Text, 60, 4000) || known[text] || t.Tables == nil || t.Targets == nil {
-			return fmt.Errorf("задание %d: проверь блок, содержательность, отсутствие повторов, списки tables и targets", i+1)
+			return fmt.Errorf("задание %d: проверь порядок блоков, длину и уникальность условия, а также списки tables и targets", i+1)
 		}
 		for k, table := range t.Tables {
 			if !tables[table] || slices.Contains(t.Tables[:k], table) {
-				return fmt.Errorf("задание %d: неверная или повторная таблица academy", i+1)
+				return fmt.Errorf("задание %d: имя таблицы повторяется или такой таблицы нет в схеме academy", i+1)
 			}
 		}
 		for k, n := range t.Targets {
 			if !slices.Contains(u.Focus, n) || slices.Contains(t.Targets[:k], n) {
-				return fmt.Errorf("задание %d: неверная привязка к ошибке", i+1)
+				return fmt.Errorf("задание %d: в списке targets номер повторяется или отсутствует среди заданий для повторения", i+1)
 			}
 			delete(needed, n)
 		}
@@ -195,7 +195,7 @@ func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 		return errors.New("в блоках A, B и C должно быть не меньше двух заданий, а в D и E — не меньше одного")
 	}
 	if len(needed) > 0 {
-		return errors.New("пересдача не охватила все проблемные задания")
+		return errors.New("в пересдаче пропущены задания для повторения")
 	}
 	return nil
 }
