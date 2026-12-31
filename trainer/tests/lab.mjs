@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import {checkDemoSQL, launch, shot} from './app.mjs'
+import {checkTools} from './query-tools.mjs'
+import {checkPostgresDiagram} from './diagram-postgres.mjs'
 
 const labFolder = process.argv[2]
 assert.ok(labFolder && process.env.SQLLEARN_TEST_DOCKER_UI === '1', 'Запусти через go test -run TestDockerBrowser')
@@ -37,6 +39,19 @@ await launch(async ({page, start}) => {
     await page.waitForFunction(value => document.querySelector('.lab-console .results-table tbody')?.textContent.includes(value), value)
     return pid()
   }
+  async function checkSession(expected) {
+    const queries = []
+    function collect(request) {
+      if (request.url().endsWith('/api/lab/query')) {
+        const {slot, admin, session} = request.postDataJSON()
+        queries.push([slot, admin, Boolean(session)])
+      }
+    }
+    page.on('request', collect)
+    await checkTools(page, '.docker-lab')
+    page.off('request', collect)
+    assert.deepEqual(queries, Array(3).fill([expected, false, true]))
+  }
   const volume = () => lab.locator('.lab-control section details code').first().textContent()
   const inspect = async name => {
     await shot(page, name)
@@ -71,6 +86,9 @@ await launch(async ({page, start}) => {
   await lab.locator('.results-table tbody').getByText('sql_student').waitFor()
   const a = await pid()
   assert.equal(await lab.locator('.results-table tbody td:last-child').innerText(), '18')
+  await checkPostgresDiagram(page)
+  await checkSession('A')
+  assert.equal(await pid(), a)
   await type('s')
   await page.keyboard.press('Control+Space')
   assert.equal(await selected.textContent(), 'SELECT')
@@ -83,8 +101,22 @@ await launch(async ({page, start}) => {
   assert.match(await page.locator('.crumbs .connection').innerText(), /PGlite/)
   await click('Сеанс B')
   const b = await query("SELECT current_setting('application_name') AS session;", 'course-B')
+  await checkSession('B')
+  // An in-flight query must not be mistaken for an earlier successful run.
+  await type('SELECT pg_sleep(0.7), 48945 AS marker')
+  await page.keyboard.press('Control+Enter')
+  await lab.getByRole('button', {name:'Прервать сеанс'}).waitFor()
+  for (const name of ['Сравнить запросы', 'ER-диаграмма']) {
+    assert.ok(await lab.getByRole('button', {name, exact:true}).isDisabled())
+  }
+  await click('Прервать сеанс')
+  await decide('Отмена')
+  await lab.locator('.results-table').getByText('48945').waitFor()
+  assert.equal(await pid(), b)
   await click('Наблюдатель')
   const observer = await query("SELECT current_setting('transaction_read_only') AS read_only;", 'on')
+  await checkSession('observer')
+  assert.equal(await pid(), observer)
   assert.equal(new Set([a, b, observer]).size, 3)
   // Compare all three session badges with a single observation on the server.
   assert.equal(await query(sessions, 'course-observer'), observer)
@@ -105,7 +137,47 @@ await launch(async ({page, start}) => {
   await type('SELECT current_user;')
   await lab.getByRole('button',{name:/^Проверить и выполнить/}).click()
   await decide('Отмена')
+  // No privileged SQL is sent from a test. Confirm the role gate on each
+  // tool, then exercise the confirmed UI path with a local transport fixture.
+  await click('Сравнить запросы')
+  const comparison = page.locator('.comparison')
+  const variant = i => comparison.getByRole('button', {name:'Выполнить вариант ' + i})
+  await variant(1).click()
+  await decide('Отмена')
+  assert.equal(await comparison.locator('.results-table').count(), 0)
+  await comparison.getByRole('button',{name:'Закрыть'}).click()
+  await click('ER-диаграмма')
+  await decide('Отмена')
+  await page.locator('.er-diagram [role=alert]').waitFor()
+  await page.locator('.er-diagram [aria-label="Закрыть"]').click()
   assert.equal(await lab.locator('.lab-session span').count(),0)
+  const privileged = []
+  await page.route('**/api/lab/query', async route => {
+    const {slot, admin, session, sql} = route.request().postDataJSON()
+    const catalog = sql.includes('pg_catalog.pg_class')
+    privileged.push([slot, admin, session, catalog])
+    const grid = {columns:[{name:'current_user', type:'name'}], rows:[['sql_admin']], count:1, number:1, command:'SELECT 1', clipped:false}
+    if (catalog) grid.rows = [['version', JSON.stringify([[[1,'sandbox','private_table',true,'r',true]],[[1,1,'id','integer',false]],[],[]])]]
+    await route.fulfill({json:{session:'fixture', pid:999, transaction:'I', elapsed:1, notices:[], grids:[grid]}})
+  })
+  await click('Сравнить запросы')
+  for (const i of [1,2]) {
+    await variant(i).click()
+    await decide('Выполнить как sql_admin')
+    await comparison.locator('.output').nth(i-1).getByText('sql_admin', {exact:true}).waitFor()
+  }
+  await comparison.getByRole('button',{name:'Различия'}).click()
+  assert.equal(await comparison.locator('.difference-status').innerText(),'Результаты совпадают')
+  await comparison.getByRole('button',{name:'Закрыть'}).click()
+  await click('ER-диаграмма')
+  await decide('Выполнить как sql_admin')
+  await page.locator('.er-node[data-table="sandbox.private_table"]').waitFor()
+  await page.locator('.er-diagram [aria-label="Закрыть"]').click()
+  assert.deepEqual(privileged, [['admin',true,'',false],['admin',true,'fixture',false],['admin',true,'fixture',true]])
+  await page.unroute('**/api/lab/query')
+  await page.route('**/api/lab/disconnect', route => route.fulfill({json:{}}), {times:1})
+  await click('Завершить сеанс')
+  await lab.locator('.lab-session span').waitFor({state:'hidden'})
   await click('Сеанс A')
   await page.setViewportSize({width:320,height:800})
   await inspect('lab-mobile')
@@ -113,6 +185,15 @@ await launch(async ({page, start}) => {
   await click('Вернуть исходную базу')
   await decide('Отмена')
   assert.equal(await pid(),a)
+  await click('Завершить сеанс')
+  await lab.locator('.lab-session span').waitFor({state:'hidden'})
+  await click('Сравнить запросы')
+  assert.equal(await comparison.locator('.results-table').count(), 0)
+  await comparison.getByRole('button',{name:'Закрыть'}).click()
+  await click('ER-диаграмма')
+  await page.locator('.er-node').first().waitFor()
+  await page.locator('.er-diagram [aria-label="Закрыть"]').click()
+  assert.notEqual(await pid(), a)
   await click('Остановить сервер')
   await decide('Остановить сервер')
   await status('Сервер остановлен')

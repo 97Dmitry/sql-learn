@@ -158,6 +158,6 @@ export function App({course: base}: {course: Course}) {
       }}/>}
     {doc && <Reader doc={doc} close={() => stackDocs([])}
       back={stack.length > 1 ? () => stackDocs(s => s.slice(0, -1)) : undefined}/>}
-    {trial !== undefined && <Experiment initialCode={trial} close={() => experiment(undefined)}/>}
+    {trial !== undefined && <Experiment item={item} initialCode={trial} close={() => experiment(undefined)}/>}
   </NavigationProvider></CourseProvider>
 }

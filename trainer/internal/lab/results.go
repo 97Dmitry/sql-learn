@@ -15,6 +15,7 @@ type Column struct {
 	Type string `json:"type"`
 }
 type Grid struct {
+	Number  int      `json:"number"`
 	Columns []Column `json:"columns"`
 	Rows    [][]any  `json:"rows"`
 	Count   int      `json:"count"`
@@ -65,6 +66,7 @@ func (s *session) run(sql string) (a Answer, err error) {
 		return a, err
 	}
 	budget := 1_000_000
+	command := 0
 	grid := Grid{Columns: []Column{}, Rows: [][]any{}}
 	for {
 		msg, err := s.client.Receive()
@@ -101,6 +103,8 @@ func (s *session) run(sql string) (a Answer, err error) {
 			}
 			grid.Rows = append(grid.Rows, row)
 		case *pgproto3.CommandComplete:
+			command++
+			grid.Number = command
 			grid.Command = string(m.CommandTag)
 			if len(grid.Columns) == 0 {
 				parts := strings.Fields(grid.Command)

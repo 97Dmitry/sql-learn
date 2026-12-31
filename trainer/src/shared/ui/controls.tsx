@@ -47,7 +47,12 @@ export function Dialog({title, children, onClose, className, prefix, busy = fals
     return () => modal.close()
   }, [])
   return <dialog ref={ref} aria-labelledby={id} className={cx('modal', className)}
-    onCancel={e => {e.preventDefault(); if (!busy) onClose()}}
+    onCancel={e => {
+      // React also propagates cancel through a portal to the parent dialog.
+      e.preventDefault()
+      e.stopPropagation()
+      if (!busy) onClose()
+    }}
     onPointerDown={e => {outside.current = e.target === ref.current}}
     onClick={e => {if (outside.current && e.target === ref.current && !busy) onClose()}}>
     <div className="modal-frame">

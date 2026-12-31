@@ -1,12 +1,12 @@
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react'
-import {AlignLeft, ChevronRight, CircleCheck, CircleCheckBig, CloudOff, Database as DatabaseIcon, FileCode2, History, Keyboard, List, LoaderCircle, Maximize2, Minimize2, Play, RotateCcw, Save, Square, Table2} from 'lucide-react'
+import {AlignLeft, ChevronRight, CircleCheck, CircleCheckBig, CloudOff, Database as DatabaseIcon, History, Keyboard, List, LoaderCircle, Maximize2, Minimize2, Play, RotateCcw, Save, Square, Table2} from 'lucide-react'
 import {useCourse, type Exercise} from '../../../entities/course'
 import {useDatabase, useDatabaseStatus} from '../../../entities/database'
 import {initial, useProgress, useStore} from '../../../entities/profile'
-import {Editor, type EditorHandle} from '../../../features/editor'
+import {QueryEditor, useBrowserSession, type EditorHandle} from '../../../widgets/query-editor'
 import {Results, ResultTools} from '../../../features/results'
 import {useNavigation} from '../../../shared/navigation'
-import {problemFor, type Run, type Table} from '../../../shared/sql'
+import {problemFor, type Run} from '../../../shared/sql'
 import {CopyButton, Dialog, IconButton, cx, useFeedback} from '../../../shared/ui'
 import {useQuery} from '../model/useQuery'
 import {ExercisePanel, type Left} from './Exercises'
@@ -54,14 +54,9 @@ function Divider({value, change, vertical = false}: {value: number; change: (n: 
 }
 
 function RunButton({run, disabled}: {run: () => void; disabled: boolean}) {
-  const db = useDatabase()
-  const {confirm} = useFeedback()
+  const session = useBrowserSession()
   const {phase} = useDatabaseStatus()
-  if (phase === 'busy') return <button className="btn stop" onClick={async () => {
-    if (!db.sandbox || await confirm({title: 'Остановить запрос?', text: 'Временная песочница будет создана заново. SQL в редакторе сохранится.', accept: 'Остановить', danger: true})) {
-      if (db.state().phase === 'busy') db.start()
-    }
-  }}><Square size={14} fill="currentColor"/>Остановить</button>
+  if (phase === 'busy') return <button className="btn stop" onClick={session.cancel}><Square size={14} fill="currentColor"/>Остановить</button>
   return <button className="btn execute" onClick={run} disabled={disabled || phase !== 'ready'} title="Выполнить запрос или выделение (Ctrl + Enter)">
     {phase === 'loading' ? <LoaderCircle size={17} className="spin"/> : <Play size={15} fill="currentColor"/>}
     Выполнить<kbd>Ctrl ↵</kbd>
@@ -73,7 +68,8 @@ function useDatabaseView() {
   const course = useCourse()
   const status = useDatabaseStatus()
   const tables = useMemo(() => !status.extra?.length ? course.data.tables : [...course.data.tables, ...status.extra], [course, status.extra])
-  return {db, status, tables}
+  const session = useBrowserSession()
+  return {db, status, tables, session}
 }
 
 const outputTabs = [['result', Table2, 'Результат'], ['check', CircleCheckBig, 'Проверка'], ['history', History, 'История']] as const
@@ -85,7 +81,7 @@ export function Workspace({item, view, change, visible}: {
   const {read, panel, navigate, lookup} = useNavigation()
   const {notify, confirm} = useFeedback()
   const {dirty, error, profile} = useProgress()
-  const {status, tables} = useDatabaseView()
+  const {status, tables, session} = useDatabaseView()
   const [wide, focus] = useState(false)
   const [left, width] = useState(35)
   const [height, resize] = useState(53)
@@ -149,22 +145,21 @@ export function Workspace({item, view, change, visible}: {
     </div>
     <div className="workspace" style={{'--left': `${left}%`, '--top': `${height}%`} as CSSProperties}>
       <ExercisePanel key={id} item={item} tab={view.left} setTab={left => change({left, target: ''})} target={view.target}
-        tables={tables} insert={s => editor.current?.insert(s)}/>
+        tables={tables} openDiagram={() => editor.current?.diagram()} insert={s => editor.current?.insert(s)}/>
       <Divider value={left} change={width} vertical/>
       <div className="workbench">
         <section className="code-area">
-          <div className="file-bar">
-            <FileCode2 size={17}/><span className="filename">{warm ? 'запрос.sql' : `${id}.sql`}</span>
-            <button className="format push" aria-label="Форматировать" title="Форматировать запрос или выделение (Shift + Alt + F)" disabled={!code.trim()}
+          <QueryEditor key={id} ref={editor} value={code} settings={profile.settings} tables={tables} related={course.tables(item.task)}
+            filename={warm ? 'запрос.sql' : `${id}.sql`} run={run} index={index} session={session}
+            signatures={status.info?.signatures} onHelp={lookup}
+            onChange={s => store.edit(id, s)} problem={problem} onNotice={notify} onRun={execute} onSave={save}>
+            <button className="format" aria-label="Форматировать" title="Форматировать запрос или выделение (Shift + Alt + F)" disabled={!code.trim()}
               onClick={() => editor.current?.format()}><AlignLeft size={17}/><span>Форматировать</span></button>
             <i className="splitter"/>
             <IconButton icon={RotateCcw} label="Сбросить запрос" size={17} disabled={code === initial(id)}
               onClick={() => replace(initial(id), true)}/>
             <IconButton icon={wide ? Minimize2 : Maximize2} label={wide ? 'Выйти из режима фокуса' : 'Режим фокуса'} size={17} onClick={() => focus(!wide)}/>
-          </div>
-          <Editor key={id} ref={editor} value={code} settings={profile.settings} tables={tables} related={course.tables(item.task)}
-            signatures={status.info?.signatures} onHelp={lookup}
-            onChange={s => store.edit(id, s)} problem={problem} onNotice={notify} onRun={execute} onSave={save}/>
+          </QueryEditor>
           <div className="run-bar">
             <RunButton run={() => execute()} disabled={!code.trim()}/>
             <button className="btn check" disabled={warm && (!code.trim() || status.phase !== 'ready')} onClick={() => warm ? execute(true) : show('check')}>
@@ -201,13 +196,14 @@ export function Workspace({item, view, change, visible}: {
   </main>
 }
 
-const none: Table[] = []
-export function Experiment({initialCode, close}: {initialCode: string; close: () => void}) {
+export function Experiment({item, initialCode, close}: {item: Exercise; initialCode: string; close: () => void}) {
+  const course = useCourse()
   const store = useStore()
   const {notify, confirm} = useFeedback()
-  const {db, status, tables} = useDatabaseView()
+  const {db, status, tables, session} = useDatabaseView()
   const [code, edit] = useState(initialCode)
-  const [run, setRun] = useState<Run>()
+  const [previous, setRun] = useState<Run>()
+  const run = previous?.source === session.source ? previous : undefined
   const [index, setIndex] = useState(0)
   const editor = useRef<EditorHandle>(null)
   const problem = useMemo(() => run?.code === code ? problemFor(run) : undefined, [code, run])
@@ -215,15 +211,18 @@ export function Experiment({initialCode, close}: {initialCode: string; close: ()
     if (status.phase !== 'ready') return
     const f = editor.current!.selection()
     if (!f.sql.trim()) return
+    const {sandbox, source} = db
     const answer = await db.run(f.sql)
-    setRun({id: '', code, ...f, answer, sandbox: db.sandbox})
+    if (source !== db.source) return notify(answer.error?.message ?? 'Сеанс завершён.')
+    setRun({id: '', code, ...f, answer, sandbox, source})
     setIndex(Math.max(0, answer.grids.length - 1))
   }
   return <Dialog title="Пример из лекции" className="experiment" onClose={async () => {
     if (code === initialCode || await confirm({title: 'Закрыть пример?', text: 'Изменения в этом черновике не сохранятся. Решение задания останется на месте.', accept: 'Закрыть пример'})) close()
   }}>
     <div className="code-area">
-      <Editor ref={editor} value={code} settings={store.value.settings} tables={tables} related={none} problem={problem}
+      <QueryEditor ref={editor} filename="пример.sql" run={run} index={index} session={session}
+        value={code} settings={store.value.settings} tables={tables} related={course.tables(item.task)} problem={problem}
         signatures={status.info?.signatures}
         onChange={edit} onNotice={notify} onRun={execute} onSave={() => notify('Это временный редактор. Скопируй текст перед закрытием.')}/>
       <div className="run-bar">

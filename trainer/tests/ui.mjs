@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {launch,shot} from './app.mjs'
+import {checkComparison} from './compare.mjs'
+import {checkDiagram, checkSandboxDiagram} from './diagram.mjs'
+import {checkCatalog, checkCommands, checkTools, sandbox} from './query-tools.mjs'
 
 await launch(async ({page,start}) => {
   const button = name => page.getByRole('button', {name, exact: typeof name === 'string'})
@@ -27,6 +30,8 @@ await launch(async ({page,start}) => {
   assert.match(await page.locator('.results-table').innerText(), /Mystery Box/)
   assert.equal(await find('.results-table tbody tr:first-child td:last-child').innerText(), 'NULL')
   await inspect('work')
+  await checkComparison(page)
+  await checkDiagram(page)
   const initialSQL = await editor.innerText()
   const initialRows = await find('.results-table tbody tr').allTextContents()
   await page.getByRole('link', {name:'первого запроса к таблице', exact:true}).click()
@@ -40,6 +45,7 @@ await launch(async ({page,start}) => {
   const suppliers = find('.experiment .results-table tbody tr')
   await suppliers.nth(7).waitFor()
   assert.equal(await suppliers.count(), 8)
+  await checkTools(page, '.experiment')
   for (const [name, country] of [['Northern Components', 'RU'], ['Steppe Office Goods', 'KZ']]) {
     assert.deepEqual(await suppliers.filter({hasText:name}).locator('td').allInnerTexts(), [name, country])
   }
@@ -102,6 +108,7 @@ await launch(async ({page,start}) => {
   await click('Начать практику')
   await waitText('.filename','01.01.01.01')
   await inspect('exercise')
+  await checkTools(page)
   assert.equal(await find('.cm-placeholder').count(),1)
   await waitText('.instruction h1','Выбор столбцов из таблицы')
   assert.equal(await find('.statement p').count(), 1)
@@ -168,7 +175,7 @@ await launch(async ({page,start}) => {
   await find('.cm-lintRange-error').waitFor()
   await inspect('error')
   await type("select 5 as n, 9007199254740993::bigint as x, 'Берёза' as t, 2.30::numeric as rate")
-  await find('.format').click()
+  await click('Форматировать')
   await waitText('.workbench .cm-content','SELECT')
   await page.keyboard.press('Control+Enter')
   await waitText('.results-table','Берёза')
@@ -281,6 +288,7 @@ await launch(async ({page,start}) => {
   assert.equal(await find('.task-row').count(),13)
   await find('.task-row').nth(1).click()
   await waitText('.filename','15.08.01.02')
+  await checkTools(page)
   await click('Проверить')
   assert.equal(await compare.isDisabled(),true)
   await type('SELECT 1;\nSELECT 98765;')
@@ -333,6 +341,9 @@ await launch(async ({page,start}) => {
   await inspect('progress')
   await click('Тренажёр')
   await click('Схема БД')
+  await click('Связи на ER-диаграмме')
+  await find('.er-diagram .er-node').first().waitFor()
+  await close()
   await find('.schema-view input').fill('returns')
   await waitText('.schema-view .relation','returns')
   await click('Задание')
@@ -462,3 +473,16 @@ await launch(async ({page,start}) => {
   await inspect('mobile-settings')
   console.log('Адаптив: 320–1440 px, мобильная навигация.')
 })
+
+await launch(async ({page}) => {
+  await sandbox(page)
+  await checkSandboxDiagram(page)
+  await checkCommands(page)
+  await page.locator('.connection').click()
+  await page.getByRole('button', {name:'Вернуть режим чтения'}).click()
+  await page.getByRole('button', {name:'Пересоздать базу'}).click()
+  await page.locator('.connection .ok').waitFor({timeout:65000})
+  assert.equal(await page.locator('.workbench .results-table').count(), 0)
+  await checkTools(page)
+})
+await checkCatalog()

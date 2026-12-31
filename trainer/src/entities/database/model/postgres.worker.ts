@@ -21,11 +21,12 @@ function describe(error: unknown): SqlError {
 
 function prepare(items: Results<unknown>[]): Grid[] {
   let budget: number | undefined
-  return items.slice(-30).map(item => {
+  const first = Math.max(0, items.length - 30)
+  return items.slice(first).map((item, index) => {
     const columns = item.fields.map(f => ({name: f.name, type: types.get(f.dataTypeID) ?? `oid ${f.dataTypeID}`}))
     const limited = limitRows(item.rows as Cell[][], budget)
     budget = limited.budget
-    return {columns, rows: limited.rows, clipped: limited.clipped,
+    return {number: first + index + 1, columns, rows: limited.rows, clipped: limited.clipped,
       count: item.rowCount ?? item.affectedRows ?? item.rows.length, command: item.command || 'SQL'}
   })
 }

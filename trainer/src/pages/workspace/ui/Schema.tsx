@@ -1,7 +1,7 @@
 import {useLayoutEffect, useMemo, useRef, useState} from 'react'
-import {Binary, Braces, CalendarDays, ChevronDown, ChevronRight, Eye, Hash, KeyRound, Link2, Plus, Table2, ToggleLeft, Type} from 'lucide-react'
+import {Binary, Braces, CalendarDays, ChevronDown, ChevronRight, Eye, Hash, KeyRound, Link2, Network, Plus, Table2, ToggleLeft, Type} from 'lucide-react'
 import {useCourse, type Exercise} from '../../../entities/course'
-import {useDatabase} from '../../../entities/database'
+import {useDatabase, useDatabaseStatus} from '../../../entities/database'
 import {ResultTools, TableView} from '../../../features/results'
 import {rowText, words} from '../../../shared/lib'
 import {useNavigation} from '../../../shared/navigation'
@@ -92,11 +92,13 @@ export function Relation({table, insert, compact = false, open, toggle, onRefere
   </section>
 }
 
-export function Schema({item, tables, target, insert}: {
+export function Schema({item, tables, target, insert, openDiagram}: {
+  openDiagram: () => void
   item: Exercise; tables: Table[]; target: string; insert: (s: string) => void
 }) {
   const course = useCourse()
   const {schema} = useNavigation()
+  const {phase} = useDatabaseStatus()
   const [query, set] = useState('')
   const body = useRef<HTMLDivElement>(null)
   const related = course.tables(item.task)
@@ -110,6 +112,7 @@ export function Schema({item, tables, target, insert}: {
     row?.scrollIntoView({block: 'start'})
   }, [target])
   return <div className="schema-view">
+    <button className="link" onClick={openDiagram} disabled={phase !== 'ready'}><Network size={16}/>Связи на ER-диаграмме</button>
     <Filter query={query} set={set} hint="Таблица, поле или тип"/>
     <p className="sub">Нажми на поле для вставки. <Eye size={14}/> данные, <KeyRound size={12} className="pk"/> ключ, <Link2 size={13} className="fk"/> связь, <b>?</b> допускает NULL.</p>
     <div ref={body}>

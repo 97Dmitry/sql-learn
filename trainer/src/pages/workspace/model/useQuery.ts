@@ -24,10 +24,10 @@ export function useQuery(task: Task, phase: DatabaseStatus['phase'], view: Query
   const warm = id === 'warmup'
   const code = store.get(id).code
   // Personal lessons can reuse an ID. Only the original task and database
-  // mode may expose a previous result (including the optional review sample).
+  // session may expose a previous result (including the optional review sample).
   const [previous, setRun] = useState<WorkspaceRun>()
   const [index, setIndex] = useState(0)
-  const run = previous?.task === task && previous.sandbox === db.sandbox ? previous : undefined
+  const run = previous?.task === task && previous.source === db.source ? previous : undefined
   const stale = !!run && run.code !== code
   const problem = useMemo(() => stale ? undefined : problemFor(run), [stale, run])
   const auto = useRef(!store.value.tasks.warmup && warm)
@@ -41,9 +41,10 @@ export function useQuery(task: Task, phase: DatabaseStatus['phase'], view: Query
     auto.current = false
     if (warm && !db.sandbox && code === example) {
       // This is a fixed, reviewed SELECT from the course. Never auto-run drafts.
+      const source = db.source
       void db.run(example).then(answer => {
-        if (active.current && store.value.current === 'warmup') {
-          setRun({id, task, code: example, sql: example, partial: false, offset: 0, answer, sandbox: false})
+        if (active.current && store.value.current === 'warmup' && source === db.source) {
+          setRun({id, task, code: example, sql: example, partial: false, offset: 0, answer, sandbox: false, source})
         }
       })
     }
@@ -61,12 +62,13 @@ export function useQuery(task: Task, phase: DatabaseStatus['phase'], view: Query
     const fragment = check ? {sql: original, offset: 0, partial: false} : view.selection()
     if (!fragment.sql.trim()) return notify('Сначала введи запрос.')
     view.show('result')
-    const sandbox = db.sandbox
+    const {sandbox, source} = db
     const answer = await db.run(fragment.sql)
     if (!active.current) return
+    if (source !== db.source) return notify(answer.error?.message ?? 'Сеанс завершён.')
     if (store.value.current === id) {
       setIndex(Math.max(0, answer.grids.length - 1))
-      setRun({id, task, code: original, ...fragment, answer, sandbox})
+      setRun({id, task, code: original, ...fragment, answer, sandbox, source})
     }
     const base = answer.grids.at(-1)
     if (answer.error) {
