@@ -71,6 +71,7 @@ export async function trialFlows() {
     await edit(page,d,"SELECT current_user, current_setting('transaction_read_only'), count(*) FROM academy.users")
     await button(d,'Все три набора').click()
     await d.locator('.trial-list [data-state=mismatch]').nth(2).waitFor({timeout:65000})
+    assert.equal(await d.locator('.cm-tooltip-autocomplete').count(),0)
     for (const [j,count] of [15,17,16].entries()) {
       await d.locator('.trial-list button').nth(j).click()
       assert.deepEqual(await d.locator('tbody td').allInnerTexts(),['sql_student','on',String(count)])

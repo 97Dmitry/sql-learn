@@ -90,6 +90,8 @@ export async function checkTrial(part: TrialPart, input: number, grid: Grid, con
   const proof = part.inputs[input].proof
   if (proof?.length && rules.length === 1 && 'bags' in rules[0] && grid.count <= 500) {
     const rule = rules[0]
+    if (grid.columns.length !== rule.columns.length ||
+        !part.ignoreNames && grid.columns.some((c,i) => c.name !== rule.columns[i])) return issue
     const remaining = new Map<string, number>()
     for (const hash of proof) remaining.set(hash, (remaining.get(hash) ?? 0) + 1)
     const actual = await Promise.all(grid.rows.map(row => resultHashes([row], rule)))
