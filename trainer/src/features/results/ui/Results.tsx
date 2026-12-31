@@ -110,7 +110,7 @@ export function Results({status, run, index, setIndex, stale, locate}: {
     {(stale || run.partial || grids.length > 1 || notices.length > 0 || grid?.clipped) &&
       <div className="result-notes">
         {grids.length > 1 && <select value={index} aria-label="Результат команды" onChange={e => setIndex(+e.target.value)}>
-          {grids.map((g, i) => <option key={i} value={i}>{i + 1}. {g.command} · {rowText(g.count)}</option>)}
+          {grids.map((g, i) => <option key={i} value={i}>{g.number}. {g.command} · {rowText(g.count)}</option>)}
         </select>}
         {stale && <span>После запуска текст изменён</span>}
         {run.partial && <span>Выделенный фрагмент</span>}

@@ -12,6 +12,10 @@ export class Database {
   private status: DatabaseStatus = {phase: 'loading'}
   private listeners = new Set<() => void>()
   sandbox = false
+  private generation = 0
+  get source() {
+    return `PGlite №${this.generation} · ${this.sandbox ? 'Песочница' : 'Только чтение'}`
+  }
 
   constructor() {this.start()}
   state = () => this.status
@@ -36,6 +40,7 @@ export class Database {
   }
   start(sandbox = this.sandbox, reason = 'Выполнение прервано. Временная база пересоздана.') {
     this.release(reason)
+    this.generation++
     this.sandbox = sandbox
     this.publish({phase: 'loading'})
     try {

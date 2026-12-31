@@ -4,7 +4,7 @@ import {EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutte
 import {defaultKeymap, history, historyKeymap, indentWithTab} from '@codemirror/commands'
 import {bracketMatching, HighlightStyle, indentUnit, syntaxHighlighting} from '@codemirror/language'
 import {PostgreSQL, sql} from '@codemirror/lang-sql'
-import {acceptCompletion, closeBrackets, closeBracketsKeymap, pickedCompletion, startCompletion} from '@codemirror/autocomplete'
+import {acceptCompletion, closeCompletion, closeBrackets, closeBracketsKeymap, pickedCompletion, startCompletion} from '@codemirror/autocomplete'
 import {highlightSelectionMatches, openSearchPanel, searchKeymap} from '@codemirror/search'
 import {setDiagnostics} from '@codemirror/lint'
 import {tags} from '@lezer/highlight'
@@ -22,6 +22,7 @@ export type EditorHandle = {
   suggest: () => void
 }
 type Props = CompletionOptions & {
+  label?: string
   ref: Ref<EditorHandle>
   value: string
   settings: Pick<Settings, 'indent'|'wrap'|'suggest'|'fontSize'>
@@ -116,7 +117,7 @@ export function Editor(props: Props) {
           lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(),
           bracketMatching(), closeBrackets(), highlightSelectionMatches(), sql({dialect: PostgreSQL}),
           syntaxHighlighting(colors), dark, config.current.of(settings(current.current, store)),
-          EditorView.contentAttributes.of({'aria-label': 'Редактор SQL', spellcheck: 'false', autocapitalize: 'off'}),
+          EditorView.contentAttributes.of({'aria-label': current.current.label ?? 'Редактор SQL', spellcheck: 'false', autocapitalize: 'off'}),
           placeholder('Напиши запрос…   Ctrl + Пробел — подсказки'),
           EditorState.changeFilter.of(tr => {
             if (tr.newDoc.length <= 16000 || bytes(tr.newDoc.toString()) <= 65536) return true
@@ -133,7 +134,7 @@ export function Editor(props: Props) {
             }
           }),
           Prec.highest(keymap.of([
-            {key: 'Mod-Enter', run: () => { current.current.onRun(); return true }},
+            {key: 'Mod-Enter', run: view => { closeCompletion(view); current.current.onRun(); return true }},
             {key: 'F1', run: view => {
               if (!current.current.onHelp) return false
               const {from, to, empty} = view.state.selection.main

@@ -4,6 +4,7 @@ export type Column = {name: string; type: string; nullable: boolean; key?: boole
 export type Table = {name: string; columns: Column[]; count: number | null; schema?: string}
 export type Cell = string | null
 export type Grid = {
+  number: number
   columns: {name: string; type: string}[]
   rows: Cell[][]
   count: number
@@ -16,7 +17,7 @@ export type Answer = {
 }
 export type Fragment = {sql: string; offset: number; partial: boolean}
 export type Run = Fragment & {
-  id: string; code: string; answer: Answer; sandbox: boolean
+  id: string; code: string; answer: Answer; sandbox: boolean; source: string
 }
 
 // The browser shares one text budget across grids. Reference results must

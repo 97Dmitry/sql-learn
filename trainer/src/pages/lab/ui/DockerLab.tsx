@@ -1,9 +1,9 @@
 import {useMemo, useRef} from 'react'
-import {AlignLeft, ArrowDownToLine, CircleStop, Database, HardDrive, LoaderCircle, Play, RefreshCw, RotateCcw, Save, ShieldAlert, Square, Terminal, Unplug} from 'lucide-react'
+import {AlignLeft, ArrowDownToLine, CircleStop, Database, HardDrive, LoaderCircle, Play, RefreshCw, RotateCcw, Save, ShieldAlert, Square, Unplug} from 'lucide-react'
 import {useCourse, type Exercise} from '../../../entities/course'
 import {useDatabaseStatus} from '../../../entities/database'
 import {useStore} from '../../../entities/profile'
-import {Editor, type EditorHandle} from '../../../features/editor'
+import {QueryEditor, type EditorHandle} from '../../../widgets/query-editor'
 import {Results, ResultTools} from '../../../features/results'
 import {problemFor} from '../../../shared/sql'
 import {CopyButton, Dialog, IconButton, cx, useFeedback} from '../../../shared/ui'
@@ -81,18 +81,18 @@ export function DockerLab({item}: {item: Exercise}) {
         {admin && <p className="lab-warning"><ShieldAlert size={17}/>Полные права внутри контейнера. Проверь каждую команду. Не вводи секреты.</p>}
         {slot === 'observer' && <p className="lab-hint">Наблюдение: транзакции по умолчанию открываются только для чтения.</p>}
         <div className="code-area">
-          <div className="file-bar">
-            <Terminal size={17}/><span className="filename">{slot}.sql</span>
-            <IconButton className="push" icon={AlignLeft} label="Форматировать SQL сеанса" onClick={() => editor.current?.format()}/>
+          <QueryEditor key={slot} ref={editor} value={active.code} settings={store.value.settings} tables={course.data.tables} related={related}
+            filename={`${slot}.sql`} run={active.run} index={active.index}
+            session={{source:lab.source, sandbox:true, ready:running && !operation && !active.pending, query:lab.query, cancel:lab.cancel}}
+            signatures={status.info?.signatures} problem={problem} onChange={lab.edit}
+            onNotice={notify} onRun={lab.execute} onSave={lab.save}>
+            <IconButton icon={AlignLeft} label="Форматировать SQL сеанса" onClick={() => editor.current?.format()}/>
             <CopyButton text={active.code} label="Скопировать SQL сеанса"/>
             {!admin && <>
               <IconButton icon={ArrowDownToLine} label="Загрузить текст из задания" onClick={lab.fromTask}/>
               <IconButton icon={Save} label="Сохранить в задание" onClick={lab.save} disabled={!active.code.trim()}/>
             </>}
-          </div>
-          <Editor key={slot} ref={editor} value={active.code} settings={store.value.settings} tables={course.data.tables} related={related}
-            signatures={status.info?.signatures} problem={problem} onChange={lab.edit}
-            onNotice={notify} onRun={lab.execute} onSave={lab.save}/>
+          </QueryEditor>
           <div className="run-bar">
             {active.pending ? <button className="btn stop" onClick={lab.cancel}><Square size={14}/>Прервать сеанс</button> :
               <button className={cx('btn',admin ? 'danger' : 'execute')} disabled={!running || !!operation || !active.code.trim()} onClick={lab.execute}>

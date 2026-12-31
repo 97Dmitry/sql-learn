@@ -14,7 +14,8 @@ const tabs = [
   ['task', ClipboardList, 'Задание'], ['theory', BookOpen, 'Теория'], ['schema', Database, 'Схема БД'],
 ] as const
 
-export function ExercisePanel({item, tab, setTab, target, tables, insert}: {
+export function ExercisePanel({item, tab, setTab, target, tables, insert, openDiagram}: {
+  openDiagram: () => void
   item: Exercise; tab: Left; setTab: (t: Left) => void; target: string; tables: Table[]; insert: (s: string) => void
 }) {
   const course = useCourse()
@@ -80,7 +81,7 @@ export function ExercisePanel({item, tab, setTab, target, tables, insert}: {
         <ChapterList lesson={lesson}/>
         <button className="link" onClick={() => read(practice.path)}><List size={16}/>Все условия практики</button>
       </>}
-      {tab === 'schema' && <Schema key={target} item={item} tables={tables} target={target} insert={insert}/>}
+      {tab === 'schema' && <Schema key={target} openDiagram={openDiagram} item={item} tables={tables} target={target} insert={insert}/>}
     </div>
     <footer className="task-footer">
       {warm ? <span className={cx('sub', work.done && 'success-text')}>

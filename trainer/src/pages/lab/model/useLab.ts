@@ -112,23 +112,44 @@ export function useLab(id: string, selection: () => Fragment) {
     }
   }
 
-  async function execute() {
+  function source(pid?: number) {
+    return `Docker · ${labels[slot]} · ${admin ? 'sql_admin' : 'sql_student'}${pid ? ' · PID ' + pid : ''}`
+  }
+  // The main editor, comparisons and catalog reads all share this exact slot.
+  // Never replay a statement after cancellation or an expired connection.
+  async function query(sql: string) {
     if (!state || !running || busy.current || latest.current[slot].pending) return
-    const fragment = selection()
-    if (!fragment.sql.trim()) return notify('Введи SQL или выдели фрагмент.')
     if (admin && !await confirm({title:'Выполнить с правами sql_admin?', text:'Суперпользователь может менять роли и все данные, читать файлы и запускать программы внутри контейнера. Запускай только собственные проверенные команды. Для обычной практики выбери A или B.', accept:'Выполнить как sql_admin', danger:true})) return
+    const current = latest.current[slot]
+    if (busy.current || current.pending || current.session !== active.session && active.session) return
     const request = new AbortController()
     patch(slot, {pending:request, error:undefined})
     try {
-      const answer = await api<Response>('lab/query', {generation:state.generation, slot, session:active.session || '', sql:fragment.sql, admin}, request.signal)
-      const run = {id, ...fragment, code:active.code, answer, sandbox:true}
-      patch(slot, {run, index:Math.max(0,answer.grids.length-1), pending:undefined,
-        transaction:answer.transaction, pid:answer.pid, session:answer.session})
+      const answer = await api<Response>('lab/query', {generation:state.generation, slot, session:current.session || '', sql, admin}, request.signal)
+      const {session, pid, transaction, ...result} = answer
+      patch(slot, {pending:undefined, transaction, pid, session})
+      return {...result, source:source(pid)}
     } catch (e) {
       const error = request.signal.aborted ? 'Соединение прервано. Команда могла успеть выполниться. Сверь данные перед повтором.' : message(e)
       patch(slot, {...detached, run:undefined, error})
-      if (active.session) void disconnect([active.session]).catch(() => {})
+      if (current.session) void disconnect([current.session]).catch(() => {})
+      throw new Error(error)
     }
+  }
+  async function execute() {
+    const fragment = selection()
+    if (!fragment.sql.trim()) return notify('Введи SQL или выдели фрагмент.')
+    const answer = await query(fragment.sql).catch(() => undefined) // query already reports connection errors in the slot
+    if (!answer) return
+    const run = {id, ...fragment, code:active.code, answer, sandbox:true, source:answer.source}
+    patch(slot, {run, index:Math.max(0,answer.grids.length-1)})
+  }
+  async function cancel() {
+    const request = active.pending
+    if (!request || !await confirm({title: 'Прервать сеанс?',
+      text: 'Подключение закроется. Незавершённая транзакция откатится. Команда могла успеть выполниться. Перед повтором проверь данные.',
+      accept: 'Прервать сеанс', danger: true})) return
+    if (latest.current[slot].pending === request) request.abort()
   }
   async function detach() {
     if (!active.session || active.pending) return
@@ -167,9 +188,9 @@ export function useLab(id: string, selection: () => Fragment) {
   }
   return {
     state, operation, error, running, ready: !operation && !waiting, manage, close,
-    tabs, slot, active, admin, choose, execute, detach, fromTask, save,
+    tabs, slot, active, admin, choose, execute, detach, fromTask, save, query, source:source(active.pid),
     edit: (code: string) => patch(slot, {code}),
     setIndex: (index: number) => patch(slot, {index}),
-    cancel: () => active.pending?.abort(),
+    cancel,
   }
 }

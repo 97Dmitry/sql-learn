@@ -14,7 +14,7 @@ const {options} = ts.parseJsonConfigFileContent(config.config, ts.sys, root)
 const {dependencies} = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
 const files = new Set(readdirSync(src, {recursive: true})
   .filter(name => /\.(?:[cm]?[jt]sx?|json|css)$/.test(name)).map(name => name.split(sep).join('/')))
-const layers = ['app', 'pages', 'features', 'entities', 'shared']
+const layers = ['app', 'pages', 'widgets', 'features', 'entities', 'shared']
 const worker = 'entities/database/model/postgres.worker.ts'
 const graph = new Map()
 
@@ -22,6 +22,9 @@ function boundary(from, to) {
   const [layer, slice] = from.split('/')
   const [target, owner] = to.split('/')
   const edge = `${from} → ${to}`
+  if (to === 'features/editor/index.ts') {
+    assert(from.startsWith('widgets/query-editor/'), `SQL editors must include comparison and diagram tools: ${edge}`)
+  }
   if (layer === target && (layer === 'app' || slice === owner)) {
     assert(!from.includes('/model/') || !to.includes('/ui/'), `Model imports its UI: ${edge}`)
     return

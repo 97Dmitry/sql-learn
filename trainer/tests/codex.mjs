@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {launch, shot} from './app.mjs'
+import {checkTools, sandbox} from './query-tools.mjs'
 
 // The only executable passed to -codex in this suite is a Go test binary.
 // No real keys, login attempts, model requests or submitted course answers.
@@ -92,6 +93,9 @@ await launch(async ({page, start, url}) => {
   await text('.lesson-card','Пересдача 02.01.01')
   await click('Решать')
   await text('.filename','P01.01.01')
+  await checkTools(page)
+  await sandbox(page)
+  await checkTools(page)
   assert.equal(await find('.cm-placeholder').count(),1)
   await answerAll('P01.01')
   await text('.assessment','Зачёт по разбору Codex')
@@ -135,6 +139,7 @@ await launch(async ({page, start, url}) => {
   await close()
   await page.getByRole('button',{name:'Решать',exact:true}).last().click()
   await text('.filename','P03.01.01')
+  await checkTools(page)
   await answer(90352)
   await page.keyboard.press('Control+Enter')
   await text('.results-table','90352')
@@ -161,6 +166,7 @@ await launch(async ({page, start, url}) => {
   await close()
   await page.getByRole('button',{name:'Решать',exact:true}).last().click()
   await text('.filename','P03.01.01')
+  await checkTools(page)
   assert.equal(await find('.cm-placeholder').count(),1)
   const stale = old.waitForResponse(r => r.url().endsWith('/api/review'))
   await old.locator('.confirm .btn.primary').click()
