@@ -14,6 +14,7 @@ SQL Learn работает на компьютере ученика. Брауз�
 | Изменить урок или практику | [Программа](../course/00-overview.md) → `README.md` модуля → `topics.md` урока → `lecture/` и `practices/`. [Цикл урока](../course/templates/lesson-workflow.md) описывает выпуск. |
 | Изменить итоговый проект | [Проверки 15.08](capstone.md) охватывают 13 таблиц результатов на исходной базе, независимые наборы данных, одновременную публикацию отчёта и ограничения при восстановлении. |
 | Изменить локальную сверку | [Проверка условий и вариантов](verification.md#локальная-сверка-результатов) → [подготовка отпечатков](../scripts/fingerprint-results.mjs) → [привязка к практике](../scripts/offline.py) → [сравнение в браузере](../trainer/src/entities/course/model/offline.ts). |
+| Изменить проверку по частям | [Входы и критерии](verification.md#проверка-на-разных-данных) → [сборка](../scripts/variants.py) → [панель проверки](../trainer/src/pages/workspace/ui/Trials.tsx) → [хранение результатов](../trainer/ARCHITECTURE.md#проверка-решения-по-частям). |
 | Разобраться с данными | [Карта `academy`](../db/README.md) → [инициализация](../db/init/) → [метрики покрытия](../scripts/check-dataset-coverage.sql). [Стенды](../infra/README.md) различаются сроком жизни данных и возможностями. |
 | Повторить опыт из лекции | [Контрольные выборки](../scripts/check-lecture-examples.py) работают только на чтение. [Лабораторные опыты](verification.md#лабораторные-опыты) используют отдельный одноразовый PostgreSQL, два рабочих сеанса и наблюдателя. |
 | Проверить восстановление, реплику или смену версии | [Руководство 15.01–04 и 15.07](../course/labs/infrastructure.md) → [условия запуска](verification.md#инфраструктурные-опыты) → [сценарии](../scripts/infrastructure/). Для них создаются собственные узлы. |
@@ -28,7 +29,7 @@ SQL Learn работает на компьютере ученика. Брауз�
 ```text
 course/ + db/init/ + выбранные файлы infra/ и scripts/
          + docs/local-setup.md и db/README.md до <!-- end:trainer -->
-         + trainer/{schema.json,offline.json,src/entities/database/model/sqlHelp.json}
+         + trainer/{schema.json,offline.json,variants/,src/entities/database/model/sqlHelp.json}
     → scripts/build-trainer-course.py
     → trainer/public/bundle/{course.json,init.sql,sql-learn-lab.zip}
     → проверка TypeScript → vp build → scripts/stage-trainer.py
@@ -53,6 +54,7 @@ course/ + db/init/ + выбранные файлы infra/ и scripts/
 | --- | --- | --- |
 | [schema.json](../trainer/schema.json) | Метаданные столбцов, ключей и число строк по таблицам `academy`, видимым `sql_student` | Сравнить [запрос к каталогу](../scripts/trainer-schema.sql) и размеры таблиц с чистым PostgreSQL. Число строк может совпасть, даже если значения в них различаются. |
 | [offline.json](../trainer/offline.json) | Отпечатки SQL инициализации и полных условий практик, идентификаторы заданий, критерии проверки и названия результатов. У [проекта](capstone.md) дополнительно проверяются финансовые правила. | [Независимо подтвердить](verification.md#локальная-сверка-результатов) состав строк с повторами, разрешённые варианты, формат чисел и порядок. Простая замена хешей может закрепить ошибку. Эталонные запросы и строки в приложение не входят. |
+| [variants/coverage.json](../trainer/variants/coverage.json) | Все ID, названия частей и отпечатки проверок, условий и данных, включая разминку | [Проверить на разных данных](verification.md#проверка-на-разных-данных) каждую выборку, оба сценария опыта и обоснования. |
 | [lecture-examples.sha256](../scripts/lecture-examples.sha256) | Список разрешённых контрольных выборок из лекций | Вручную проверить безопасность и смысл изменившегося SQL, затем ожидания в лекции. Запрещено автоматически одобрять все блоки из Markdown. |
 | [labs/blocks.sha256](../scripts/labs/blocks.sha256) | Проверенные фрагменты лекций, [протокола](../course/labs/README.md) и [проверки событий](../scripts/check-lab-data.sql) для отдельного сценария | Проверить исходный блок целиком и его использование в [сценарии](../scripts/labs/), в том числе разбиение по командам, ожидаемые ошибки и очистку. |
 

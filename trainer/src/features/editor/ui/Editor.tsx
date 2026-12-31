@@ -4,7 +4,7 @@ import {EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutte
 import {defaultKeymap, history, historyKeymap, indentWithTab} from '@codemirror/commands'
 import {bracketMatching, HighlightStyle, indentUnit, syntaxHighlighting} from '@codemirror/language'
 import {PostgreSQL, sql} from '@codemirror/lang-sql'
-import {acceptCompletion, closeCompletion, closeBrackets, closeBracketsKeymap, pickedCompletion, startCompletion} from '@codemirror/autocomplete'
+import {acceptCompletion, closeCompletion, completionStatus, closeBrackets, closeBracketsKeymap, pickedCompletion, startCompletion} from '@codemirror/autocomplete'
 import {highlightSelectionMatches, openSearchPanel, searchKeymap} from '@codemirror/search'
 import {setDiagnostics} from '@codemirror/lint'
 import {tags} from '@lezer/highlight'
@@ -132,6 +132,13 @@ export function Editor(props: Props) {
             if (update.docChanged && current.current.value !== update.state.doc.toString()) {
               current.current.onChange(update.state.doc.toString())
             }
+          }),
+          // CodeMirror closes a visible list on blur, but a delayed request
+          // can still open above the results after a click on "Run".
+          EditorView.domEventHandlers({
+            blur(_event, view) {
+              if (completionStatus(view.state) === 'pending') closeCompletion(view)
+            },
           }),
           Prec.highest(keymap.of([
             {key: 'Mod-Enter', run: view => { closeCompletion(view); current.current.onRun(); return true }},

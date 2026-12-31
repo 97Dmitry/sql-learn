@@ -1,10 +1,24 @@
 import {pad} from '../../../shared/lib'
 import type {Origin} from '../../../shared/navigation'
+import {inputs, type TrialPart} from './trials'
 import {Course, type Lesson, type Task} from './catalog'
 
 export type Section = {title: string; body: string; sql: string; expected: string; pitfall: string}
 const groups = {A: 'Основы', B: 'Применение в новых условиях', C: 'Пограничные случаи', D: 'Работа с документацией', E: 'Итоговые задания'}
-type ExerciseSpec = {text: string; block: keyof typeof groups; tables: string[]; targets: number[]}
+type Criterion = {kind: TrialPart['kind']; label:string; criteria:string; inputs:string[]; keys:number[]}
+type ExerciseSpec = {text: string; block: keyof typeof groups; tables: string[]; targets: number[]; trials?: Criterion[]}
+
+function personalPart({kind,label,criteria,inputs: cases,keys}: Criterion): TrialPart {
+  if (kind === 'rows') {
+    const adapt = cases.length > 0
+    return {kind,label,criteria,adapt,controlKeys:keys.map(k => k-1),inputs:adapt ? [
+      {title:'Исходные данные',instruction:'Используй значения из условия.'},
+      ...cases.map((instruction,i) => ({title:i ? 'Третий пример':'Второй пример',instruction})),
+    ] : inputs}
+  }
+  const titles = kind === 'lab' ? ['Обычный случай','Граничный случай'] : ['Самопроверка','Контрпример']
+  return {kind,label,criteria,inputs:cases.map((instruction,i) => ({title:titles[i],instruction}))}
+}
 export type Content = {
   title: string; objective: string; prerequisites: string; focus: string[]; sections: Section[]
   questions: string[]; reading: string[]; context: string; rules: string[]; blockers: string[]; tasks: ExerciseSpec[]
@@ -48,6 +62,27 @@ export function material(u: Unit) {
   const tasks = l.tasks.map((t, i): Task => ({
     id: `${id}.${pad(i+1)}`, number: i+1, text: text(t.text), block: `Блок ${t.block}. ${groups[t.block]}`,
     tables: t.tables, targets: t.targets,
+    trials: {
+      version: String(u.created), skill: l.title,
+      // Legacy lesson files predate per-task criteria. Retain all of their
+      // questions and counterexamples without guessing a key from the SQL.
+      parts: t.trials?.map(personalPart) ?? [
+        {kind:'rows', label:'Сравнение с контрольным запросом', inputs,
+          criteria:'В этом уроке нет отдельных критериев для каждой выборки. Проверь каждую выборку на трёх наборах. Порядок строк сверь с условием самостоятельно.'},
+        ...Array.from({length:Math.max(l.focus.length+l.rules.length,l.sections.length,l.questions.length)},
+          (_,i) => [...l.focus,...l.rules][i] ?? l.objective)
+          .map((criterion, n) => ({
+            kind:'reason' as const, label:'Самопроверка ' + (n+1), criteria:criterion,
+            inputs:[
+              {title:'Обоснование', instruction:l.questions[n % l.questions.length] || 'Почему твой способ даёт нужный результат?'},
+              {title:'Контрпример', instruction:l.sections[n % l.sections.length]?.pitfall || l.blockers[n % l.blockers.length] || 'Приведи данные, на которых ошибка меняет результат.'},
+            ],
+          })),
+        {kind:'lab',label:'Опыт на стенде',criteria:'Заполни протокол, если в задании требуется опыт. Укажи ожидаемый эффект и проверь состояние данных после завершения.',
+          inputs:[{title:'Обычный случай',instruction:'Опиши начальное состояние и воспроизведи действия из условия на учебном стенде.'},
+            {title:'Граничный случай',instruction:'Измени одно условие опыта. Что изменится в результате и почему?'}]},
+      ],
+    },
   }))
   const lesson: Lesson = {id: u.id, title: l.title, path: path+'index.md', chapters: Object.keys(docs),
     practices: [{id, intro, tasks, path: path+'practice.md'}]}

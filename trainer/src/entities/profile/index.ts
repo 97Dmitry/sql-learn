@@ -4,7 +4,7 @@ import {requiredContext} from '../../shared/react'
 import type {Profile} from './model/profile'
 import type {Progress} from './model/progress'
 
-export {initial, passed, score, type Assessment, type Profile, type Settings, type Verdict, type Version, type Work} from './model/profile'
+export {initial, passed, score, type Evidence, type Assessment, type Profile, type Settings, type Verdict, type Version, type Work} from './model/profile'
 export {credits, detachCleared, removeUnit} from './model/retakes'
 export {Progress, type Snapshot} from './model/progress'
 

@@ -4,7 +4,8 @@ import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {discrepancy} from '../src/entities/course/model/offline.ts'
+import {compareObservation} from '../src/entities/course/model/observation.ts'
+import {checkTrial, discrepancy} from '../src/entities/course/model/offline.ts'
 import {limitRows} from '../src/shared/sql/index.ts'
 
 const fingerprint = data => createHash('sha256').update(JSON.stringify(data)).digest('hex')
@@ -32,6 +33,47 @@ assert.match(await discrepancy(rule,{...grid([a,a,b]),count:4}), /сокращё
 assert.match(await discrepancy(rule,grid([a,a,b,c.slice(0,2)])), /сокращён/)
 assert.match(await discrepancy({...rule,decimal:undefined},grid([a,a,['y','12.50',''],c])), /значения/)
 assert.match(await discrepancy(rule,{...grid([a,a,b,c]),columns:columns.toReversed().map(name=>({name}))}), /Столбец/)
+// A trial has its own allowed results for each input. A user-provided
+// control query compares multiplicity and only the specified order keys.
+const fixed = {inputs:[{rules:[rule]},{rules:[{columns,count:0,bags:[bag([])]},rule]}]}
+assert.equal(await checkTrial(fixed,0,grid([b,a,a,c])), '')
+assert.equal(await checkTrial(fixed,1,grid([])), '')
+assert.equal(await checkTrial(fixed,1,grid([a,b,b,c])), '')
+assert.ok(await checkTrial(fixed,0,grid([])))
+assert.ok(await checkTrial(fixed,0,{...grid([a,a,b,c]),clipped:true}))
+const named = {...grid([a,a,b,c]),columns:columns.toReversed().map(name=>({name}))}
+assert.ok(await checkTrial(fixed,0,named))
+assert.equal(await checkTrial({...fixed,ignoreNames:true},0,named),'')
+const witness = {inputs:[{rules:[{...rule,bags:rule.bags.slice(0,1)}],proof:[a,a,b,c].map(r=>bag([r]))}]}
+assert.doesNotMatch(await checkTrial(witness,0,{columns:[{name:'wrong'}],rows:[['wrong']],count:1}), /строку №/)
+assert.match(await checkTrial(witness,0,grid([a,a,a,c])), /№3.+чаще/)
+assert.match(await checkTrial(witness,0,grid([a,a,[...b.slice(0,2),null],c])), /№3.+нет в контрольном/)
+const unknown = {inputs:[{}]}
+assert.equal(await checkTrial(unknown,0,grid([a])),undefined)
+assert.equal(await checkTrial(unknown,0,grid([b,a]),grid([a,b])), '')
+assert.ok(await checkTrial(unknown,0,grid([b,b]),grid([a,b])))
+assert.ok(await checkTrial(unknown,0,grid([b,a]),{...grid([a,b]),clipped:true}))
+assert.match(await checkTrial({...unknown,controlKeys:[0]},0,grid([b,a]),grid([a,b])), /порядок/)
+assert.equal(await checkTrial({...unknown,controlKeys:[1]},0,grid([b,a]),grid([a,b])), '')
+const equality = {inputs:[{rules:[{columns,count:1}]}],equal:[0,1]}
+assert.equal(await checkTrial(equality,0,grid([['1','1',null]])), '')
+assert.ok(await checkTrial(equality,0,grid([[null,null,'1']])))
+assert.ok(await checkTrial(equality,0,grid([a])))
+const names = ['tx','stmt','observed']
+const clock = {inputs:[{rules:[{columns:names,count:1}]}],clock:true}
+const times = (values, type='timestamp with time zone') => ({
+  ...grid([values]), columns:names.map(name=>({name,type})),
+})
+assert.equal(await checkTrial(clock,0,times(['01','01','02'])), '')
+assert.ok(await checkTrial(clock,0,times(['02','01','02'])))
+assert.ok(await checkTrial(clock,0,times(['01','01','02'],'text')))
+assert.equal(compareObservation('SQLSTATE 42P01','42p01'),true)
+assert.equal(compareObservation('SQLSTATE 22012','SQLSTATE 23505'),false)
+assert.equal(compareObservation('> 9007199254740992','9007199254740993'),true)
+assert.equal(compareObservation('<= -0,25','-0.24999'),false)
+assert.equal(compareObservation('1.0','1,00'),true)
+assert.equal(compareObservation('> 1','2 мс'),undefined)
+assert.equal(compareObservation('План изменился','нет'),undefined)
 const {checks,parts,practices} = JSON.parse(await readFile(new URL('../offline.json',import.meta.url),'utf8'))
 const project = Object.keys(parts).filter(id => id.startsWith('15.08.')).sort()
 assert.deepEqual(project,[1,2,3,4,5,6].map(n => `15.08.01.0${n}`))

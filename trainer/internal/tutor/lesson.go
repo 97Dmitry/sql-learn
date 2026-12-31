@@ -69,8 +69,8 @@ func (s *Service) Preview(content course.Content) (course.Unit, error) {
 	return checkedLesson(unit, catalog)
 }
 
-// GenerateLesson returns an uncommitted proposal, subject to the same checks
-// as a local import. The caller decides whether to accept it.
+// GenerateLesson returns an uncommitted proposal. Only an old import or
+// profile may omit the descriptions of the required parts of each answer.
 func (s *Service) GenerateLesson(ctx context.Context, q LessonRequest) (course.Unit, error) {
 	p, c, err := s.material(q.Revision)
 	if err != nil {
@@ -85,7 +85,8 @@ func (s *Service) GenerateLesson(ctx context.Context, q LessonRequest) (course.U
 		return course.Unit{}, err
 	}
 	unit.Model, unit.Effort = result.Model, result.Effort
-	if len(result.Text) > course.ContentLimit || strictjson.Decode(strings.NewReader(result.Text), &unit.Content) != nil {
+	if len(result.Text) > course.ContentLimit || strictjson.Decode(strings.NewReader(result.Text), &unit.Content) != nil ||
+		slices.ContainsFunc(unit.Content.Tasks, func(t course.Exercise) bool { return t.Trials == nil }) {
 		return course.Unit{}, ErrLessonResult
 	}
 	return checkedLesson(unit, c)

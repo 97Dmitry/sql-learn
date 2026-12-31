@@ -1,3 +1,5 @@
+import {checkTrial} from './offline'
+import type {TrialPlan} from './trials'
 import type {Answer} from '../../../shared/sql'
 
 export const warmup = {
@@ -14,26 +16,19 @@ WHERE price < 100
 ORDER BY price, product_id
 LIMIT 5;`
 
-export function warmupCheck(result: Answer) {
-  const expected = [
-    ['8', 'Old Dock Station', '60.00', '4.50'],
-    ['5', 'Nebula Keyboard', '79.90', '4.40'],
-    ['15', 'DockMini USB-C Hub', '79.90', '4.40'],
-    ['6', 'Desk Lamp', '80.00', '3.80'],
-    ['16', 'Aurora Lamp', '80.00', '3.80'],
-  ]
+export async function warmupCheck(result: Answer, plan?: TrialPlan) {
   const grid = result.grids[0]
   if (result.error) return result.error.message
   if (!grid || grid.columns.map(c => c.name).join(',') !== 'product_id,product_name,price,rating') {
     return 'Сравни названия и порядок столбцов с исходным запросом.'
   }
-  if (grid.count !== expected.length) return `Число строк в результате — ${grid.count}. Нужно ровно пять.`
+  if (grid.count !== 5) return `Число строк в результате — ${grid.count}. Нужно ровно пять.`
   if (grid.rows.some(row => row[2] === null)) return 'У одного из товаров цена не указана. Можно ли установить, что он стоит не меньше 60?'
   if (grid.rows.some(row => Number(row[2]) < 60)) return 'В результате остались товары дешевле 60. Проверь условие отбора по цене.'
   if (!grid.rows.some(row => Number(row[2]) === 60)) return 'В результате нет товара с ценой 60. Проверь, включает ли условие это значение.'
-  if (!expected.every((row, r) => row.every((s, c) => {
-    const cell = grid.rows[r]?.[c]
-    return cell != null && (c === 1 ? s === cell : Number(cell) === Number(s))
-  }))) return 'Проверь состав и порядок строк. Какие значения определяют порядок при равной цене?'
-  return ''
+  if (plan) {
+    const issue = await checkTrial(plan.parts[0],0,grid)
+    if (issue !== undefined) return issue
+  }
+  return 'В сборке отсутствует критерий проверки разминки.'
 }

@@ -1,6 +1,7 @@
 import {PGlite, type QueryOptions, type Results} from '@electric-sql/pglite'
 import {limitRows, type Answer, type Cell, type Column, type Grid, type SqlError, type Table} from '../../../shared/sql'
 import type {Request, WorkerMessage} from './protocol'
+import {eventData, eventTable} from './events'
 import {functionNames, type Signature} from './sqlHelp'
 
 const send = (message: WorkerMessage) => postMessage(message)
@@ -80,13 +81,25 @@ async function execute(db: PGlite, {sql, sandbox}: Request): Promise<Answer> {
   return answer
 }
 
-async function start() {
+async function start(input = 0, events = false) {
   const [db, init] = await Promise.all([PGlite.create(), fetch('/bundle/init.sql')])
   if (!init.ok) throw new Error('В сборке нет данных для схемы academy.')
   // The database dies with this worker. No persistent filesystem, connection
   // string or credentials of a host installation are accepted.
   await db.exec('CREATE ROLE sql_admin NOLOGIN SUPERUSER; SET ROLE sql_admin;')
   await db.exec(await init.text())
+  // Only immutable assets in the application can populate a test copy.
+  // Never take setup SQL, role names or paths from a profile or editor.
+  if (input === 1 || input === 2) {
+    const variant = await fetch('/bundle/case-' + input + '.sql')
+    if (!variant.ok) throw new Error('В сборке отсутствуют данные для проверки.')
+    await db.exec(await variant.text())
+  }
+  if (events) {
+    await db.exec(eventTable)
+    await db.exec("COPY sandbox.events FROM '/dev/blob' WITH (FORMAT CSV)", {blob:eventData(input)})
+    await db.exec('ALTER TABLE sandbox.events OWNER TO sql_student')
+  }
   await db.exec(`RESET ROLE; SET SESSION AUTHORIZATION sql_student;
     SET search_path TO pg_catalog, academy; SET TIME ZONE 'UTC'; SET DateStyle TO 'ISO, MDY';`)
   const check = await db.query<{version: string; locale: string; valid: boolean}>(`
@@ -114,4 +127,11 @@ async function start() {
   self.onmessage = async ({data}: MessageEvent<Request>) => send({answer: await execute(db, data)})
   send({ready: {version, locale, signatures: functions.rows}})
 }
-start().catch(error => send({fatal: describe(error).message}))
+function fatal(error: unknown) {send({fatal:describe(error).message})}
+if (self.name === 'trial') {
+  self.onmessage = ({data}) => {
+    self.onmessage = null
+    if (![0,1,2].includes(data.input)) return fatal(new Error('Неизвестный набор данных.'))
+    void start(data.input, data.events === true).catch(fatal)
+  }
+} else void start().catch(fatal)

@@ -186,7 +186,7 @@ export function Workspace({item, view, change, visible}: {
           {view.bottom === 'result' ? <Results key={id} status={status} run={run} index={index} setIndex={setIndex} stale={stale}
             locate={offset => editor.current?.locate(offset)}/> :
             <div className="scroll feedback" key={id + view.bottom + (view.attemptAt ?? '')}>
-              {view.bottom === 'check' ? <ReviewPane item={item} run={run} attemptAt={view.attemptAt}
+              {view.bottom === 'check' ? <ReviewPane item={item} run={run} selection={() => editor.current!.selection()} attemptAt={view.attemptAt}
                 resetAttempt={() => change({attemptAt: undefined})} check={() => execute(true)}/> :
                 <HistoryPane id={id} save={save} restore={s => replace(s, false)}/>}
             </div>}
