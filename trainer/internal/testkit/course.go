@@ -52,6 +52,22 @@ func Lesson(targets []int) course.Content {
 	}
 	for i, b := range "AAABBBCCCDDE" {
 		t := course.Exercise{Block: string(b), Text: fmt.Sprintf("%s. Покажи product_id и price для цен от %d включительно по возрастанию цены и номера товара.", title, i+1), Tables: []string{"products"}, Targets: []int{}}
+		t.Trials = []course.Trial{{
+			Kind: "rows", Label: "Товары по цене", Inputs: []string{}, Keys: []int{2, 1},
+			Criteria: fmt.Sprintf("Проверь, что цена не ниже %d, а товары с одинаковой ценой идут по возрастанию номера.", i+1),
+		}}
+		if i == 1 {
+			t.Text += "\n\nОбъясни порядок товаров с равными ценами и проверь границу отбора на примерах с ценами 1, 2 и 3."
+			t.Trials = append(t.Trials, course.Trial{
+				Kind: "reason", Label: "Объяснение порядка", Keys: []int{},
+				Criteria: "Объясни, от чего зависит порядок строк при равных ценах.",
+				Inputs:   []string{"Как определить первый товар при равных ценах?", "У товаров с номерами 7 и 3 цена равна 10."},
+			}, course.Trial{
+				Kind: "lab", Label: "Проверка границы", Keys: []int{},
+				Criteria: "Сопоставь цены до и после применения фильтра. Отдельно проверь равенство на границе.",
+				Inputs:   []string{"Примени фильтр к ценам 1 и 3. Сравни число строк с числом цен выше границы.", "Добавь в пример цену 2. Проверь, изменилась ли выдача."},
+			})
+		}
 		for j, n := range targets {
 			if j%12 == i {
 				t.Targets = append(t.Targets, n)

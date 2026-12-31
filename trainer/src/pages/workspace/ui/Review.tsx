@@ -7,8 +7,9 @@ import {SQLText} from '../../../features/reading'
 import {choice, outputFor, TutorAccess, useReviews, useTutor} from '../../../features/tutor'
 import {bytes, when} from '../../../shared/lib'
 import {useNavigation} from '../../../shared/navigation'
-import type {Run} from '../../../shared/sql'
+import type {Fragment, Run} from '../../../shared/sql'
 import {CopyButton, Empty, cx, useFeedback} from '../../../shared/ui'
+import {Trials} from './Trials'
 import type {WorkspaceRun} from '../model/useQuery'
 
 const names = {ok: 'Верно', revise: 'Доработать', unclear: 'Нужны данные'}
@@ -146,8 +147,8 @@ function AssessmentCard({id, attempt, expanded}: {id: string; attempt: Assessmen
   </details>
 }
 
-export function ReviewPane({item, run, check, attemptAt, resetAttempt}: {
-  item: Exercise; run?: WorkspaceRun; check: () => void; attemptAt?: number; resetAttempt: () => void
+export function ReviewPane({item, run, selection, check, attemptAt, resetAttempt}: {
+  item: Exercise; run?: WorkspaceRun; selection: () => Fragment; check: () => void; attemptAt?: number; resetAttempt: () => void
 }) {
   const store = useStore()
   const reviews = useTutor()
@@ -160,7 +161,7 @@ export function ReviewPane({item, run, check, attemptAt, resetAttempt}: {
   const [share, setShare] = useState(false)
   const {task, practice} = item
   const work = store.get(task.id)
-  if (task.id === 'warmup') return <WarmupReview item={item} check={check}/>
+  if (task.id === 'warmup') return <><WarmupReview item={item} check={check}/><Trials item={item} run={run} selection={selection}/></>
   const attempts = profile.practices[practice.id] ?? []
   const chosen = attempts.find(a => a.at === attemptAt)
   const recent = work.history.find(v => v.review)
@@ -199,6 +200,7 @@ export function ReviewPane({item, run, check, attemptAt, resetAttempt}: {
     {task.check && <LocalReview code={work.code} check={check} result={current?.comparison}/>}
     {task.parts && <OutputCheck key={task.id} parts={task.parts} project={item.lesson.id === '15.08'}
       run={current}/>}
+    <Trials item={item} run={run} selection={selection}/>
     {recent?.review && <section>
       <div className="kicker">Codex · {when(recent.at)}{recent.code !== work.code && ' · До изменений'}</div>
       <Report value={recent.review}/>

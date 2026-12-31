@@ -76,7 +76,7 @@ export function useQuery(task: Task, phase: DatabaseStatus['phase'], view: Query
     } else if (check) {
       let issue: string
       try {
-        issue = rule ? await discrepancy(rule, base) : warmupCheck(answer)
+        issue = rule ? await discrepancy(rule, base) : await warmupCheck(answer, task.trials)
       } catch {
         return notify('В этом браузере недоступна локальная сверка. Запрос выполнен.')
       }

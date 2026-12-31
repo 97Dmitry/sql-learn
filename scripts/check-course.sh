@@ -52,6 +52,7 @@ python3 "$SCRIPT_DIR/test-lecture-structure.py" -q || FAILED=1
 echo
 echo "[3/$steps] Каталог и условия практик"
 python3 "$SCRIPT_DIR/test-practice.py" -q || FAILED=1
+python3 "$SCRIPT_DIR/test-variants.py" -q || FAILED=1
 python3 "$SCRIPT_DIR/check-catalog.py" "${catalog_args[@]}" || FAILED=1
 echo
 echo "[4/$steps] Контрольные выборки и отпечатки лекционных опытов"

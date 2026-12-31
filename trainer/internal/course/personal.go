@@ -23,11 +23,22 @@ type Section struct {
 	Pitfall  string `json:"pitfall"`
 }
 
+// Trial describes one required part of an answer. Keys are one-based output
+// positions in sort priority order, never expressions to evaluate.
+type Trial struct {
+	Kind     string   `json:"kind"`
+	Label    string   `json:"label"`
+	Criteria string   `json:"criteria"`
+	Inputs   []string `json:"inputs"`
+	Keys     []int    `json:"keys"`
+}
+
 type Exercise struct {
 	Block   string   `json:"block"`
 	Text    string   `json:"text"`
 	Tables  []string `json:"tables"`
 	Targets []int    `json:"targets"`
+	Trials  []Trial  `json:"trials,omitempty"`
 }
 
 type Content struct {
@@ -154,6 +165,50 @@ func (l Content) validateText(sources []string) error {
 	return nil
 }
 
+func (t Exercise) validateTrials() error {
+	if len(t.Trials) < 1 || len(t.Trials) > 32 {
+		return errors.New("опиши от 1 до 32 частей ответа")
+	}
+	labels := map[string]bool{}
+	for i, part := range t.Trials {
+		label := normalized(part.Label)
+		if !prose(part.Label, 1, 100) || strings.ContainsAny(part.Label, "\n\r") || label == "" || labels[label] ||
+			!prose(part.Criteria, 15, 1200) {
+			return fmt.Errorf("часть %d требует уникального названия и критерия проверки", i+1)
+		}
+		labels[label] = true
+		if part.Inputs == nil || part.Keys == nil {
+			return fmt.Errorf("в части %d нужны списки inputs и keys", i+1)
+		}
+		switch part.Kind {
+		case "rows":
+			// PostgreSQL allows at most 1664 columns in a result set.
+			seen := map[int]bool{}
+			for _, k := range part.Keys {
+				if k < 1 || k > 1664 || seen[k] {
+					return fmt.Errorf("в части %d укажи разные номера столбцов сортировки от 1 до 1664", i+1)
+				}
+				seen[k] = true
+			}
+			if len(t.Tables) > 0 && len(part.Inputs) == 0 {
+				continue
+			}
+		case "reason", "lab":
+			if len(part.Keys) != 0 {
+				return fmt.Errorf("в части %d нет выборки, оставь keys пустым", i+1)
+			}
+		default:
+			return fmt.Errorf("для части %d укажи вид rows, reason или lab", i+1)
+		}
+		// Inputs may differ by just a number's sign or the case of a letter.
+		if len(part.Inputs) != 2 || !prose(part.Inputs[0], 5, 1200) || !prose(part.Inputs[1], 5, 1200) ||
+			strings.TrimSpace(part.Inputs[0]) == strings.TrimSpace(part.Inputs[1]) {
+			return fmt.Errorf("в части %d нужны два разных описания в inputs", i+1)
+		}
+	}
+	return nil
+}
+
 func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 	tasks := u.Content.Tasks
 	if len(tasks) < 12 || len(tasks) > 20 {
@@ -171,6 +226,8 @@ func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 	}
 	counts := map[string]int{}
 	last := ""
+	// Older profiles and standalone lessons omit trials throughout the lesson.
+	hasTrials := slices.ContainsFunc(tasks, func(t Exercise) bool { return t.Trials != nil })
 	for i, t := range tasks {
 		text := normalized(t.Text)
 		if len(t.Block) != 1 || !strings.Contains("ABCDE", t.Block) || t.Block < last ||
@@ -180,6 +237,11 @@ func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 		for k, table := range t.Tables {
 			if !tables[table] || slices.Contains(t.Tables[:k], table) {
 				return fmt.Errorf("задание %d: неверная или повторная таблица academy", i+1)
+			}
+		}
+		if hasTrials {
+			if err := t.validateTrials(); err != nil {
+				return fmt.Errorf("задание %d: %w", i+1, err)
 			}
 		}
 		for k, n := range t.Targets {

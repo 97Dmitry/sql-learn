@@ -2,12 +2,14 @@
 """Собрать публичный набор курса без истории обучения и SQL-ответов."""
 
 import argparse
+import contextlib
 import json
 import os
 import posixpath
 import re
 import runpy
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
@@ -174,7 +176,7 @@ def check_reader_links(modules, docs):
             raise ValueError(f"{path}: ссылка не открывается в тренажёре: {href}")
 
 
-def bundle(*, check_only=False, preview=None):
+def bundle(*, check_only=False, preview=None, inventory=False):
     docs, modules = {}, []
 
     def document(p, text=None):
@@ -237,13 +239,19 @@ def bundle(*, check_only=False, preview=None):
     practices = [p for m in modules for lesson in m["lessons"] for p in lesson["practices"]]
     attach(practices, init, docs["course/module-15/lesson-08-capstone/lecture/01-policy.md"],
            read(TRAINER / "offline.json"), preview=preview)
+    if preview is not None:
+        return
+    variants = runpy.run_path(str(ROOT / "scripts/variants.py"))
+    if inventory:
+        return variants["inventory"](modules, init)
+    warmup_plan = variants["attach"](modules, init)
     for p in [*files, ROOT / "infra/verify.compose.yml", ROOT / "infra/lab.compose.yml", ROOT / "docker-compose.yml",
               ROOT / "scripts/lab-session.sh", ROOT / "scripts/lecture-examples.sha256"]:
         document(p, f"# {key(p)}\n\n```{p.suffix[1:]}\n{read(p)}\n```")
     check_reader_links(modules, docs)
-    if check_only or preview is not None:
+    if check_only:
         return
-    data = {"modules": modules, "docs": docs, "cards": cards, "guides": guides,
+    data = {"modules": modules, "warmupPlan": warmup_plan, "docs": docs, "cards": cards, "guides": guides,
             "tables": json.loads(read(SCHEMA))}
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     if re.search(r"(?:/reviews/|/submissions/|/progress\.md|feedback\.md|Статус попытки:|Статус: \d+/100)", text):
@@ -257,6 +265,10 @@ def bundle(*, check_only=False, preview=None):
     package_lab(files)
     (OUT / "course.json").write_text(text, encoding="utf-8")
     (OUT / "init.sql").write_text(init, encoding="utf-8")
+    for number in (1, 2):
+        target = OUT / f"case-{number}.sql"
+        check_target(target)
+        target.write_text(read(TRAINER / f"variants/{number}.sql"), encoding="utf-8")
     lessons = [lesson for module in modules for lesson in module["lessons"]]
     total = sum(len(p["tasks"]) for l in lessons for p in l["practices"])
     print(f"Тренажёр: модулей — {len(modules)}, уроков — {len(lessons)}, заданий — {total}, "
@@ -268,6 +280,8 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--refresh-schema", action="store_true")
     mode.add_argument("--check-schema", action="store_true")
+    mode.add_argument("--trial-inventory", action="store_true",
+                      help="показать состав проверок по частям без обновления манифеста")
     mode.add_argument("--offline-digest", metavar="NN.NN.NN",
                       help="показать отпечаток одной проверенной практики без записи файлов")
     args = parser.parse_args()
@@ -279,5 +293,9 @@ if __name__ == "__main__":
         if json.loads(read(SCHEMA)) != describe_schema():
             raise SystemExit("Схема или число строк изменились. Проверьте trainer/schema.json.")
         print("Схема тренажёра совпадает с academy.")
-    if not args.check_schema:
+    if args.trial_inventory:
+        with contextlib.redirect_stdout(sys.stderr):
+            catalog = bundle(inventory=True)
+        print(catalog)
+    elif not args.check_schema:
         bundle(preview=args.offline_digest)
