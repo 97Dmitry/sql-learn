@@ -68,4 +68,4 @@ ORDER BY application_name COLLATE "C";
 
 ---
 
-[Руководство по тренажёру](trainer/README.md) · [Схема базы](db/README.md) · [Сборка из исходников](trainer/README.md#сборка-из-исходников) · [Архитектура](trainer/ARCHITECTURE.md) · [Документация проекта](docs/README.md)
+[Руководство по тренажёру](trainer/README.md) · [Схема базы](db/README.md) · [Сборка из исходников](trainer/README.md#сборка-из-исходников) · [Архитектура](trainer/ARCHITECTURE.md) · [Документация проекта](docs/README.md) · [Дорожная карта](docs/roadmap/README.md)
