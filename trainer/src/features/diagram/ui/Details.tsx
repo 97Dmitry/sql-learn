@@ -17,6 +17,8 @@ function Relations({catalog, table, row, open, busy}: {
     const target = outgoing ? fk.parent : fk.child
     const filter = row && follow(catalog, fk, outgoing, row.values, row.clipped)
     const missing = row && !filter
+    const hasNull = missing && (outgoing ? fk.columns : fk.references).some(name =>
+      row.values[table.columns.findIndex(c => c.name === name)] === null)
     const format = (columns: string[]) => columns.map((name, i) =>
       (fk.period && i === columns.length-1 ? 'PERIOD ' : '') + name).join(', ')
     const from = format(outgoing ? fk.columns : fk.references)
@@ -25,29 +27,29 @@ function Relations({catalog, table, row, open, busy}: {
     const cardinality = outgoing ? parents : (fk.unique ? '0…1' : '0…N')
     return <button key={JSON.stringify([fk.name, target, outgoing])} className="er-link" data-target={target}
       disabled={!!missing || !!row && busy} onClick={() => open(target, filter)}
-      title={`${row ? 'Связанные строки' : 'Перейти к таблице'} ${target} по ${fk.name}`}>
+      title={`${row ? 'Показать связанные строки в таблице' : 'Перейти к таблице'} ${target} по внешнему ключу ${fk.name}`}>
       <span><b>{target}</b><ChevronRight size={15}/></span>
       <code>{from} {outgoing ? '→' : '←'} {to}</code>
       <span>{fk.name} <strong>{cardinality}</strong></span>
-      <span>{fk.required ? 'Ссылка на родителя обязательна' : 'Родителя может не быть'}</span>
-      {!fk.enforced && <span>NOT ENFORCED</span>}
-      {!fk.validated && <span>NOT VALID</span>}
-      {missing && <span>Ключ содержит NULL или обрезан</span>}
+      {!fk.enforced ? <span>NOT ENFORCED · PostgreSQL не проверяет этот внешний ключ.</span> :
+        !fk.validated ? <span>NOT VALID · PostgreSQL ещё не проверил все ранее добавленные строки.</span> :
+        <span>{fk.required ? 'Ссылка на родительскую строку обязательна' : 'Ссылка на родительскую строку необязательна'}</span>}
+      {missing && <span>{hasNull ? 'Переход недоступен. В ключе есть NULL.' : 'Переход недоступен. Значение ключа показано не полностью.'}</span>}
     </button>
   }
   const outgoing = catalog.links.filter(l => l.child === table.id)
   const incoming = catalog.links.filter(l => l.parent === table.id)
   return <>
     {outgoing.length > 0 && <section>
-      <h4>{row ? 'К родительским строкам' : 'Ссылается на'}</h4>
+      <h4>{row ? 'Родительские строки' : 'Родительские таблицы'}</h4>
       {outgoing.map(fk => link(fk, true))}
     </section>}
     {incoming.length > 0 && <section>
-      <h4>{row ? 'К дочерним строкам' : 'На неё ссылаются'}</h4>
+      <h4>{row ? 'Дочерние строки' : 'Дочерние таблицы'}</h4>
       {incoming.map(fk => link(fk, false))}
     </section>}
     {!outgoing.length && !incoming.length && <p className="sub">Нет связей с доступными таблицами.</p>}
-    {!row && (outgoing.length + incoming.length > 0) && <p className="er-hint">Стрелка идёт от внешнего ключа к уникальному. Кратность показывает, сколько строк в соседней таблице может соответствовать одной строке здесь. N означает «много».</p>}
+    {!row && (outgoing.length + incoming.length > 0) && <p className="er-hint">Стрелка ведёт от дочерней таблицы к родительской. Числа рядом с ключом показывают, сколько связанных строк может быть у каждой строки выбранной таблицы. 0…1 означает «не больше одной», 0…N — «любое число».</p>}
   </>
 }
 
@@ -63,22 +65,22 @@ export function Details({showNeighbours, showRows, ...props}: DetailsProps) {
     <div className="er-info-head">
       <small>{table.schema}</small>
       <h3>{table.name}</h3>
-      {!table.readAll && <p className="sub">Видны только доступные столбцы.</p>}
+      {!table.readAll && <p className="sub">У тебя есть доступ только к части столбцов.</p>}
       {!row && <div className="inline wrap">
         <button className="btn soft" disabled={busy} onClick={showRows}><Eye size={16}/>Показать строки</button>
-        {showNeighbours && <button className="link" onClick={showNeighbours}><Network size={15}/>Раскрыть соседей</button>}
+        {showNeighbours && <button className="link" onClick={showNeighbours}><Network size={15}/>Показать связанные таблицы</button>}
       </div>}
     </div>
     {!row && table.keys.length > 0 && <section>
-      <h4>Первичные и уникальные ключи</h4>
+      <h4>Ключи таблицы</h4>
       {table.keys.map(key => <div key={key.name} className="er-key" title={key.name}>
-        <KeyRound size={14}/><b>{key.primary ? 'PK' : 'UQ'}</b>
+        <KeyRound size={14}/><b>{key.primary ? 'Первичный' : 'Уникальный'}</b>
         <code>{key.columns.join(', ')}{key.period && ' WITHOUT OVERLAPS'}</code>
       </div>)}
     </section>}
     <Relations {...props}/>
     <section>
-      <h4>{row ? 'Значения полей' : 'Столбцы'} · {table.columns.length}</h4>
+      <h4>{row ? 'Значения в строке' : 'Столбцы'} · {table.columns.length}</h4>
       {table.columns.map((column, i) => <div className="er-column" key={column.name}>
         <span>
           {column.key && <KeyRound size={14} className="warn-text" aria-label="Первичный ключ"/>}

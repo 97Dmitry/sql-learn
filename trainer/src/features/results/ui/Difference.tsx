@@ -8,10 +8,10 @@ import './difference.css'
 type Props = {left: Grid; right: Grid}
 
 const reasons = {
-  'no-table': 'Для сравнения выбери две команды с табличным результатом.',
-  incomplete: 'Вывод неполный. Для сравнения нужны все строки и значения целиком.',
-  width: 'Разное число столбцов. Выровняй списки столбцов в обоих запросах.',
-  types: 'Типы столбцов несовместимы. Приведи значения на одинаковых позициях к одному типу.',
+  'no-table': 'Выбери две команды, которые вернули таблицы.',
+  incomplete: 'Тренажёр показал только часть данных. Для сравнения нужны все строки и полные значения.',
+  width: 'Запросы возвращают разное число столбцов. Проверь список столбцов в каждом запросе.',
+  types: 'У столбцов на одной и той же позиции разные типы. Для сравнения приведи значения в этих столбцах к одному типу.',
 }
 
 // Quote SQL text so NULL, 'NULL', an empty string and spaces remain distinct.
@@ -43,8 +43,8 @@ function Change({item, left, right, keys}: Props & {item: RowChange; keys: numbe
     <div className="difference-meta">
       <strong className={delta > 0 ? 'success-text' : delta < 0 ? 'bad-text' : 'accent'}>{label}</strong>
       {ambiguous && <span className="warn-text">Повтор ключа</span>}
-      <span>1 · {positions(a)}{a.length > 1 && ' (×' + a.length + ')'}</span>
-      <span>2 · {positions(b)}{b.length > 1 && ' (×' + b.length + ')'}</span>
+      <span>Вариант 1 · {positions(a)}{a.length > 1 && ' (×' + a.length + ')'}</span>
+      <span>Вариант 2 · {positions(b)}{b.length > 1 && ' (×' + b.length + ')'}</span>
     </div>
     <code>{fields.length ? describe(left, a[0], keys) : a.length ? describe(left, a[0]) : describe(right, b[0])}</code>
     {fields.map(i => <div key={i} className="difference-field">
@@ -71,7 +71,7 @@ function Comparison({left, right}: Props) {
   const {columns, reason, rows} = useMemo(() => compareGrids(left, right, keys), [left, right, keys])
   const different = rows && (rows.removed || rows.added || rows.edited)
   const equal = rows && !columns.length && !different && !rows.moved.length
-  const title = reason ? 'Строки не сравнены' : equal ? 'Результаты совпадают' :
+  const title = reason ? 'Нельзя сравнить строки' : equal ? 'Результаты совпадают' :
     columns.length ? 'Столбцы различаются' : different ? 'Строки различаются' : 'Различается только порядок'
   const first = () => {
     const target = root.current?.querySelector<HTMLElement>('[data-change]')
@@ -84,20 +84,20 @@ function Comparison({left, right}: Props) {
         {equal ? <CheckCircle2 size={17} className="success-text"/> : <CircleAlert size={17} className="warn-text"/>}
         {title}
       </strong>
-      <span>1 · {rowText(left.count)}</span><span>2 · {rowText(right.count)}</span>
+      <span>Вариант 1 · {rowText(left.count)}</span><span>Вариант 2 · {rowText(right.count)}</span>
       {!equal && (rows || !!columns.length) && <button className="link" onClick={first}>
         <ArrowDownToLine size={15}/>К первому различию
       </button>}
     </div>
     {reason && <p className="warn-text">{reasons[reason]}</p>}
     {rows && <>
-      {!!different && <p>Добавлено {rows.added} · Убрано {rows.removed}
-        {keys.length > 0 && ' · Изменено по ключу ' + rows.edited}</p>}
-      {!equal && <p>{!rows.matched && different ? 'Нет общих строк для сравнения порядка.' :
-        rows.moved.length ? 'Изменился порядок общих строк.' : 'Порядок общих строк совпадает.'}</p>}
+      {!!different && <p>Изменения во втором варианте<br/>
+        Добавлено {rows.added} · Убрано {rows.removed}{keys.length > 0 && ' · Изменено ' + rows.edited}</p>}
+      {!equal && <p>{!rows.matched && different ? 'Нет совпадающих строк, по которым можно сравнить порядок.' :
+        rows.moved.length ? 'Порядок сопоставленных строк различается.' : 'Порядок сопоставленных строк совпадает.'}</p>}
       <details className="difference-keys">
         <summary><KeyRound size={14}/>Ключ сравнения{keys.length ? ' · ' + keys.map(i => left.columns[i].name).join(', ') : ''}</summary>
-        <p>Выбери один или несколько столбцов для сопоставления записей. Два NULL здесь считаются одинаковыми.</p>
+        <p>По умолчанию тренажёр сравнивает строки целиком. Чтобы увидеть, какие значения изменились, выбери один или несколько столбцов для сопоставления строк. При сравнении два NULL считаются совпадением.</p>
         <div className="inline wrap">
           {left.columns.map((c, i) => <label key={i}>
             <input type="checkbox" checked={keys.includes(i)} onChange={e =>
@@ -107,25 +107,24 @@ function Comparison({left, right}: Props) {
           {keys.length > 0 && <button className="link" onClick={() => setKeys([])}>Без ключа</button>}
         </div>
       </details>
-      {rows.ambiguous > 0 && <p className="warn-text">Ключ повторяется. Нельзя однозначно связать записи.
-        Для таких ключей показаны все строки с числом повторов.</p>}
+      {rows.ambiguous > 0 && <p className="warn-text">У нескольких строк одинаковый ключ. Тренажёр сравнивает эти строки целиком и учитывает число повторов.</p>}
     </>}
     {!!columns.length && <section>
-      <h3>Различия столбцов по позиции</h3>
+      <h3>Различия в названиях и типах столбцов</h3>
       <List items={columns} render={i => <div className="difference-entry difference-field" key={i} tabIndex={-1} data-change="">
         <b>Столбец {i + 1}</b><code>1 · {column(left, i)}</code><code>2 · {column(right, i)}</code>
       </div>}/>
     </section>}
     {rows && rows.changes.length > 0 && <section>
-      <h3>Состав строк</h3>
+      <h3>{different ? 'Различия в строках' : 'Строки с повторяющимся ключом'}</h3>
       <List items={rows.changes} render={(item, i) =>
         <Change key={i} item={item} left={left} right={right} keys={keys}/>}/>
     </section>}
     {rows && rows.moved.length > 0 && <section>
-      <h3>Порядок общих строк</h3>
+      <h3>Порядок сопоставленных строк</h3>
       <List items={rows.moved} render={({left: a, right: b}) =>
         <div className="difference-entry" tabIndex={-1} data-change="" key={a}>
-          <div className="difference-meta">1 · № {a + 1} → 2 · № {b + 1}</div>
+          <div className="difference-meta">Вариант 1 · строка {a + 1} → Вариант 2 · строка {b + 1}</div>
           <code>{describe(left, a)}</code>
         </div>}/>
     </section>}

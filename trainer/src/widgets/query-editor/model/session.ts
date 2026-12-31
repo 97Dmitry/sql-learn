@@ -24,11 +24,11 @@ export function useBrowserSession(): Session {
   return {
     source, sandbox, ready: phase === 'ready',
     async query(sql) {
-      if (db.source !== source) throw new Error('Сеанс уже завершён. Открой инструмент заново.')
+      if (db.source !== source) throw new Error('Сеанс завершён. Закрой это окно и открой его заново.')
       return {...await db.run(sql), source}
     },
     async cancel() {
-      if (sandbox && !await confirm({title: 'Остановить запрос?', text: 'Временная песочница будет создана заново. SQL в редакторе сохранится.', accept: 'Остановить', danger: true})) return
+      if (sandbox && !await confirm({title: 'Остановить запрос?', text: 'Тренажёр пересоздаст песочницу. Все изменения в базе исчезнут, а текст запроса останется в редакторе.', accept: 'Остановить', danger: true})) return
       if (db.source === source && db.state().phase === 'busy') db.start()
     },
   }

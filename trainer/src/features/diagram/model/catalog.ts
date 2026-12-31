@@ -84,9 +84,9 @@ export async function loadCatalog(execute: Execute): Promise<Catalog> {
   let version: string | undefined
   for (;;) {
     const grid = await query(execute, metadata + ` OFFSET ${chunks.length}`)
-    if (grid.clipped) throw new Error('Каталог получен не полностью. Обнови схему.')
+    if (grid.clipped) throw new Error('Схема загрузилась не полностью. Повтори загрузку.')
     for (const [hash, part] of grid.rows) {
-      if (!hash || !part || (version && version !== hash)) throw new Error('Каталог изменился. Обнови схему.')
+      if (!hash || !part || (version && version !== hash)) throw new Error('За время загрузки схема изменилась. Повтори загрузку.')
       version = hash
       chunks.push(part)
     }
@@ -156,14 +156,14 @@ export type Page = Grid & {offset: number; next?: number}
 
 export async function preview(execute: Execute, table: Relation, filter?: RowFilter, offset = 0): Promise<Page> {
   if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(offset + pageSize)) {
-    throw new Error('Недопустимое смещение страницы.')
+    throw new Error('Не удалось определить первую строку страницы. Открой таблицу заново.')
   }
   if (!['academy','sandbox'].includes(table.schema) || !Number.isSafeInteger(table.oid) ||
       filter && (filter.table !== table || !filter.columns.length || filter.columns.length !== filter.values.length ||
       !['academy','sandbox'].includes(filter.origin.schema) || filter.source.length !== filter.columns.length ||
       filter.source.some(name => !filter.origin.columns.some(c => c.name === name)) ||
       filter.columns.some(name => !table.columns.some(c => c.name === name)))) {
-    throw new Error('Связь недоступна. Обнови схему.')
+    throw new Error('Связь недоступна. Вернись к схеме и обнови её.')
   }
   // Both identifiers and wire values may contain quotes, comments, etc.
   // Use E strings independently of the session's standard_conforming_strings.
@@ -191,7 +191,7 @@ ORDER BY ${order}
 LIMIT ${pageSize + 1} OFFSET ${offset}`
   const grid = await query(execute, sql)
   if (grid.columns.length !== table.columns.length || grid.columns.some((c, i) => c.name !== table.columns[i].name)) {
-    throw new Error('Состав столбцов изменился. Обнови схему.')
+    throw new Error('Столбцы таблицы изменились. Обнови схему на диаграмме.')
   }
   // A single extra row detects the last page without a separate count query.
   // Both transports may exhaust their text budget before returning 100 rows.
