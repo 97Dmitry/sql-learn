@@ -148,7 +148,7 @@ export async function checkCatalog() {
             await Promise.resolve()
           }
         }
-        const tools = {'Сравнить запросы': [], 'ER-диаграмма': [], 'Разобрать по шагам': []}
+        const tools = {'Сравнить запросы': [], 'ER-диаграмма': [], 'Разобрать по шагам': [], 'План запроса': []}
         function inspect(parent, id) {
           const root = get(parent)
           if (!root?.querySelector('.cm-content')) throw Error('Нет редактора ' + id)

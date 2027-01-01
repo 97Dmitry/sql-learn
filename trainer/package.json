@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "course": "python3 ../scripts/build-trainer-course.py",
-    "build": "npm run test:architecture && npm run course && npm run test:steps && tsc --noEmit && vp build && python3 ../scripts/stage-trainer.py",
+    "build": "npm run test:architecture && npm run course && npm run test:steps && npm run test:plans && tsc --noEmit && vp build && python3 ../scripts/stage-trainer.py",
     "test": "npm run test:architecture && npm run test:sql && npm run test:offline && go test ./...",
     "test:architecture": "node tests/architecture.mjs",
-    "test:sql": "node --experimental-strip-types tests/sql.mjs && npm run test:steps",
-    "test:ui": "node tests/ui.mjs",
+    "test:sql": "node --experimental-strip-types tests/sql.mjs && npm run test:steps && npm run test:plans",
+    "test:ui": "node tests/ui.mjs && node tests/transactions-ui.mjs",
     "test:completion": "node tests/completion.mjs",
     "test:product": "node tests/product.mjs",
     "test:performance": "node tests/performance.mjs",
@@ -17,6 +17,7 @@
     "test:offline": "node --experimental-strip-types tests/offline.mjs",
     "test:examples": "node --experimental-strip-types tests/examples.mjs",
     "demo": "node tests/demo.mjs",
+    "test:plans": "node --experimental-strip-types tests/plan-model.mjs && node --experimental-strip-types tests/plan-coverage.mjs && node --experimental-strip-types tests/transactions.mjs",
     "test:steps": "node --experimental-strip-types tests/steps.mjs && node --experimental-strip-types tests/trace.mjs"
   },
   "dependencies": {

@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react'
 import {useStore} from '../../../entities/profile'
 import {api, message} from '../../../shared/api'
 import {useNavigation} from '../../../shared/navigation'
+import {capture, snapshotSQL, Timeline} from '../../../shared/transactions'
 import type {Answer, Fragment, Run} from '../../../shared/sql'
 import {useFeedback} from '../../../shared/ui'
 
@@ -11,6 +12,7 @@ type Status = {
 }
 type Action = 'status'|'start'|'stop'|'reset'|'cleanup'
 export const labels = {A:'Сеанс A', B:'Сеанс B', observer:'Наблюдатель', admin:'Администратор'}
+const journal = new Timeline('docker')
 type Slot = keyof typeof labels
 export const slots = Object.keys(labels) as Slot[]
 type Response = Answer & {session: string; pid: number; transaction: 'I'|'T'|'E'}
@@ -50,12 +52,18 @@ export function useLab(id: string, selection: () => Fragment) {
     update(latest.current)
   }
   function clearSessions() {
-    for (const key of slots) patch(key, {...detached, run:undefined, error:undefined, index:0})
+    for (const key of slots) {
+      journal.disconnect(key)
+      patch(key, {...detached, run:undefined, error:undefined, index:0})
+    }
   }
   function tickets() {return slots.flatMap(k => latest.current[k].session || [])}
   useEffect(() => {
     void manage('status')
-    const leave = () => {void disconnect(tickets()).catch(() => {})}
+    const leave = () => {
+      for (const key of slots) journal.disconnect(key, !!latest.current[key].pending)
+      void disconnect(tickets()).catch(() => {})
+    }
     const protect = (event: BeforeUnloadEvent) => {
       if (slots.some(k => {
         const t = latest.current[k]
@@ -117,23 +125,46 @@ export function useLab(id: string, selection: () => Fragment) {
   }
   // The main editor, comparisons and catalog reads all share this exact slot.
   // Never replay a statement after cancellation or an expired connection.
-  async function query(sql: string) {
-    if (!state || !running || busy.current || latest.current[slot].pending) return
-    if (admin && !await confirm({title:'Выполнить с правами sql_admin?', text:'Суперпользователь может менять роли и все данные, читать файлы и запускать программы внутри контейнера. Запускай только собственные проверенные команды. Для обычной практики выбери A или B.', accept:'Выполнить как sql_admin', danger:true})) return
-    const current = latest.current[slot]
-    if (busy.current || current.pending || current.session !== active.session && active.session) return
+  async function requestSQL(target: Slot, sql: string, snapshot = false) {
+    if (!state || !running || busy.current || latest.current[target].pending) return
+    const elevated = target === 'admin'
+    if (elevated && !await confirm({title:'Выполнить с правами sql_admin?', text:'Суперпользователь может менять роли и все данные, читать файлы и запускать программы внутри контейнера. Запускай только собственные проверенные команды. Для обычной практики выбери A или B.', accept:'Выполнить как sql_admin', danger:true})) return
+    const current = latest.current[target]
+    if (busy.current || current.pending || target === slot && current.session !== active.session && active.session) return
     const request = new AbortController()
-    patch(slot, {pending:request, error:undefined})
+    journal.send(target,sql,snapshot)
+    patch(target, {pending:request, error:undefined})
     try {
-      const answer = await api<Response>('lab/query', {generation:state.generation, slot, session:current.session || '', sql, admin}, request.signal)
+      const answer = await api<Response>('lab/query', {generation:state.generation, slot:target, session:current.session || '', sql, admin:elevated}, request.signal)
+      journal.finish(target,answer)
       const {session, pid, transaction, ...result} = answer
-      patch(slot, {pending:undefined, transaction, pid, session})
+      patch(target, {pending:undefined, transaction, pid, session})
       return {...result, source:source(pid)}
     } catch (e) {
+      journal.disconnect(target,true)
       const error = request.signal.aborted ? 'Связь с сервером прервалась. Команда могла выполниться. Проверь данные перед повторным запуском.' : message(e)
-      patch(slot, {...detached, run:undefined, error})
+      patch(target, {...detached, run:undefined, error})
       if (current.session) void disconnect([current.session]).catch(() => {})
       throw new Error(error)
+    }
+  }
+  const query = (sql:string) => requestSQL(slot,sql)
+  async function observe() {
+    const current = latest.current
+    if (current.observer.transaction && current.observer.transaction !== 'I') {
+      throw Error('Сначала заверши транзакцию наблюдателя, чтобы он получил свежую статистику.')
+    }
+    const sql = snapshotSQL({A:current.A.pid, B:current.B.pid, admin:current.admin.pid})
+    const answer = await requestSQL('observer',sql,true)
+    if (!answer || answer.error) throw Error('Не удалось получить снимок. Проверь сеанс наблюдателя.')
+    capture(journal,answer)
+  }
+  async function prepare() {
+    for (const target of ['A','B'] as const) {
+      if (!latest.current[target].session && !latest.current[target].pending) {
+        const answer = await requestSQL(target,'SELECT pg_catalog.pg_backend_pid()')
+        if (!answer || answer.error) throw Error('Не удалось открыть сеанс ' + target + '.')
+      }
     }
   }
   async function execute() {
@@ -149,13 +180,17 @@ export function useLab(id: string, selection: () => Fragment) {
     if (!request || !await confirm({title: 'Прервать сеанс?',
       text: 'Подключение закроется, и PostgreSQL откатит незавершённую транзакцию. Команда могла уже выполниться. Перед повторным запуском проверь данные.',
       accept: 'Прервать сеанс', danger: true})) return
-    if (latest.current[slot].pending === request) request.abort()
+    if (latest.current[slot].pending === request) {
+      journal.cancel(slot)
+      request.abort()
+    }
   }
   async function detach() {
     if (!active.session || active.pending) return
     if (active.transaction !== 'I' && !await confirm({title:'Завершить сеанс?', text:'PostgreSQL откатит незавершённую транзакцию. Текст останется в редакторе.', accept:'Закрыть сеанс'})) return
     try {
       await disconnect([active.session])
+      journal.disconnect(slot)
       patch(slot, {...detached, run:undefined, error:undefined})
     } catch (err) {patch(slot,{error:message(err)})}
   }
@@ -188,7 +223,7 @@ export function useLab(id: string, selection: () => Fragment) {
   }
   return {
     state, operation, error, running, ready: !operation && !waiting, manage, close,
-    tabs, slot, active, admin, choose, execute, detach, fromTask, save, query, source:source(active.pid),
+    journal, observe, prepare, tabs, slot, active, admin, choose, execute, detach, fromTask, save, query, source:source(active.pid),
     edit: (code: string) => patch(slot, {code}),
     setIndex: (index: number) => patch(slot, {index}),
     cancel,

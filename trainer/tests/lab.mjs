@@ -49,9 +49,15 @@ await launch(async ({page, start}) => {
     }
     page.on('request', collect)
     await checkTools(page, '.docker-lab')
+    // Each session holds a test SELECT. Estimate it without ANALYZE.
+    await click('План запроса')
+    const plans=page.locator('dialog.query-plans')
+    await plans.getByRole('button',{name:'Получить план',exact:true}).click()
+    await plans.locator('.plan-info').getByText(/без выполнения/).waitFor()
+    await plans.getByRole('button',{name:'Закрыть',exact:true}).click()
     page.off('request', collect)
     // Two explicit measurements in the main editor, each variant and the diagram.
-    assert.deepEqual(queries, Array(11).fill([expected, false, true]))
+    assert.deepEqual(queries, Array(12).fill([expected, false, true]))
   }
   const volume = () => lab.locator('.lab-control section details code').first().textContent()
   const inspect = async name => {
@@ -123,6 +129,12 @@ await launch(async ({page, start}) => {
   await click('Наблюдатель')
   const observer = await query("SELECT current_setting('transaction_read_only') AS read_only;", 'on')
   await checkSession('observer')
+  await click('Журнал транзакций')
+  const journal = page.locator('dialog.tx-journal')
+  await journal.getByRole('button',{name:'Снять ожидания'}).click()
+  await journal.locator('.tx-graph').waitFor()
+  assert.equal(await journal.locator('.tx-graph rect').count(),3)
+  await journal.getByRole('button',{name:'Закрыть',exact:true}).click()
   assert.equal(await pid(), observer)
   assert.equal(new Set([a, b, observer]).size, 3)
   // Compare all three session badges with a single observation on the server.

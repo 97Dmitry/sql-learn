@@ -1,3 +1,4 @@
+import {TransactionJournal} from '../../../features/transactions'
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react'
 import {AlignLeft, ChevronRight, CircleCheck, CircleCheckBig, CloudOff, Database as DatabaseIcon, History, Keyboard, List, LoaderCircle, Maximize2, Minimize2, Play, RotateCcw, Save, Square, Table2} from 'lucide-react'
 import {fingerprint, useCourse, type Exercise} from '../../../entities/course'
@@ -81,7 +82,7 @@ export function Workspace({item, view, change, visible}: {
   const {read, panel, navigate, lookup} = useNavigation()
   const {notify, confirm} = useFeedback()
   const {dirty, error, profile} = useProgress()
-  const {status, tables, session} = useDatabaseView()
+  const {db, status, tables, session} = useDatabaseView()
   const [wide, focus] = useState(false)
   const [left, width] = useState(35)
   const [height, resize] = useState(53)
@@ -174,6 +175,7 @@ export function Workspace({item, view, change, visible}: {
               {error ? <CloudOff size={15}/> : dirty ? <LoaderCircle size={14} className="spin"/> : <Save size={14}/>}
               <span>{error ? 'Ошибка' : dirty ? 'Сохранение' : 'Сохранено'}</span>
             </button>
+            {db.sandbox && <TransactionJournal compact journal={db.journal}/>}
             <IconButton icon={Keyboard} label="Горячие клавиши" onClick={() => panel('shortcuts')} size={19}/>
           </div>
         </section>
@@ -189,7 +191,7 @@ export function Workspace({item, view, change, visible}: {
             {view.bottom === 'result' && <ResultTools grid={grid}/>}
           </div>
           {view.bottom === 'result' ? <Results key={id} status={status} run={run} index={index} setIndex={setIndex} stale={stale}
-            steps={() => editor.current?.steps()} locate={offset => editor.current?.locate(offset)}/> :
+            plan={() => editor.current?.plan()} steps={() => editor.current?.steps()} locate={offset => editor.current?.locate(offset)}/> :
             <div className="scroll feedback" key={id + view.bottom + (view.attemptAt ?? '')}>
               {view.bottom === 'check' ? <ReviewPane item={item} run={run} selection={() => editor.current!.selection()} attemptAt={view.attemptAt}
                 resetAttempt={() => change({attemptAt: undefined})} check={() => execute(true)}/> :
@@ -232,13 +234,14 @@ export function Experiment({item, initialCode, close}: {item: Exercise; initialC
         onChange={edit} onNotice={notify} onRun={execute} onSave={() => notify('Чтобы сохранить пример, скопируй текст перед закрытием окна.')}/>
       <div className="run-bar">
         <RunButton run={execute} disabled={!code.trim()}/>
+        {db.sandbox && <TransactionJournal compact journal={db.journal}/>}
         <CopyButton text={code} label="Копировать запрос"/>
         <span className="push">{db.sandbox ? 'Общая песочница' : 'Только чтение'}</span>
       </div>
     </div>
     <div className="output">
       <Results status={status} run={run} index={index} setIndex={setIndex} stale={!!run && run.code !== code}
-        steps={() => editor.current?.steps()} locate={offset => editor.current?.locate(offset)}/>
+        plan={() => editor.current?.plan()} steps={() => editor.current?.steps()} locate={offset => editor.current?.locate(offset)}/>
     </div>
   </Dialog>
 }

@@ -1,0 +1,70 @@
+.plans {
+  flex:1; min-height:0; container-type:inline-size; padding:16px 21px 24px;
+  color:var(--body); font-size:14px; overflow-wrap:anywhere; scrollbar-gutter:stable;
+}
+.plans>*+*,.plan-import>*+* {margin-top:11px}
+.plans h3,.plans b,.plans strong {color:var(--text);font-weight:620}
+.plans summary {color:var(--accent);font-weight:520;width:fit-content}
+.plans summary:hover {text-decoration:underline;text-underline-offset:3px}
+.plans pre {font-size:12px;background:var(--tint);white-space:pre-wrap;padding:10px;border-radius:8px;max-height:34dvh;overflow:auto;margin-block:6px}
+.plans textarea {display:block;resize:vertical;font:13px/1.5 var(--mono);width:100%;margin-top:5px}
+.plans .btn {height:auto;min-height:36px;padding:8px 12px;white-space:normal}
+.plan-import,.plan-guide {background:var(--tint);border-radius:11px;padding:14px}
+.plan-import details[open]>*+* {margin-top:7px}
+.plan-import input,.plan-import label {width:100%;display:block}
+.plan-columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:12px}
+.plan-columns>* {min-width:0}
+.plan-picker {display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:580;white-space:nowrap}
+.plan-picker select {flex:1;font-weight:450;text-overflow:ellipsis}
+.plan-pane,.plan-comparison,.plan-details {background:var(--surface);padding:14px;border:1px solid var(--border);border-radius:12px}
+.plan-pane {display:flex;flex-direction:column;gap:8px}
+.plan-pane h3 {font-size:13px;color:var(--muted)}
+.plan-info {flex:1;font-size:13px}
+.plan-info>*+* {margin-top:3px}
+.plan-info>.actions {display:block}
+.plan-raw[open] pre {border:1px solid var(--border)}
+.plan-tree {position:relative;max-height:32dvh;overflow:auto;border:1px solid var(--border);border-radius:10px}
+.plan-node,.plan-pair {width:100%;text-align:left;display:flex;flex-wrap:wrap;gap:3px 12px;justify-content:space-between;padding:8px 12px;color:var(--muted);font-size:12px}
+.plan-node-title {width:100%;font-size:14px}
+.plan-node-title svg {display:inline;margin-right:4px;vertical-align:-2px}
+.plan-node-title small {font-size:12px}
+.plan-node+.plan-node,.plan-pair+.plan-pair {border-top:1px solid var(--line)}
+.plan-node:hover,.plan-pair:hover {background:var(--hover)}
+.plan-node[aria-pressed=true] {background:var(--soft);box-shadow:inset 3px 0 var(--accent)}
+.plan-node[aria-pressed=true] b {color:var(--accent)}
+.plan-node:focus-visible {outline-offset:-3px}
+.plan-comparison>*+*,.plan-details>*+*,.plan-worker>*+* {margin-top:7px}
+.plan-totals {display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.plan-comparison .actions {border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.plan-summary[open]>*+* {margin-top:5px}
+.plan-summary[open] p {color:var(--muted);font-size:13px}
+.plan-pair {color:var(--accent);font-size:13px}
+.plan-fields {max-height:36dvh;border:1px solid var(--line);border-radius:8px;margin-top:9px}
+.plan-fields table {width:100%;min-width:510px;table-layout:fixed;border-spacing:0;font:13px/1.55 var(--mono);text-align:left}
+.plan-fields th,.plan-fields td {padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+.plan-fields th {font:560 13px/1.5 var(--sans)}
+.plan-fields td {white-space:pre-wrap}
+.plan-fields thead th {position:sticky;top:0;background:var(--tint)}
+.plan-fields tr>:last-child {width:132px;text-align:right}
+.plan-details {height:100%}
+.plan-details code {font-size:13px}
+.plan-status {color:var(--accent);font-weight:570}
+.plan-details dl {margin-block:5px 12px}
+.plan-details dl div {display:flex;gap:8px;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-block:3px}
+.plan-details dd {margin:0;font:13px/1.5 var(--mono);text-align:right}
+.plan-details dt {font-size:13px;color:var(--muted)}
+.plan-worker {background:var(--tint);padding:9px;border-radius:9px;margin-top:6px}
+.plan-guide {color:var(--muted);font-size:13px}
+.plan-guide p+p {margin-top:5px}
+@container (min-width:702px) {
+  .plan-pane {display:grid;grid-template-rows:subgrid;grid-row:span 3}
+  .plan-tree {align-self:start}
+}
+@container (max-width:510px) {
+  .plan-import,.plan-pane,.plan-comparison,.plan-details,.plan-guide {padding:10px}
+  .plan-node {padding-right:7px}
+  .plan-node-title {font-size:13px}
+}
+@media (max-width:600px) {
+  .plans {padding:12px}
+}

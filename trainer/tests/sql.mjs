@@ -2,9 +2,16 @@ import assert from 'node:assert/strict'
 import './difference.mjs'
 import './study.mjs'
 import './diagram-model.mjs'
-import {Database} from '../src/entities/database/model/database.ts'
+import {registerHooks} from 'node:module'
 import {exportText} from '../src/features/results/lib/exportText.ts'
 import {problemFor} from '../src/shared/sql/index.ts'
+
+// Resolve the same public entry point Vite uses for the journal.
+const hooks = registerHooks({resolve(id,context,next) {
+  return next(id === '../../../shared/transactions' ? id+'/index.ts' : id,context)
+}})
+const {Database} = await import('../src/entities/database/model/database.ts')
+hooks.deregister()
 
 // PostgreSQL positions start at one within the submitted fragment. The
 // editor's absolute offset counts the surrogate pair as two UTF-16 units.

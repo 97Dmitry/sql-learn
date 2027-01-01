@@ -1,4 +1,5 @@
 import {BookOpen, Database, Download, RotateCcw} from 'lucide-react'
+import {TransactionJournal} from '../../../features/transactions'
 import {useCourse} from '../../../entities/course'
 import {useDatabase, useDatabaseStatus} from '../../../entities/database'
 import {useNavigation} from '../../../shared/navigation'
@@ -36,6 +37,7 @@ export function DatabaseSettings() {
       'Запускай по одной команде. Если в редакторе несколько команд, выдели нужную. Чтобы менять данные в лабораторной работе, включи песочницу.'}</p>
     <p className="sub">На выполнение отводится {db.sandbox ? 60 : 15} с. Тренажёр показывает до 500 строк. Если перезагрузить вкладку, остановить запрос или превысить лимит времени, тренажёр создаст базу заново. Текст решений остаётся в профиле.</p>
     <div className="inline wrap">
+      <TransactionJournal journal={db.journal}/>
       <button className="btn primary" onClick={() => restart(!db.sandbox)} disabled={state.phase === 'busy'}>
         <Database size={16}/>{db.sandbox ? 'Вернуть режим чтения' : 'Включить песочницу'}
       </button>

@@ -1,5 +1,6 @@
 import {useMemo, useRef} from 'react'
 import {AlignLeft, ArrowDownToLine, CircleStop, Database, HardDrive, LoaderCircle, Play, RefreshCw, RotateCcw, Save, ShieldAlert, Square, Unplug} from 'lucide-react'
+import {TransactionJournal} from '../../../features/transactions'
 import {useCourse, type Exercise} from '../../../entities/course'
 import {useDatabaseStatus} from '../../../entities/database'
 import {useStore} from '../../../entities/profile'
@@ -44,6 +45,9 @@ export function DockerLab({item}: {item: Exercise}) {
           <button className="link danger-text" onClick={() => lab.manage('cleanup')} disabled={!ready}>Удалить лишний том</button>
         </div>}
         <div className="lab-actions">
+          <TransactionJournal journal={lab.journal}
+            prepare={running && ready ? lab.prepare : undefined}
+            observe={running && !operation && !tabs.observer.pending ? lab.observe : undefined}/>
           {running ? <button className="btn outline" disabled={!ready} onClick={() => lab.manage('stop')}><CircleStop size={16}/>Остановить сервер</button> :
             <button className="btn primary" disabled={!ready || !state || state.state === 'lost' || state.state === 'unavailable' || (!!state.pending && !state.generation)} onClick={() => lab.manage('start')}><Play size={16}/>Запустить в Docker</button>}
           {state?.generation && <button className="bare danger-text" disabled={!ready || !!state.pending} onClick={() => lab.manage('reset')}><RotateCcw size={15}/>Вернуть исходную базу</button>}
@@ -107,7 +111,7 @@ export function DockerLab({item}: {item: Exercise}) {
           </div>}
           {active.error ? <div role="alert" className="sql-error scroll">{active.error}</div> :
             <Results key={slot} status={{phase:active.pending ? 'busy' : 'ready'}} run={active.run} index={active.index}
-              setIndex={lab.setIndex} steps={() => editor.current?.steps()} stale={!!active.run && active.run.code !== active.code} locate={pos => editor.current?.locate(pos)}/>}
+              setIndex={lab.setIndex} plan={() => editor.current?.plan()} steps={() => editor.current?.steps()} stale={!!active.run && active.run.code !== active.code} locate={pos => editor.current?.locate(pos)}/>}
         </div>
       </div>
     </div>

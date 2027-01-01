@@ -95,6 +95,9 @@ func (s *session) run(sql string) (a Answer, err error) {
 					continue
 				}
 				n := max(0, min(budget, 16384))
+				if len(grid.Columns) == 1 && grid.Columns[0].Name == "QUERY PLAN" && grid.Columns[0].Type == "json" {
+					n = max(0, budget)
+				}
 				if len(val) > n {
 					grid.Clipped = true
 				}
