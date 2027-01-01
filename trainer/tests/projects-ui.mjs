@@ -161,6 +161,30 @@ export async function projectFlows() {
     }
     await button(page,'Прогресс').click()
     assert.match(await page.locator('.metrics').innerText(),/Зачёты Codex\s+0/)
+    // Exercise the real Go persistence boundary, with this temporary profile only.
+    const settings = page.locator('.preferences')
+    const backup = async () => {
+      const file = page.waitForEvent('download')
+      await button(settings,'Скачать копию').click()
+      const path = await (await file).path()
+      return {path,data:JSON.parse(readFileSync(path,'utf8'))}
+    }
+    await button(page,'Настройки').click()
+    const saved = await backup()
+    assert.equal(Object.keys(saved.data.learning.projects).length,projects.length)
+    await button(settings,'Сбросить прогресс').click()
+    await settings.getByRole('radio',{name:'Весь курс'}).check()
+    assert.match(await settings.innerText(),/все проекты, версии решений и материалы защиты/)
+    await button(settings,'Сбросить').click()
+    await button(page.locator('.confirm'),'Удалить прогресс').click()
+    await settings.waitFor({state:'hidden'})
+    await button(page,'Настройки').click()
+    assert.equal((await backup()).data.learning,undefined)
+    await settings.getByLabel('Файл профиля').setInputFiles(saved.path)
+    await button(page.locator('.confirm'),'Заменить профиль').click()
+    await settings.waitFor({state:'hidden'})
+    await button(page,'Настройки').click()
+    assert.deepEqual((await backup()).data.learning,saved.data.learning)
   })
   assert.equal(stages,projects.flatMap(p=>p.stages).length)
   assert.equal(checks,projects.flatMap(p=>p.metrics).length)
