@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {PGlite} from '@electric-sql/pglite'
 
+export let acceptance
 const read = file => readFileSync(new URL(file,import.meta.url),'utf8')
 const project = JSON.parse(read('../public/bundle/course.json')).projects.find(p=>p.id==='sales')
 assert.deepEqual(project.stages.map(s=>s.id),['lines','labels','joins','hierarchy','totals','pages'])
@@ -158,6 +159,7 @@ async function checkReport(source,totals,counts,unsold) {
     console.log(currency,'· лидеры',top,'· страниц',Math.ceil(pages.length/2))
   }
   console.log('Групп',result.length,'· категорий с ключом',paths.length,'· итог по валютам',totals)
+  return {paths,labels,products:result.filter(r=>r[1]===0),lines:facts.length}
 }
 
 try {
@@ -168,7 +170,7 @@ try {
   assert.deepEqual(await rows("SELECT current_user,current_setting('transaction_read_only')"),[['sql_student','on']])
   const base = query(academy)
   const demo = query(control())
-  await checkReport(academy,[['USD',18,36,'7118.50',7]],[28,28,15,8],3)
+  const checked = await checkReport(academy,[['USD',18,36,'7118.50',7]],[28,28,15,8],3)
   await checkReport(control(),[['EUR',1,2,'20.00',0],['USD',2,4,'40.00',0]],[4,4,3,1],0)
 
   const fields = await db.query(report(academy)+`
@@ -253,5 +255,14 @@ try {
     assert.notEqual(right,faulty)
   }
   console.log('Ошибка в соединении с отзывами',wrong,'· контрольные примеры',project.metrics.length)
+  const totals = await base(summary)
+  const [[currency,orders,units,revenue]] = totals
+  acceptance = {
+    sql:report(academy)+'\n'+sorted,
+    summary:`Заказов — ${orders}, товаров — ${units}. Из-за соединения с отзывами сумма выросла с ${revenue} до ${wrong[0][2]} ${currency}.`,
+    metrics:{orders,units,revenue},
+    stages:{lines:checked.lines,labels:checked.labels,joins:{wrong,totals},hierarchy:checked.paths,totals,
+      pages:checked.products.map(r=>[r[2],r[8]])},
+  }
   await db.exec('ROLLBACK')
 } finally { await db.close() }

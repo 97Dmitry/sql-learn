@@ -4,6 +4,7 @@ import {PGlite} from '@electric-sql/pglite'
 
 // The two branches use independent aggregates. All statements after the
 // course bootstrap run in one read-only snapshot of a new in-memory database.
+export let acceptance
 const db = await PGlite.create()
 const query = async sql => (await db.query(sql)).rows
 const sample = `
@@ -68,11 +69,13 @@ monthly AS (
   FROM registry JOIN cohort USING(order_id,currency) GROUP BY currency,date_trunc('month',created_at))
 `
 
+const registry = `SELECT order_id AS id,currency,status,
+    billed::text,captured::text,refunded::text,(captured-refunded)::text AS net,
+    (billed-captured+refunded)::text AS gap FROM registry ORDER BY order_id`
+
 async function verify(end, fixture='') {
   const withClause = report(end,fixture)
-  const rows = await query(withClause + `SELECT order_id AS id,currency,status,
-    billed::text,captured::text,refunded::text,(captured-refunded)::text AS net,
-    (billed-captured+refunded)::text AS gap FROM registry ORDER BY order_id`)
+  const rows = await query(withClause+registry)
   assert.ok(rows.length && new Set(rows.map(r=>r.id)).size===rows.length)
   for (const row of rows) for (const k of ['billed','captured','refunded','net','gap']) assert.match(row[k],/^-?\d+\.\d{2}$/)
   const compare = sql => query(withClause+`, actual AS (${sql}),
@@ -94,13 +97,15 @@ async function verify(end, fixture='') {
     assert.deepEqual(await compare(select+' WHERE order_id<>42 UNION ALL '+select+' WHERE order_id=41'),
       [{id:41,issue:'extra'},{id:42,issue:'missing'}])
     const offset = 'SELECT order_id,currency,billed,captured+CASE order_id WHEN 41 THEN 0.01 WHEN 42 THEN -0.01 ELSE 0 END,refunded FROM registry'
-    assert.deepEqual((await compare(offset)).map(row=>row.id),[41,41,42,42])
+    const mismatches = await compare(offset)
+    assert.deepEqual(mismatches.map(row=>row.id),[41,41,42,42])
+    return {rows,totals,mismatches}
   } else {
     assert.equal(rows.length,end==='2024-05-01'?31:29)
     assert.deepEqual(totals,[{currency:'EUR',net:'3250.00'},{currency:'USD',net:end==='2024-05-01'?'6280.28':'6073.29'}])
     console.log(end,rows.length,totals)
   }
-  return rows
+  return {rows,totals}
 }
 
 try {
@@ -109,13 +114,20 @@ try {
   await db.exec("RESET ROLE; SET ROLE sql_student; SET search_path=pg_catalog,academy; SET timezone='UTC'; BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
   const full = await verify('2024-05-01')
   const short = await verify('2024-04-11')
-  assert.ok(short.some(a=>full.find(b=>b.id===a.id)?.net!==a.net))
-  for (const end of ['2024-05-01','2024-04-11']) await verify(end,sample)
+  assert.ok(short.rows.some(a=>full.rows.find(b=>b.id===a.id)?.net!==a.net))
+  const {mismatches} = await verify('2024-05-01',sample)
+  await verify('2024-04-11',sample)
   const release = await query(`WITH requests(id,key,version,policy,lo,hi) AS (
     VALUES (1,'r',1,1,'02-01','05-01'),(2,'r',1,1,'02-01','05-01'),(3,'r',1,1,'02-01','04-11'))
     SELECT CASE WHEN a.id=b.id THEN 'publish' WHEN (a.version,a.policy,a.lo,a.hi)=(b.version,b.policy,b.lo,b.hi)
       THEN 'replay' ELSE 'conflict' END AS action
     FROM requests a JOIN requests b USING(key) WHERE b.id=1 ORDER BY a.id`)
   assert.deepEqual(release.map(r=>r.action),['publish','replay','conflict'])
+  acceptance = {
+    sql:report('2024-05-01','')+registry,
+    summary:`До 11 апреля в реестр вошло ${short.rows.length} заказов, до 1 мая — ${full.rows.length}. Сверка по заказам обнаружила обе ошибки на одну сотую, хотя итог по валюте совпал.`,
+    metrics:{orders:full.rows.length,currencies:full.totals,compensation:mismatches},
+    stages:{cutoff:short.totals,registry:full.rows,ledger:full.totals,compare:mismatches,release},
+  }
   await db.exec('ROLLBACK')
 } finally {await db.close()}

@@ -5,9 +5,9 @@ import {checkProjectEditor} from './project-editor.mjs'
 
 const button = (root,name) => root.getByRole('button',{name,exact:true})
 
-// Exercise the project UI only in launch()'s temporary profile. The samples
-// describe control cases. They are never presented as live lab measurements.
-export async function projectFlows() {
+// Normal CI checks that missing server records block a defense. The separate
+// acceptance run supplies evidence from the disposable servers instead.
+export async function projectFlows(results) {
   const {projects} = JSON.parse(readFileSync(new URL('../public/bundle/course.json',import.meta.url),'utf8'))
   assert.ok(projects.length >= 8)
   const defended = []
@@ -28,7 +28,13 @@ export async function projectFlows() {
     await button(page,'Прогресс').click()
     for (const project of projects) {
       const local = project.environment === 'local'
-      const context = local ? 'Контрольный пример.' : 'Только контрольный пример. Опыт на стенде не проводился.'
+      const actual = results?.get(project.id)
+      if (results) assert.ok(actual,project.id)
+      const context = actual ? [actual.server || 'PGlite',actual.summary].join('\n') :
+        local ? 'Контрольный пример.' : 'Только контрольный пример. Опыт на стенде не проводился.'
+      const proof = actual && !local ? project.environment==='sessions'
+        ? {kind:'journal',text:actual.protocol}
+        : {kind:'postgres',text:JSON.stringify(actual.plan)} : undefined
       const versions = []
       await button(page.locator('.study-tabs'),'Маршрут').click()
       await picker.getByLabel('Тип цели',{exact:true}).selectOption('project')
@@ -47,11 +53,16 @@ export async function projectFlows() {
             await view.locator('header').scrollIntoViewIfNeeded()
             await shot(page,'project-stage')
           }
-          await checkProjectEditor(page,project)
+          if (!actual) await checkProjectEditor(page,project)
+          else if (local) {
+            await view.locator('.project-editor .cm-content').focus()
+            await page.keyboard.press('Control+a')
+            await page.keyboard.insertText(actual.sql)
+          }
         }
         const metric = project.metrics[i % project.metrics.length]
         const {input,expected,incorrect} = metric.sample
-        const draft = [stage.title,context,input,metric.method].join('\n')
+        const draft = (actual ? [stage.title,context] : [stage.title,context,input,metric.method]).join('\n')
         await note.fill(draft)
 
         if (project === projects[0] && i === 1) {
@@ -65,9 +76,24 @@ export async function projectFlows() {
           assert.equal(await note.inputValue(),draft)
         }
 
-        const text = [context,input,'Правильный ответ — '+expected+'.',
-          'Ошибочный ответ — '+incorrect+'.',metric.error].join('\n')
+        const observation = actual?.stages[stage.id]
+        const text = actual ? (typeof observation==='string' ? observation : JSON.stringify(observation)) :
+          [context,input,'Правильный ответ — '+expected+'.',
+            'Ошибочный ответ — '+incorrect+'.',metric.error].join('\n')
         const evidence = view.locator('.project-work > .project-evidence li[data-kind]')
+        if (!i && proof) {
+          const kind = view.getByLabel('Тип материала')
+          for (const file of [proof,{kind:'check',text:JSON.stringify(actual.transcript)}]) {
+            await kind.selectOption(file.kind)
+            const index = await evidence.count()
+            await view.locator('.project-file input').setInputFiles({
+              name:project.id+'.json',mimeType:'application/json',buffer:Buffer.from(file.text),
+            })
+            await button(view,'Приложить материал').click()
+            await evidence.nth(index).waitFor({state:'attached'})
+            assert.equal(await evidence.nth(index).locator('pre').textContent(),file.text)
+          }
+        }
         const before = await evidence.count()
         await material.fill(text)
         await button(view,'Приложить материал').click()
@@ -89,7 +115,7 @@ export async function projectFlows() {
       await at(project,'defense')
       assert.equal(await view.locator('.project-stages [aria-label="Готово"]').count(),project.stages.length,project.id)
       const defend = button(view,'Завершить защиту')
-      const summary = project.metrics.map(m => [m.title,m.sample.input,m.sample.expected,m.method].join('\n'))
+      const summary = actual ? [JSON.stringify(actual.metrics)] : project.metrics.map(m => [m.title,m.sample.input,m.sample.expected,m.method].join('\n'))
       await view.getByLabel('Текст защиты',{exact:true}).fill([context,...summary].join('\n\n'))
       for (const metric of project.metrics) {
         const {expected,incorrect} = metric.sample
@@ -106,7 +132,7 @@ export async function projectFlows() {
         checks++
       }
       assert.equal(await view.locator('.metric-check[data-result="correct"]').count(),project.metrics.length,project.id)
-      if (local) {
+      if (local || actual) {
         await defend.click()
         await view.locator('.project-defended').waitFor()
         defended.push(project.id)
@@ -121,13 +147,19 @@ export async function projectFlows() {
       await button(view,'Скачать материалы защиты').click()
       const record = JSON.parse(readFileSync(await (await download).path(),'utf8'))
       assert.equal(record.project,project.id)
-      assert.equal(!!record.defended,local)
+      assert.equal(!!record.defended,local || !!actual)
+      assert.equal(record.defense,[context,...summary].join('\n\n'))
+      if (proof) {
+        const [file,sql] = record.stages[0].version.evidence
+        assert.deepEqual(file,proof)
+        assert.deepEqual(JSON.parse(sql.text),actual.transcript)
+      } else if (actual) assert.equal(record.stages[0].version.code,actual.sql)
       assert.deepEqual(record.metrics.map(m=>[m.id,m.answer]),project.metrics.map(m=>[m.id,m.sample.expected]))
       assert.deepEqual(record.stages.map(({id,version})=>({
         id,at:version.at,note:version.note,text:version.evidence.at(-1).text,
       })),versions)
       if (project === projects[0] || project === projects.at(-1)) await shot(page,'defense-'+project.id)
-      if (project === projects[0]) {
+      if (!actual && project === projects[0]) {
         await button(page,'Вернуться к черновику').click()
         await page.waitForFunction(()=>document.querySelector('.saved')?.textContent.includes('Сохранено'))
         await page.goto(await start())
@@ -172,6 +204,7 @@ export async function projectFlows() {
     await button(page,'Настройки').click()
     const saved = await backup()
     assert.equal(Object.keys(saved.data.learning.projects).length,projects.length)
+    if (results) for (const project of projects) assert.ok(saved.data.learning.projects[project.id].defended,project.id)
     await button(settings,'Сбросить прогресс').click()
     await settings.getByRole('radio',{name:'Весь курс'}).check()
     assert.match(await settings.innerText(),/все проекты, версии решений и материалы защиты/)
@@ -188,9 +221,9 @@ export async function projectFlows() {
   })
   assert.equal(stages,projects.flatMap(p=>p.stages).length)
   assert.equal(checks,projects.flatMap(p=>p.metrics).length)
-  assert.deepEqual(defended,projects.filter(p=>p.environment==='local').map(p=>p.id))
-  assert.deepEqual(blocked,projects.filter(p=>p.environment!=='local').map(p=>p.id))
-  assert.ok(defended.length>=3 && blocked.length>=5)
-  console.log('Проекты. Этапов — %d, показателей — %d. Локальных защит — %d, без стенда остались открытыми — %d.',
+  assert.deepEqual(defended,projects.filter(p=>results || p.environment==='local').map(p=>p.id))
+  assert.deepEqual(blocked,projects.filter(p=>!results && p.environment!=='local').map(p=>p.id))
+  if (!results) assert.ok(defended.length>=3 && blocked.length>=5)
+  console.log('Проекты. Этапов — %d, показателей — %d. Завершённых защит — %d, без стенда остались открытыми — %d.',
     stages,checks,defended.length,blocked.length)
 }

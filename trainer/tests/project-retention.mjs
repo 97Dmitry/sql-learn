@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {PGlite} from '@electric-sql/pglite'
 
+export let acceptance
 const init = readFileSync(new URL('../public/bundle/init.sql',import.meta.url),'utf8')
 const db = await PGlite.create()
 const rows = async sql => (await db.query(sql,[],{rowMode:'array'})).rows
@@ -24,9 +25,10 @@ const sample = `VALUES
 
 // UTC timestamps without a zone are used for calendar arithmetic only.
 // Purchases and session gaps use the original instants.
-function query(source, report) {
+const query = (source,report) => rows(buildSQL(source,report))
+function buildSQL(source, report) {
   const people = source === academy ? 'SELECT user_id::text FROM academy.users' : 'SELECT DISTINCT buyer FROM orders'
-  return rows(`WITH
+  return `WITH
     cut AS (SELECT TIMESTAMPTZ '2024-05-16 00:00+00' AS stop),
     orders(id,buyer,status,ts) AS (${source}),
     people(buyer) AS (${people}),
@@ -78,7 +80,7 @@ function query(source, report) {
       FROM rates WINDOW timeline AS (PARTITION BY cohort ORDER BY age),
         full_span AS (timeline ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
     )
-    ${report}`)
+    ${report}`
 }
 
 const output = `SELECT to_char(cohort,'YYYY-MM'),age,size,buyers,round(pct,2)::text,
@@ -258,6 +260,16 @@ try {
   await db.exec("SET LOCAL TIME ZONE 'Europe/Berlin'")
   assert.deepEqual(await query(sample,output),control)
   assert.deepEqual(await query(academy,output),seeded)
+  const grid = await query(academy,output)
+  const cohort = grid.filter(r=>r[1]===0).map(([month,,size])=>[month,size])
+  const rate = grid.map(([month,age,,,pct])=>[month,age,pct])
+  acceptance = {
+    sql:buildSQL(academy,output),
+    summary:'В отчёт вошли полные месяцы до мая. После пропуска месяцев без покупок средняя доля для когорты В выросла с 33,33 % до 100 %.',
+    metrics:{cohort,rate},
+    stages:{calendar:cohort,first:{missing},activity:{every},grid,windows:await query(sample,output),
+      patterns:await query(sample,sessions+' SELECT buyer,n,minutes::int FROM visits ORDER BY buyer,session')},
+  }
   await db.exec('ROLLBACK')
   console.log('Удержание покупателей · PGlite, PostgreSQL %s. Проверены все шесть этапов.',version)
   console.log('academy · %d строк, без покупок — %s. Покупали каждый следующий полный месяц — %s.',seeded.length,missing.join(', '),every.join(', '))
