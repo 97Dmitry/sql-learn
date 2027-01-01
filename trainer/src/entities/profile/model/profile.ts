@@ -1,3 +1,4 @@
+import type {Learning} from './learning'
 import {example, type Unit} from '../../course/@x/profile'
 
 export type Settings = {
@@ -31,6 +32,7 @@ export type Profile = {
   format: 2; current: string; settings: Settings; read: Record<string, boolean>
   tasks: Record<string, Work>; practices: Record<string, Assessment[]>
   units?: Unit[]
+  learning?: Learning
 }
 
 export const score = (v: Verdict) => v.scores.reduce((s, n) => s + n, 0)

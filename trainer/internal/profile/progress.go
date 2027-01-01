@@ -87,6 +87,7 @@ type Assessment struct {
 }
 
 type Progress struct {
+	Learning  *Learning               `json:"learning,omitempty"`
 	Format    int                     `json:"format"`
 	Current   string                  `json:"current"`
 	Settings  Options                 `json:"settings"`
@@ -104,6 +105,7 @@ type Snapshot struct {
 // Changes are merged only against the revision the browser actually edited.
 // A nil value deletes that entry. Replace is used only for an import or full reset.
 type Patch struct {
+	Learning  *Learning               `json:"learning,omitempty"`
 	Revision  uint64                  `json:"revision"`
 	Current   string                  `json:"current,omitempty"`
 	Settings  *Options                `json:"settings,omitempty"`
@@ -127,6 +129,9 @@ func (p Progress) apply(d Patch) Progress {
 	}
 	if d.Current != "" {
 		p.Current = d.Current
+	}
+	if d.Learning != nil {
+		p.Learning = d.Learning
 	}
 	if d.Settings != nil {
 		p.Settings = *d.Settings

@@ -8,3 +8,4 @@ export {inputs, type TrialPlan, type TrialPart, type TrialInput} from './model/t
 export {compareObservation} from './model/observation'
 export {checkTrial, discrepancy, fingerprint} from './model/offline'
 export {example, warmupCheck} from './model/warmup'
+export type {Project, ProjectStage, ProjectMetric} from './model/projects'

@@ -26,7 +26,11 @@ export function removeUnit(profile: Profile, id: string): Profile {
   for (const [key, attempts] of Object.entries(practices)) {
     practices[key] = attempts.filter((a,i) => i < 5 || units?.some(u => u.from === key && u.attemptAt === a.at))
   }
-  return {...profile, practices, tasks, read, units,
+  const goal = profile.learning?.goal
+  const removed = goal?.kind === 'skill' && goal.id.startsWith(id + '.') ||
+    goal?.kind === 'module' && goal.id === 'P' && !units?.length
+  const learning = removed ? {...profile.learning,goal:undefined} : profile.learning
+  return {...profile, practices, tasks, read, units, learning,
     current: profile.current.startsWith(id+'.') ? 'warmup' : profile.current}
 }
 

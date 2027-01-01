@@ -6,7 +6,8 @@ export type Doc = {path: string; anchor: string}
 export type Origin = {from: string; attemptAt: number}
 
 export type StudyTarget = {
-  view: 'map'|'prepare'|'daily'|'control'|'history'
+  view: 'map'|'prepare'|'daily'|'control'|'history'|'projects'|'route'
+  project?:string; stage?:string
   lesson?:string; module?:string; task?:string; skill?:string; chapter?:string
 }
 export type Training = {title:string; items:{task:string; topics:string[]; reason:string}[]}

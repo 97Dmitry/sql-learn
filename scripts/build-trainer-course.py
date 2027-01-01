@@ -251,10 +251,11 @@ def bundle(*, check_only=False, preview=None, inventory=False, skill_inventory=F
     for p in [*files, ROOT / "infra/verify.compose.yml", ROOT / "infra/lab.compose.yml", ROOT / "docker-compose.yml",
               ROOT / "scripts/lab-session.sh", ROOT / "scripts/lecture-examples.sha256"]:
         document(p, f"# {key(p)}\n\n```{p.suffix[1:]}\n{read(p)}\n```")
+    projects = runpy.run_path(str(ROOT / "scripts/projects.py"))["attach"](modules, docs, skills)
     check_reader_links(modules, docs)
     if check_only:
         return
-    data = {"modules": modules, "skills": skills, "warmupPlan": warmup_plan, "docs": docs,
+    data = {"modules": modules, "skills": skills, "projects": projects, "warmupPlan": warmup_plan, "docs": docs,
             "cards": cards, "guides": guides, "tables": json.loads(read(SCHEMA))}
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     if re.search(r"(?:/reviews/|/submissions/|/progress\.md|feedback\.md|Статус попытки:|Статус: \d+/100)", text):

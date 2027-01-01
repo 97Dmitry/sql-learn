@@ -1,3 +1,4 @@
+import type {Project} from './projects'
 import {searchText, words} from '../../../shared/lib'
 import {tableName, type Table} from '../../../shared/sql'
 import type {ResultRule} from './offline'
@@ -20,6 +21,7 @@ export type Practice = {id: string; path: string; intro: string; blockIntros?: R
 export type Lesson = {id: string; title: string; path: string; chapters: string[]; hint?: string; practices: Practice[]}
 export type Module = {id: string; title: string; path: string; goals?: string; lessons: Lesson[]}
 export type Bundle = {
+  projects: Project[]
   skills: Skill[]
   warmupPlan?: TrialPlan
   modules: Module[]; docs: Record<string, string>; cards: string[]; guides: string[]; tables: Table[]
