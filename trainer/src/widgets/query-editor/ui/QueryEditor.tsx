@@ -11,6 +11,7 @@ import './query-editor.css'
 export type EditorHandle = Handle & {diagram: () => void}
 type Props = Omit<ComponentProps<typeof Editor>, 'ref'> & EditorContext & {
   ref: Ref<EditorHandle>
+  onCompare?: () => void
   filename: string
   run?: Run
   index: number
@@ -19,7 +20,7 @@ type Props = Omit<ComponentProps<typeof Editor>, 'ref'> & EditorContext & {
 
 // Every entry point (including temporary examples and Docker) gets the same
 // controls. The parent owns the draft and the last submitted result.
-export function QueryEditor({ref, filename, run, index, session, children, ...editor}: Props) {
+export function QueryEditor({ref, onCompare, filename, run, index, session, children, ...editor}: Props) {
   const input = useRef<Handle>(null)
   const [tool, open] = useState<'compare'|'diagram'>()
   const {value, onChange, settings, tables, related, signatures, onNotice} = editor
@@ -37,7 +38,7 @@ export function QueryEditor({ref, filename, run, index, session, children, ...ed
       {children}
     </div>
     <Editor {...editor} ref={input}/>
-    {tool === 'compare' && createPortal(<Comparison context={context} filename={filename} value={value}
+    {tool === 'compare' && createPortal(<Comparison onCompare={onCompare} context={context} filename={filename} value={value}
       apply={onChange} run={run} index={index} close={() => open(undefined)}/>, document.body)}
     {tool === 'diagram' && <QueryDiagram context={context} value={value} edit={onChange} close={() => open(undefined)}/>}
   </>

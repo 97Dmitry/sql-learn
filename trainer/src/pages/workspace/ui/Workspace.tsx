@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react'
 import {AlignLeft, ChevronRight, CircleCheck, CircleCheckBig, CloudOff, Database as DatabaseIcon, History, Keyboard, List, LoaderCircle, Maximize2, Minimize2, Play, RotateCcw, Save, Square, Table2} from 'lucide-react'
-import {useCourse, type Exercise} from '../../../entities/course'
+import {fingerprint, useCourse, type Exercise} from '../../../entities/course'
 import {useDatabase, useDatabaseStatus} from '../../../entities/database'
 import {initial, useProgress, useStore} from '../../../entities/profile'
 import {QueryEditor, useBrowserSession, type EditorHandle} from '../../../widgets/query-editor'
@@ -149,7 +149,12 @@ export function Workspace({item, view, change, visible}: {
       <Divider value={left} change={width} vertical/>
       <div className="workbench">
         <section className="code-area">
-          <QueryEditor key={id} ref={editor} value={code} settings={profile.settings} tables={tables} related={course.tables(item.task)}
+          <QueryEditor onCompare={async () => {
+            const answer = await fingerprint(code)
+            if (store.value.current === id && store.get(id).code === code) {
+              store.study(id,{kind:'comparison',at:Date.now(),answer,detail:'Сравнение двух вариантов запроса'})
+            }
+          }} key={id} ref={editor} value={code} settings={profile.settings} tables={tables} related={course.tables(item.task)}
             filename={warm ? 'запрос.sql' : `${id}.sql`} run={run} index={index} session={session}
             signatures={status.info?.signatures} onHelp={lookup}
             onChange={s => store.edit(id, s)} problem={problem} onNotice={notify} onRun={execute} onSave={save}>

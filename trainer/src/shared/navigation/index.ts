@@ -5,7 +5,15 @@ export type Panel = 'tasks' | 'settings' | 'search' | 'database' | 'shortcuts' |
 export type Doc = {path: string; anchor: string}
 export type Origin = {from: string; attemptAt: number}
 
+export type StudyTarget = {
+  view: 'map'|'prepare'|'daily'|'control'|'history'
+  lesson?:string; module?:string; task?:string; skill?:string; chapter?:string
+}
+export type Training = {title:string; items:{task:string; topics:string[]; reason:string}[]}
+
 export type Navigation = {
+  study: (target:StudyTarget) => void
+  train: (plan:Training) => void
   navigate: (page: Page, moduleID?: string) => void
   panel: (panel: Panel | null) => void
   read: (path: string, anchor?: string) => void

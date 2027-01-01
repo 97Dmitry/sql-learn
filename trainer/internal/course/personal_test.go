@@ -1,6 +1,7 @@
 package course_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"testing"
@@ -36,6 +37,35 @@ func TestPersonalValidation(t *testing.T) {
 		if err := x.Validate(c); err == nil {
 			t.Errorf("invalid %s accepted", kind)
 		}
+	}
+}
+
+func TestPersonalSkills(t *testing.T) {
+	catalog := testkit.Catalog(t)
+	unit := course.NextUnit(nil, "import")
+	unit.Content = testkit.Lesson(nil)
+	for _, invalid := range [][]int{nil, {}, {0}, {-1}, {3}, {1, 1}, {1, 2, 1}} {
+		unit.Content.Tasks[0].Skills = invalid
+		if unit.Validate(catalog) == nil {
+			t.Errorf("accepted invalid skills: %v", invalid)
+		}
+	}
+	for i := range unit.Content.Tasks {
+		unit.Content.Tasks[i].Skills = []int{1}
+	}
+	if unit.Validate(catalog) == nil {
+		t.Fatal("accepted a skill without tasks")
+	}
+	unit.Content.Tasks[0].Skills = []int{2}
+	if unit.Validate(catalog) == nil {
+		t.Fatal("one task cannot cover both practice and independent work")
+	}
+	unit.Content.Tasks[1].Skills = []int{2, 1}
+	if err := unit.Validate(catalog); err != nil {
+		t.Fatal("a second task should complete the skill coverage", err)
+	}
+	if json.Unmarshal([]byte(`{"skills":null}`), new(course.Exercise)) == nil {
+		t.Fatal("explicit null treated as a legacy lesson")
 	}
 }
 
@@ -108,6 +138,7 @@ func TestPersonalCatalogRequiresOrderedParents(t *testing.T) {
 	for _, lesson := range []course.Unit{parent, child} {
 		for i := range lesson.Content.Tasks {
 			lesson.Content.Tasks[i].Trials = nil
+			lesson.Content.Tasks[i].Skills = nil
 		}
 	}
 	active, err := base.Extend([]course.Unit{parent, child})

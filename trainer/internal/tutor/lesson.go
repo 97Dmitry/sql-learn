@@ -70,7 +70,7 @@ func (s *Service) Preview(content course.Content) (course.Unit, error) {
 }
 
 // GenerateLesson returns an uncommitted proposal. Only an old import or
-// profile may omit the descriptions of the required parts of each answer.
+// profile may omit per-task skill links or descriptions of answer parts.
 func (s *Service) GenerateLesson(ctx context.Context, q LessonRequest) (course.Unit, error) {
 	p, c, err := s.material(q.Revision)
 	if err != nil {
@@ -86,7 +86,7 @@ func (s *Service) GenerateLesson(ctx context.Context, q LessonRequest) (course.U
 	}
 	unit.Model, unit.Effort = result.Model, result.Effort
 	if len(result.Text) > course.ContentLimit || strictjson.Decode(strings.NewReader(result.Text), &unit.Content) != nil ||
-		slices.ContainsFunc(unit.Content.Tasks, func(t course.Exercise) bool { return t.Trials == nil }) {
+		slices.ContainsFunc(unit.Content.Tasks, func(t course.Exercise) bool { return t.Trials == nil || t.Skills == nil }) {
 		return course.Unit{}, ErrLessonResult
 	}
 	return checkedLesson(unit, c)

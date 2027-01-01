@@ -1,5 +1,5 @@
 import {api, ApiError, message} from '../../../shared/api'
-import {blank, type Evidence, type Assessment, type Profile, type Version, type Work} from './profile'
+import {blank, type StudyEvent, type Evidence, type Assessment, type Profile, type Version, type Work} from './profile'
 
 export type Snapshot = {profile: Profile; revision: number}
 type Change = Partial<Pick<Profile, 'current'|'settings'|'read'>> & {
@@ -72,10 +72,23 @@ export class Progress {
     if (this.get(id).code !== code) this.update(id, {code, done: false}, 400)
   }
 
+  study(id: string, event: StudyEvent, fields:Partial<Work> = {}) {
+    const previous = this.get(id).study ?? []
+    const at = Math.max(event.at,(previous[0]?.at ?? 0)+1)
+    const stamp = event.interval ? {at,due:at + event.interval * 86_400_000} : {at}
+    const kept = previous.slice(0,99)
+    const rating = !event.interval && previous.find(e => e.interval)
+    if (rating && !kept.includes(rating)) kept[kept.length-1] = rating
+    this.update(id,{...fields,study:[{...event,...stamp}, ...kept]})
+  }
+
   observe(id: string, value: Evidence) {
-    const old = this.get(id).evidence ?? []
+    const task = this.get(id)
+    value = {...value,at:Math.max(value.at,(task.study?.[0]?.at ?? 0)+1)}
+    const old = task.evidence ?? []
     const evidence = [value, ...old.filter(e => e.input !== value.input || e.part !== value.part)]
-    this.update(id, {evidence:evidence.slice(0,96)})
+    const {at,answer,detail,part,input,query,version,status:result} = value
+    this.study(id,{kind:'trial',at,answer,detail,part,input,query,version,result,separate:value.separate},{evidence:evidence.slice(0,96)})
   }
 
   recordCompletion(key: string) {

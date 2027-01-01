@@ -176,7 +176,7 @@ def check_reader_links(modules, docs):
             raise ValueError(f"{path}: ссылка не открывается в тренажёре: {href}")
 
 
-def bundle(*, check_only=False, preview=None, inventory=False):
+def bundle(*, check_only=False, preview=None, inventory=False, skill_inventory=False):
     docs, modules = {}, []
 
     def document(p, text=None):
@@ -245,14 +245,17 @@ def bundle(*, check_only=False, preview=None, inventory=False):
     if inventory:
         return variants["inventory"](modules, init)
     warmup_plan = variants["attach"](modules, init)
+    skills = runpy.run_path(str(ROOT / "scripts/skills.py"))["attach"](modules, docs, inventory=skill_inventory)
+    if skill_inventory:
+        return skills
     for p in [*files, ROOT / "infra/verify.compose.yml", ROOT / "infra/lab.compose.yml", ROOT / "docker-compose.yml",
               ROOT / "scripts/lab-session.sh", ROOT / "scripts/lecture-examples.sha256"]:
         document(p, f"# {key(p)}\n\n```{p.suffix[1:]}\n{read(p)}\n```")
     check_reader_links(modules, docs)
     if check_only:
         return
-    data = {"modules": modules, "warmupPlan": warmup_plan, "docs": docs, "cards": cards, "guides": guides,
-            "tables": json.loads(read(SCHEMA))}
+    data = {"modules": modules, "skills": skills, "warmupPlan": warmup_plan, "docs": docs,
+            "cards": cards, "guides": guides, "tables": json.loads(read(SCHEMA))}
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     if re.search(r"(?:/reviews/|/submissions/|/progress\.md|feedback\.md|Статус попытки:|Статус: \d+/100)", text):
         raise ValueError("в учебный набор попала ссылка на личный материал")
@@ -282,6 +285,8 @@ if __name__ == "__main__":
     mode.add_argument("--check-schema", action="store_true")
     mode.add_argument("--trial-inventory", action="store_true",
                       help="показать состав проверок по частям без обновления манифеста")
+    mode.add_argument("--skill-inventory", action="store_true",
+                      help="показать отпечатки материалов и связей карты знаний без записи файлов")
     mode.add_argument("--offline-digest", metavar="NN.NN.NN",
                       help="показать отпечаток одной проверенной практики без записи файлов")
     args = parser.parse_args()
@@ -293,9 +298,9 @@ if __name__ == "__main__":
         if json.loads(read(SCHEMA)) != describe_schema():
             raise SystemExit("Схема или число строк изменились. Проверьте trainer/schema.json.")
         print("Схема тренажёра совпадает с academy.")
-    if args.trial_inventory:
+    if args.trial_inventory or args.skill_inventory:
         with contextlib.redirect_stdout(sys.stderr):
-            catalog = bundle(inventory=True)
+            catalog = bundle(inventory=args.trial_inventory, skill_inventory=args.skill_inventory)
         print(catalog)
     elif not args.check_schema:
         bundle(preview=args.offline_digest)

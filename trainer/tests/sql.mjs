@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import './difference.mjs'
+import './study.mjs'
 import './diagram-model.mjs'
 import {Database} from '../src/entities/database/model/database.ts'
 import {exportText} from '../src/features/results/lib/exportText.ts'

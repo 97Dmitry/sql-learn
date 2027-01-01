@@ -52,6 +52,7 @@ func Lesson(targets []int) course.Content {
 	}
 	for i, b := range "AAABBBCCCDDE" {
 		t := course.Exercise{Block: string(b), Text: fmt.Sprintf("%s. Покажи product_id и price для цен от %d включительно по возрастанию цены и номера товара.", title, i+1), Tables: []string{"products"}, Targets: []int{}}
+		t.Skills = []course.SkillNumbers{{1}, {1, 2}, {2}}[i%3]
 		t.Trials = []course.Trial{{
 			Kind: "rows", Label: "Товары по цене", Inputs: []string{}, Keys: []int{2, 1},
 			Criteria: fmt.Sprintf("Проверь, что цена не ниже %d, а товары с одинаковой ценой идут по возрастанию номера.", i+1),

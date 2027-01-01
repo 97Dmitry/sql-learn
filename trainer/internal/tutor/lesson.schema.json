@@ -30,12 +30,16 @@
       "type":"array","minItems":12,"maxItems":20,"description":"Задания с разными условиями. Сначала A (базовые, минимум 2), B (в новых условиях, минимум 2), C (пограничные случаи, минимум 2), затем D (документация, минимум 1) и E (итог, минимум 1).",
       "items":{
         "type":"object","additionalProperties":false,
-        "required":["block","text","tables","targets","trials"],
+        "required":["block","text","tables","targets","skills","trials"],
         "properties":{
           "block":{"type":"string","enum":["A","B","C","D","E"]},
           "text":{"type":"string","description":"Условие без номера и решения, 60–4000 знаков. Укажи действие, состав результата и существенные ограничения. Дополнительный вопрос вынеси в отдельный абзац."},
           "tables":{"type":"array","items":{"type":"string"},"description":"Имена таблиц academy без повторов и префикса схемы или [], если для задания не нужны таблицы academy."},
           "targets":{"type":"array","items":{"type":"integer"},"description":"Номера из targetNumbers без повторов внутри задания. Все эти номера нужно охватить в практике. В новом уроке всегда []."},
+          "skills":{
+            "type":"array","minItems":1,"maxItems":8,"items":{"type":"integer","minimum":1,"maximum":8},
+            "description":"Номера навыков в списке focus этого урока, начиная с 1. Укажи хотя бы один номер, без повторов. Для каждого навыка нужны как минимум два разных задания."
+          },
           "trials":{
             "type":"array","minItems":1,"maxItems":32,
             "description":"Все части ответа в порядке задания. Для каждой выборки, каждого объяснения и каждого опыта нужна отдельная запись. Пиши только текст и номера столбцов, без готовых решений.",

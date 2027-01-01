@@ -11,8 +11,8 @@ import {DockerLab} from '../pages/lab'
 import {ProgressPage} from '../pages/progress'
 import {Reference} from '../pages/reference'
 import {Preferences} from '../pages/settings'
-import {Experiment, TaskList, Workspace, defaultView, type WorkView} from '../pages/workspace'
-import {NavigationProvider, type Doc, type Navigation, type Origin, type Page, type Panel} from '../shared/navigation'
+import {StudyRunner, Experiment, TaskList, Workspace, defaultView, type WorkView} from '../pages/workspace'
+import {NavigationProvider, type Doc, type Navigation, type StudyTarget, type Training, type Origin, type Page, type Panel} from '../shared/navigation'
 import {IconButton, cx, useFeedback} from '../shared/ui'
 import {SearchDialog} from './SearchDialog'
 import {useProfileSync} from './useProfileSync'
@@ -30,6 +30,8 @@ export function App({course: base}: {course: Course}) {
   const {profile, error, conflict} = useProgress()
   const course = useMemo(() => withPersonal(base, profile.units), [base,profile.units])
   const item = course.byID.get(profile.current) ?? course.byID.get('warmup')!
+  const [target, setTarget] = useState<StudyTarget>()
+  const [training, train] = useState<Training>()
   const [page, setPage] = useState<Page>('work')
   const [moduleID, setModule] = useState(item.module.id)
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -72,6 +74,7 @@ export function App({course: base}: {course: Course}) {
   }, [page, item.task.id, item.lesson.title])
 
   const navigate = useCallback<Navigation['navigate']>((target, id) => {
+    setTarget(undefined)
     setPage(target)
     if (id) setModule(id)
     setPanel(null)
@@ -80,7 +83,11 @@ export function App({course: base}: {course: Course}) {
     experiment(undefined)
   }, [])
   const navigation: Navigation = useMemo<Navigation>(() => ({
-    navigate, panel: setPanel, experiment,
+    navigate, panel: setPanel, experiment, train,
+    study: next => {
+      navigate('progress')
+      setTarget(next)
+    },
     lookup: word => {
       const query = word.toLowerCase().trim().replace(/\s+/g, '_')
       const chapter = reading.get(query)
@@ -143,7 +150,7 @@ export function App({course: base}: {course: Course}) {
     <Workspace key={epoch} item={item} view={view} visible={page === 'work'} change={patch => setView(prev => ({...prev, ...patch}))}/>
     {page === 'course' && <Curriculum key={moduleID} moduleID={moduleID}/>}
     {page === 'reference' && <Reference/>}
-    {page === 'progress' && <ProgressPage/>}
+    {page === 'progress' && <ProgressPage target={target}/>}
     {source !== undefined && <Author origin={source} close={() => compose(undefined)} added={path => {
       navigate('course','P')
       stackDocs([{path,anchor:''}])
@@ -156,6 +163,7 @@ export function App({course: base}: {course: Course}) {
         setView(defaultView)
         navigate('work', course.byID.get(store.value.current)?.module.id)
       }}/>}
+    {training && <StudyRunner plan={training} close={() => train(undefined)}/>}
     {doc && <Reader doc={doc} close={() => stackDocs([])}
       back={stack.length > 1 ? () => stackDocs(s => s.slice(0, -1)) : undefined}/>}
     {trial !== undefined && <Experiment item={item} initialCode={trial} close={() => experiment(undefined)}/>}

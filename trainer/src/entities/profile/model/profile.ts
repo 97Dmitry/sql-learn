@@ -20,7 +20,13 @@ export type Evidence = {
   status: 'match' | 'mismatch' | 'error' | 'observed' | 'manual'
   detail: string; separate?: boolean; notes?: string[]
 }
-export type Work = {evidence?: Evidence[]; code: string; star: boolean; done: boolean; updated: number; history: Version[]}
+type StudyBase = {at:number; answer:string; detail:string; code?:string; separate?:boolean}
+export type StudyEvent = StudyBase & (
+  {kind:'independent'|'difficult'|'assisted'; interval:1|3|7; due:number} |
+  {kind:'trial'; input:number; part:number; result:Evidence['status']; version:string; query:string} |
+  {kind:'prediction'|'observation'|'comparison'|'revision'}
+) & {interval?:1|3|7; due?:number; input?:number; part?:number; result?:Evidence['status']; version?:string; query?:string}
+export type Work = {study?: StudyEvent[]; evidence?: Evidence[]; code: string; star: boolean; done: boolean; updated: number; history: Version[]}
 export type Profile = {
   format: 2; current: string; settings: Settings; read: Record<string, boolean>
   tasks: Record<string, Work>; practices: Record<string, Assessment[]>

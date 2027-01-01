@@ -3,6 +3,7 @@ import {ArrowRight, Check, CheckCheck, CheckCircle2, Circle, CircleAlert, CloudU
 import {discrepancy, firstTask, taskText, useCourse, type Exercise} from '../../../entities/course'
 import {useDatabase, useDatabaseStatus} from '../../../entities/database'
 import {credits, passed, score, useProgress, useStore, type Assessment, type Verdict, type Version} from '../../../entities/profile'
+import {Rating} from '../../../features/knowledge'
 import {SQLText} from '../../../features/reading'
 import {choice, outputFor, TutorAccess, useReviews, useTutor} from '../../../features/tutor'
 import {bytes, when} from '../../../shared/lib'
@@ -161,7 +162,8 @@ export function ReviewPane({item, run, selection, check, attemptAt, resetAttempt
   const [share, setShare] = useState(false)
   const {task, practice} = item
   const work = store.get(task.id)
-  if (task.id === 'warmup') return <><WarmupReview item={item} check={check}/><Trials item={item} run={run} selection={selection}/></>
+  if (task.id === 'warmup') return <><WarmupReview item={item} check={check}/><Trials item={item} run={run} selection={selection}/>
+    <Rating key={'rating-'+task.id} item={item} code={work.code}/></>
   const attempts = profile.practices[practice.id] ?? []
   const chosen = attempts.find(a => a.at === attemptAt)
   const recent = work.history.find(v => v.review)
@@ -201,6 +203,7 @@ export function ReviewPane({item, run, selection, check, attemptAt, resetAttempt
     {task.parts && <OutputCheck key={task.id} parts={task.parts} project={item.lesson.id === '15.08'}
       run={current}/>}
     <Trials item={item} run={run} selection={selection}/>
+    <Rating key={'rating-'+task.id} item={item} code={work.code}/>
     {recent?.review && <section>
       <div className="kicker">Codex · {when(recent.at)}{recent.code !== work.code && ' · До изменений'}</div>
       <Report value={recent.review}/>

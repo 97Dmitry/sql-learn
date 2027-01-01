@@ -92,6 +92,13 @@ export async function checkCommands(page) {
 export async function checkCatalog() {
   const tasks = course.modules.flatMap(m => m.lessons.flatMap(l =>
     l.practices.flatMap(p => p.tasks.map((t, i) => [m.id, p.id, i, t.id]))))
+  const map = JSON.parse(readFileSync(new URL('../skills/map.json',import.meta.url),'utf8'))
+  assert.deepEqual(course.skills.map(s => s.id),Object.keys(map))
+  for (const {id,description,requires,tasks,practice,control,chapter} of course.skills) {
+    assert.deepEqual({description,requires,tasks,practice,control},map[id],id)
+    assert.ok(course.docs[chapter],chapter)
+  }
+  assert.deepEqual(new Set(course.skills.flatMap(s=>s.tasks)),new Set(['warmup',...tasks.map(t=>t[3])]))
   const checked = JSON.parse(readFileSync(new URL('../variants/coverage.json',import.meta.url),'utf8'))
   const plans = [['warmup',course.warmupPlan], ...course.modules.flatMap(m => m.lessons.flatMap(l =>
     l.practices.flatMap(p => p.tasks.map(t => [t.id,t.trials]))))]
@@ -151,8 +158,10 @@ export async function checkCatalog() {
           const filename = get('.workbench .filename').textContent
           if (filename !== (i < 0 ? 'запрос' : id) + '.sql') throw Error(id + ' → ' + filename)
           inspect('.workbench', id)
+          if (!get('.task-skills')?.getClientRects().length) throw Error('Нет ссылки на карту ' + id)
           await click([...document.querySelectorAll('.result-tabs button')].find(b => b.textContent === 'Проверка'))
           if (get('.trials-summary')?.dataset.task !== id || !get('.trials-summary button')) throw Error('Нет проверки ' + id)
+          if (!get('.study-rating summary')) throw Error('Нет повторения ' + id)
           if (i === 0) await new Promise(resolve => setTimeout(resolve, 0))
         }
         await click([...document.querySelectorAll('.top-nav button')].find(b => b.textContent === 'Справочник'))
