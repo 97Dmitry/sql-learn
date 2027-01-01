@@ -1,8 +1,9 @@
 import {api, ApiError, message} from '../../../shared/api'
+import {checkLearningSize, reconcileLearning, sameStages, updateProject, type LearningCatalog, type ProjectAction} from './learning'
 import {blank, type StudyEvent, type Evidence, type Assessment, type Profile, type Version, type Work} from './profile'
 
 export type Snapshot = {profile: Profile; revision: number}
-type Change = Partial<Pick<Profile, 'current'|'settings'|'read'>> & {
+type Change = Partial<Pick<Profile, 'current'|'settings'|'read'|'learning'>> & {
   tasks?: Record<string, Work|null>; practices?: Record<string, Assessment[]|null>
 }
 
@@ -31,9 +32,14 @@ export class Progress {
   private snapshot: {profile: Profile; dirty: boolean; error: string; conflict: boolean}
   private replacing = false
 
-  constructor(data: Snapshot) {
+  private resolve?: (profile:Profile) => LearningCatalog
+
+  constructor(data: Snapshot, resolve?: (profile:Profile) => LearningCatalog) {
     this.revision = data.revision
-    this.snapshot = {profile: data.profile, dirty: false, error: '', conflict: false}
+    this.resolve = resolve
+    const profile = this.reconcile(data.profile)
+    this.snapshot = {profile, dirty: !!this.pending, error: '', conflict: false}
+    if (this.pending) this.timer = setTimeout(() => void this.flush(), 0)
   }
 
   subscribe = (listener: () => void) => {
@@ -54,13 +60,35 @@ export class Progress {
     if (this.replacing) return
     const p = this.value
     this.pending = merge(this.pending ?? {}, diff)
-    this.publish({...p, current: diff.current ?? p.current, settings: diff.settings ?? p.settings,
+    this.publish({...p, learning:diff.learning ?? p.learning, current: diff.current ?? p.current, settings: diff.settings ?? p.settings,
       tasks: diff.tasks ? patchMap(p.tasks, diff.tasks) : p.tasks,
       read: diff.read ? patchMap(p.read, diff.read) : p.read,
       practices: diff.practices ? patchMap(p.practices, diff.practices) : p.practices,
     }, true, this.snapshot.error, this.snapshot.conflict)
     clearTimeout(this.timer)
     if (!this.snapshot.conflict) this.timer = setTimeout(() => void this.flush(), delay)
+  }
+
+  // Only process a validated snapshot with no local edits. Never publish an
+  // obsolete goal or defense, even briefly during an import.
+  private reconcile(profile:Profile):Profile {
+    if (!profile.learning || !this.resolve) return profile
+    const learning = reconcileLearning(profile.learning,this.resolve(profile))
+    if (learning === profile.learning) return profile
+    this.pending = {learning}
+    return {...profile,learning}
+  }
+
+  project(project:string, stage:string, action:ProjectAction, delay = 0) {
+    if (action.type === 'defend' && this.resolve) {
+      const target = this.resolve(this.value).projects.find(item => item.id === project)
+      if (!target || !sameStages(target.stages,action.required)) {
+        throw Error('Проверь, что в защиту включены все этапы проекта.')
+      }
+    }
+    const learning = updateProject(this.value.learning,project,stage,action)
+    checkLearningSize(this.value,learning)
+    this.change({learning},delay)
   }
 
   update(id: string, fields: Partial<Work>, delay = 0) {
@@ -140,7 +168,9 @@ export class Progress {
       // Validate the import server-side before using it anywhere in the UI.
       const canonical = await api<Snapshot>('save', {revision: this.revision, replace: profile})
       this.revision = canonical.revision
-      this.publish(canonical.profile, false)
+      const restored = this.reconcile(canonical.profile)
+      this.publish(restored, !!this.pending)
     } finally { this.replacing = false }
+    await this.flush()
   }
 }

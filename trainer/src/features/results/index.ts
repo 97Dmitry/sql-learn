@@ -1,5 +1,5 @@
 export {Results, ResultTools, TableView} from './ui/Results'
 export {StepRows} from './ui/StepRows'
 export {Plans} from './ui/Plans'
-export type {PlanInput} from './model/plans'
+export {parsePlan, type PlanInput} from './model/plans'
 export {Difference} from './ui/Difference'

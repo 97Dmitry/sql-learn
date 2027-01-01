@@ -2,7 +2,7 @@ import {useEffect, useMemo, useState} from 'react'
 import {ArrowRight, Bookmark, Check, CheckCircle2, ChevronRight, Circle, GraduationCap, History, TextCursorInput, Undo2} from 'lucide-react'
 import {clean, useCourse, type Exercise} from '../../../entities/course'
 import {credits, passed, score, useProgress, useStore} from '../../../entities/profile'
-import {diagnose, recommendations} from '../../../features/knowledge'
+import {buildRoute, diagnose, recommendations} from '../../../features/knowledge'
 import {StudyPage, StudyTabs} from './StudyPage'
 import {when} from '../../../shared/lib'
 import {useNavigation, type StudyTarget} from '../../../shared/navigation'
@@ -42,7 +42,8 @@ export function ProgressPage({target}:{target?:StudyTarget}) {
   const states = useMemo(() => diagnose(course,profile,now),[course,profile,now])
   if (target) return <StudyPage key={JSON.stringify(target)} target={target} states={states} now={now}/>
   const lesson = course.byID.get(profile.current)!.lesson
-  const next = recommendations(states,lesson.id,now)[0]
+  const route = buildRoute(course,profile,states,now)
+  const next = route ? undefined : recommendations(states,lesson.id,now)[0]
   const done = course.exercises.filter(e => profile.tasks[e.task.id]?.done).length
   const chapters = course.lessons.flatMap(l => l.chapters)
   const wins = credits(profile)
@@ -71,7 +72,7 @@ export function ProgressPage({target}:{target?:StudyTarget}) {
       </div>
       <p className="sub">Тренажёр считает задания без разминки и учитывает зачёты за текущие версии ответов. После успешной пересдачи практика засчитывается один раз. Прежняя оценка остаётся в истории.</p>
       <StudyTabs/>
-      <NextStep profile={profile} wins={wins} next={next}/>
+      <NextStep profile={profile} wins={wins} next={next} route={route}/>
       <section className="panel activity">
         <select className="progress-filter" aria-label="Показать задания и оценки" value={tab}
           onChange={e => {change(e.target.value as ProgressTab); setLimit(25)}}>

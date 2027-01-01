@@ -7,7 +7,7 @@ import './styles/reading.css'
 import './styles/pages.css'
 import './styles/settings.css'
 import './styles/adaptive.css'
-import {Course, type Bundle} from '../entities/course'
+import {Course, withPersonal, type Bundle} from '../entities/course'
 import {Database, DatabaseProvider} from '../entities/database'
 import {Progress, ProgressProvider, type Snapshot} from '../entities/profile'
 import {Reviews, TutorProvider} from '../features/tutor'
@@ -27,7 +27,7 @@ async function start() {
     if (!response.ok) throw new Error(response.status === 404 ? 'В сборке нет материалов курса.' :
       `Не удалось загрузить материалы курса (HTTP ${response.status}).`)
     const course = new Course(await response.json() as Bundle)
-    const store = new Progress(state)
+    const store = new Progress(state, profile => withPersonal(course,profile.units).data)
     const db = new Database()
     const reviews = new Reviews(store)
     root.render(

@@ -1,14 +1,17 @@
 import {ArrowRight} from 'lucide-react'
 import {firstTask, useCourse} from '../../../entities/course'
 import {passed, type Profile} from '../../../entities/profile'
-import type {Suggestion} from '../../../features/knowledge'
+import type {LearningRoute, Suggestion} from '../../../features/knowledge'
+import {RouteAction} from './RoutePage'
 import {useNavigation} from '../../../shared/navigation'
 
 type Action = [string, () => void]
 
 // Derived from saved work only. Never send an answer or unlock an assessment
 // merely because the learner opened the progress page.
-export function NextStep({profile, wins, next: suggestion}: {profile: Profile; wins: Map<string, string>; next?:Suggestion}) {
+export function NextStep({profile, wins, next: suggestion, route}: {
+  profile: Profile; wins: Map<string, string>; next?:Suggestion; route?:LearningRoute
+}) {
   const course = useCourse()
   const {read, select, navigate, author, study, train} = useNavigation()
   const current = course.byID.get(profile.current)!
@@ -17,8 +20,26 @@ export function NextStep({profile, wins, next: suggestion}: {profile: Profile; w
   const attempt = profile.practices[active]?.[0]
   const check = lesson.chapters.find(p => p.includes('/90-')) ?? lesson.chapters.at(-1)!
   const self: Action = ['Самопроверка', () => read(check)]
+  const first = route?.steps[0]
   const card = (heading: string, body: string, ...actions: Action[]) => <section className="panel next-step">
-    <span className="kicker">Следующий шаг</span>
+    <div className="inline wrap">
+      <span className="kicker">Следующий шаг</span>
+      <button className="link push" onClick={() => study({view:'route'})}>{route ? 'К маршруту' : 'Выбрать цель'}<ArrowRight size={15}/></button>
+    </div>
+    {route && <div className="next-review next-route">
+      <h2>{route.title}</h2>
+      {route.complete && <p className="success-text">Цель достигнута.</p>}
+      {first && <p>{first.title !== route.title && <><b>{first.title}</b> · </>}{first.reason}</p>}
+      <div className="inline wrap">
+        {route.resume && <RouteAction step={route.resume} resume/>}
+        {first && first !== route.resume && (!route.resume?.task || first.task !== route.resume.task) &&
+          <RouteAction step={first}/>}
+        {route.goal.kind === 'module' && <button className="link" onClick={() => navigate('course',route.goal.id)}>Открыть модуль</button>}
+        {route.goal.kind === 'skill' && <button className="link" onClick={() => study({view:'map',skill:route.goal.id})}>О навыке</button>}
+        {route.goal.kind === 'project' && route.complete && <button className="link" onClick={() =>
+          study({view:'projects',project:route.goal.id,stage:'defense'})}>Посмотреть защиту</button>}
+      </div>
+    </div>}
     {suggestion && <div className="next-review">
       <h2>{suggestion.state.skill.title}</h2>
       <p>{suggestion.reason}</p>

@@ -1,14 +1,17 @@
 import {useState} from 'react'
-import {ArrowLeft, CalendarDays, ChevronRight, ClipboardList, History, Map, NotebookText} from 'lucide-react'
+import {ArrowLeft, CalendarDays, ChevronRight, ClipboardList, Flag, Folders, History, Map, NotebookText} from 'lucide-react'
 import {clean, useCourse} from '../../../entities/course'
 import {useProgress} from '../../../entities/profile'
 import {controlWork, daily, preparation, type SkillState, type Suggestion} from '../../../features/knowledge'
 import {searchText, when} from '../../../shared/lib'
 import {useNavigation, type StudyTarget, type Training} from '../../../shared/navigation'
+import {RoutePage} from './RoutePage'
+import {ProjectsPage} from './ProjectsPage'
 import {StudyHistory} from './StudyHistory'
 import './study.css'
 
 const tabs = [
+  ['route',Flag,'Маршрут'], ['projects',Folders,'Проекты'],
   ['map',Map,'Карта знаний'], ['prepare',NotebookText,'Подготовка'], ['daily',CalendarDays,'Тренировка на сегодня'],
   ['control',ClipboardList,'Контрольная'], ['history',History,'История навыков'],
 ] as const
@@ -209,7 +212,8 @@ export function StudyPage(props:Props) {
       </div>
       <h1>{tabs.find(([id]) => id===view)![2]}</h1>
       <StudyTabs view={view}/>
-      {view==='history' ? <StudyHistory skill={skill}/> :
+      {view==='route' ? <RoutePage ctx={props}/> : view==='projects' ? <ProjectsPage target={props.target}/> :
+        view==='history' ? <StudyHistory skill={skill}/> :
         view==='daily' ? <Session title="План на сегодня" items={daily(states,current.lesson.id,now)}/> : <Topics {...props}/>}
     </div>
   </main>

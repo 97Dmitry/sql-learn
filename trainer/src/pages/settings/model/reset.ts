@@ -8,7 +8,7 @@ export function resetProgress(profile: Profile, item: Exercise, scope: Scope): P
 }
 
 function cleared(p: Profile, item: Exercise, scope: Scope): Profile {
-  if (scope === 'all') return {...p, current: 'warmup', tasks: {}, read: {}, practices: {}}
+  if (scope === 'all') return {...p, current: 'warmup', tasks: {}, learning:undefined, read: {}, practices: {}}
   const result = {...p, tasks: {...p.tasks}, read: {...p.read}, practices: {...p.practices}}
   if (scope === 'task') {
     delete result.tasks[item.task.id]

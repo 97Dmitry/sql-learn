@@ -1,0 +1,53 @@
+.project-list,.project-page,.project-stage {display:grid;align-items:start;gap:18px}
+.project-list {margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));align-items:stretch}
+.project-list article,.project-page .project-work {display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.project-list article,.project-page .panel:not(.code-area,.output) {padding:clamp(14px,2.1vw,25px)}
+.project-list .sub {margin-top:auto}
+.project-list h2 button {display:inline-flex;align-items:center;text-align:left;gap:6px;color:var(--accent)}
+.project-list h2 button:hover {text-decoration:underline}
+.project-list svg,.project-stages svg {flex:none}
+.project-page {grid-template-columns:minmax(190px,24%) minmax(0,1fr)}
+.project-page>header details {min-width:0}
+.project-page>header {grid-template-columns:minmax(0,1fr);min-width:0;grid-column:1/-1;display:grid;gap:14px}
+.project-page :is(p,li),.project-list p {line-height:1.55;color:var(--body)}
+.project-page :is(p,h3,h4),.project-list p {margin:0}
+.project-page :is(h2,h3)+p,.project-page p+p,.project-page details>p,.project-page .project-links {margin-top:10px}
+.project-page p+h3 {margin-top:18px}
+.project-page :is(summary,.link) {cursor:pointer;color:var(--accent);text-align:left;line-height:1.45}
+.project-links[open]>*:not(summary),.project-work details[open]>*:not(summary) {margin-top:12px}
+.project-links>.link {display:block}
+.project-page :is(.btn,.link) {height:auto;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.project-page .btn {padding:10px 15px}
+.project-stages {position:sticky;top:8px;display:grid;gap:5px}
+.project-stages button {display:flex;align-items:baseline;gap:10px;padding:12px;font-size:14px;border-radius:10px;text-align:left;line-height:1.4;color:var(--body)}
+.project-stages button>span {display:flex;justify-content:center;min-width:16px}
+.project-stages button:hover {background:var(--hover)}
+.project-stages [aria-pressed=true] {background:var(--soft);color:var(--accent);font-weight:600}
+.project-stages span.sub {padding:6px 12px}
+.project-stage {grid-template-columns:minmax(0,1fr)}
+.project-work :is(details,textarea,label,.metric-check,pre,.project-evidence) {width:100%;min-width:0;max-width:100%}
+.project-work :is(select,input) {min-width:0;max-width:100%}
+.project-work label {display:grid;gap:6px;font-weight:550}
+.project-work :is(textarea,input) {border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px;color:var(--text);font:inherit;font-weight:400;line-height:1.5}
+.project-work textarea {resize:vertical}
+.project-work .project-file {width:auto;flex:1 1 240px;font-size:14px}
+.project-work details,.project-work .metric-check {border-top:1px solid var(--line);padding-top:14px}
+.project-work .metric-check input {margin-top:12px;width:min(410px,100%)}
+.project-work .metric-check [role=status] {font-size:14px;margin-top:8px}
+.project-work .metric-check[data-result=wrong] [role=status] {color:var(--danger)}
+.project-work .metric-check[data-result=correct] [role=status],.project-defended {color:var(--accent)}
+.project-evidence {padding:0;list-style:none;margin:0}
+.project-evidence li {display:flex;gap:8px;align-items:baseline}
+.project-evidence:empty {display:none}
+.project-work pre {max-height:300px;overflow:auto;background:var(--tint);padding:12px}
+.project-work .project-note,.project-work pre {white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:800px) {
+  .project-page {grid-template-columns:minmax(0,1fr)}
+  .project-stages {position:static;display:flex;flex-wrap:wrap}
+  .project-stages button,.project-stages span.sub {padding:7px}
+}
+.project-page .prose,.project-list .prose {min-width:0;width:100%}
+.project-page .prose+.prose,.project-page h3+.prose,.project-page h2+.prose,.project-page details .prose {margin-top:10px}
+.project-page .prose+h3 {margin-top:18px}
+.project-page .prose .table-scroll {width:100%;overflow:auto}
+.project-page .prose p,.project-list .prose p {margin:0 0 8px}

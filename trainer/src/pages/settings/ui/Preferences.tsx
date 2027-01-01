@@ -52,7 +52,7 @@ function SettingsHome({replace, stop}: {replace: (p: Profile) => void; stop: () 
       const imported = JSON.parse(await input.text()) as Profile
       if (!imported?.settings || !imported.tasks) throw new Error()
       if (imported.format !== 2) return showError('Этот формат профиля не поддерживается. Выбери другую копию.')
-      const text = 'Данные из файла заменят текущий прогресс, решения и настройки. Чтобы сохранить их, сначала скачай копию профиля.'
+      const text = 'Данные из файла заменят текущий прогресс, решения, проекты, цель обучения и настройки. Чтобы сохранить их, сначала скачай копию профиля.'
       if (await confirm({title: 'Восстановить профиль из файла?', text, accept: 'Заменить профиль', danger: true})) replace(imported)
     } catch {showError('Выбери JSON-файл профиля, выгруженный из SQL Learn.')}
   }
@@ -79,7 +79,7 @@ function SettingsHome({replace, stop}: {replace: (p: Profile) => void; stop: () 
     <button className="setting-row" onClick={() => panel('shortcuts')}><Keyboard size={19}/>Горячие клавиши<ChevronRight size={17}/></button>
     <hr/>
     <h3>Локальный профиль</h3>
-    <p className="sub">Файл содержит решения, закладки, оценки и настройки. На другом компьютере войди в Codex заново.</p>
+    <p className="sub">Файл содержит решения, проекты с приложениями, цель обучения, закладки, оценки и настройки. На другом компьютере войди в Codex заново.</p>
     <div className="inline wrap">
       <button className="btn outline" onClick={() => backup(store.value)}><Download size={16}/>Скачать копию</button>
       <button className="btn outline" onClick={() => file.current?.click()}><FileUp size={16}/>Восстановить</button>
@@ -110,6 +110,7 @@ function Reset({item, replace}: {item: Exercise; replace: (p: Profile) => void})
   ]
   const text = 'Тренажёр удалит ответы, историю, закладки и оценки в выбранной части курса. Если сбросить одно задание практики, исчезнут и результаты проверки всей практики.' +
     (['lesson', 'module', 'all'].includes(scope) ? ' Отметки о чтении также сбросятся.' : '') +
+    (scope==='all' && store.value.learning ? ' Тренажёр также удалит цель обучения, все проекты, версии решений и материалы защиты.' : '') +
     (store.value.units?.length ? ' Личные уроки сохранятся. Если удалить исходную оценку, пересдача станет отдельным уроком и больше не будет засчитываться за эту практику.' : '')
   return <div className="settings-body scroll">
     <h3>Что начать заново?</h3>

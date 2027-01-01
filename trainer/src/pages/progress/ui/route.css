@@ -1,0 +1,27 @@
+.route-page {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-size:14px;color:var(--body)}
+.route-picker,.route-summary,.route-steps {padding:clamp(14px,2vw,22px)}
+.route-picker {display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.route-picker label {display:grid;min-width:0;gap:4px;flex:1 1 152px;font-weight:550}
+.route-picker .route-choice {flex:3 1 275px}
+.route-picker :is(input,select) {width:100%;text-overflow:ellipsis;font-weight:430;height:40px}
+.route-picker .link {min-height:40px}
+.route-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:center;gap:18px}
+.route-summary>div {display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.route-summary :is(.link,.btn) {justify-self:start}
+.route-summary .meter {height:7px}
+.route-summary .route-resume {background:var(--tint);padding:16px;border-radius:12px}
+.route-steps ol {margin:14px 0 0;padding-left:28px}
+.route-steps li {border-top:1px solid var(--line);padding:14px 0 14px 4px}
+.route-steps li::marker {font-weight:620;color:var(--accent)}
+.route-steps li:last-child {padding-bottom:0}
+.route-steps li>*+* {margin-top:7px}
+.route-steps li h4 {font-size:16px;color:var(--text)}
+.route-steps li .inline {gap:6px 16px}
+.route-steps li time {display:inline-flex;align-items:center;gap:6px}
+.route-steps>.actions {margin-top:18px}
+@media (max-width:560px) {
+  .route-picker label {flex-basis:100%}
+  .route-summary .route-resume {padding:12px}
+  .route-steps ol {padding-left:22px}
+  .route-steps li {padding-left:0}
+}
