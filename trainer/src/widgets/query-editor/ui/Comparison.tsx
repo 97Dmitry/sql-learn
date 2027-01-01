@@ -6,6 +6,7 @@ import {message} from '../../../shared/api'
 import {problemFor, type Run} from '../../../shared/sql'
 import {CopyButton, Dialog, IconButton, useFeedback} from '../../../shared/ui'
 import type {EditorContext} from '../model/session'
+import {PlanButton} from './QueryPlan'
 import {StepsButton} from './Steps'
 import {QueryDiagram} from './QueryDiagram'
 
@@ -29,7 +30,8 @@ function comparisonIssue({run, code, index}: Variant, number: number, source: st
   }
 }
 
-function VariantEditor({input, variant, side, context, edit, run, pending, copy, apply, showDiagram}: {
+function VariantEditor({plan, input, variant, side, context, edit, run, pending, copy, apply, showDiagram}: {
+  plan: RefObject<HTMLButtonElement|null>
   input: RefObject<EditorHandle | null>; variant: Variant; side: Side; context: EditorContext
   edit: (sql: string) => void; run: () => void; pending?: Side; copy: () => void
   apply: () => void; showDiagram: () => void
@@ -44,6 +46,8 @@ function VariantEditor({input, variant, side, context, edit, run, pending, copy,
       <IconButton className="push" icon={AlignLeft} label={`Форматировать вариант ${side + 1}`} onClick={() => input.current?.format()}/>
       <IconButton icon={Network} label={`ER-диаграмма варианта ${side + 1}`} onClick={showDiagram} disabled={!session.ready || pending !== undefined}/>
       <StepsButton label={`Шаги варианта ${side+1}`} context={context} editor={input} value={variant.code}/>
+      <PlanButton button={plan} label={`План варианта ${side+1}`} context={context} editor={input} value={variant.code}
+        run={variant.run} index={variant.index}/>
       <CopyButton text={variant.code} label={`Копировать вариант ${side + 1}`}/>
       <IconButton icon={ArrowLeftRight} label={`Скопировать в вариант ${2 - side}`} onClick={copy} disabled={pending !== undefined}/>
     </div>
@@ -68,6 +72,7 @@ export function Comparison({context, onCompare, filename, value, apply, run, ind
 }) {
   const {session} = context
   const {confirm, notify} = useFeedback()
+  const plans = [useRef<HTMLButtonElement>(null), useRef<HTMLButtonElement>(null)]
   const inputs = [useRef<EditorHandle>(null), useRef<EditorHandle>(null)]
   const initial = useRef(value)
   const [variants, set] = useState<[Variant, Variant]>([{code: value, run, index}, {code: value, index: 0}])
@@ -140,7 +145,7 @@ export function Comparison({context, onCompare, filename, value, apply, run, ind
       </div>
       <div className="compare-pair compare-inputs">
         {sides.map(i => <section key={i} className="code-area" data-active={active === i}>
-          <VariantEditor input={inputs[i]} side={i} context={context} variant={variants[i]} pending={pending}
+          <VariantEditor plan={plans[i]} input={inputs[i]} side={i} context={context} variant={variants[i]} pending={pending}
             edit={code => change(i, {code})} run={() => execute(i)} copy={() => copy(i)} apply={() => transfer(i)} showDiagram={() => showDiagram(i)}/>
         </section>)}
       </div>
@@ -168,7 +173,7 @@ export function Comparison({context, onCompare, filename, value, apply, run, ind
               <pre>{v.run.sql}</pre>
             </details>}
             {v.run && v.run.source !== session.source && <span className="compare-expired">Результат получен в предыдущем сеансе. Перед повторным запуском проверь, какие изменения сохранились.</span>}
-            <Results status={{phase: pending === i ? 'busy' : 'ready'}} run={v.run} index={v.index}
+            <Results plan={() => plans[i].current?.click()} status={{phase: pending === i ? 'busy' : 'ready'}} run={v.run} index={v.index}
               stale={!!v.run && v.run.code !== v.code} setIndex={index => change(i, {index})} locate={pos => inputs[i].current?.locate(pos)}/>
           </section>
         })}

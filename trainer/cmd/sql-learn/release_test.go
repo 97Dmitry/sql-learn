@@ -278,6 +278,7 @@ func checkLabArchive(t *testing.T, body []byte) {
 		"README.md":                        true,
 		"infra/lab.compose.yml":            true,
 		"scripts/lab-session.sh":           true,
+		"scripts/lab-protocol.sql":         true,
 		"scripts/check-lab-data.sql":       true,
 		"db/init/00-roles.sql":             true,
 		"db/init/01-schema.sql":            true,

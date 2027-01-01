@@ -42,7 +42,7 @@ def package_lab(init_files):
     archive = OUT / "sql-learn-lab.zip"
     check_target(archive)
     guide = read(COURSE / "labs/README.md").split("\n[Программа]")[0]
-    extras = ["infra/lab.compose.yml", "scripts/lab-session.sh", "scripts/check-lab-data.sql"]
+    extras = ["infra/lab.compose.yml", "scripts/lab-session.sh", "scripts/lab-protocol.sql", "scripts/check-lab-data.sql"]
     for path in extras:
         guide = guide.replace("../../" + path, path)
     entries = {"README.md": guide, **{path: read(ROOT / path) for path in extras},

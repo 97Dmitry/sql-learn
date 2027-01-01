@@ -6,6 +6,7 @@ import {useFeedback} from '../../../shared/ui'
 
 export type Session = {
   events?: boolean
+  server?: string
   source: string
   ready: boolean
   sandbox: boolean
@@ -19,11 +20,11 @@ export type EditorContext = Pick<ComponentProps<typeof Editor>, 'settings'|'tabl
 
 export function useBrowserSession(): Session {
   const db = useDatabase()
-  const {phase} = useDatabaseStatus()
+  const {phase,info} = useDatabaseStatus()
   const {confirm} = useFeedback()
   const {source, sandbox} = db
   return {
-    source, sandbox, ready: phase === 'ready',
+    source, sandbox, server:info?.version, ready: phase === 'ready',
     async query(sql) {
       if (db.source !== source) throw new Error('Сеанс завершён. Закрой это окно и открой его заново.')
       return {...await db.run(sql), source}

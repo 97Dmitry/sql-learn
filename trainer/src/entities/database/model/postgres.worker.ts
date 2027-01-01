@@ -1,4 +1,4 @@
-import {PGlite, type QueryOptions, type Results} from '@electric-sql/pglite'
+import {PGlite, protocol, type QueryOptions, type Results} from '@electric-sql/pglite'
 import {limitRows, type Answer, type Cell, type Column, type Grid, type SqlError, type Table} from '../../../shared/sql'
 import type {Request, WorkerMessage} from './protocol'
 import {eventData, eventTable} from './events'
@@ -25,7 +25,7 @@ function prepare(items: Results<unknown>[]): Grid[] {
   const first = Math.max(0, items.length - 30)
   return items.slice(first).map((item, index) => {
     const columns = item.fields.map(f => ({name: f.name, type: types.get(f.dataTypeID) ?? `oid ${f.dataTypeID}`}))
-    const limited = limitRows(item.rows as Cell[][], budget)
+    const limited = limitRows(item.rows as Cell[][], budget, columns)
     budget = limited.budget
     return {number: first + index + 1, columns, rows: limited.rows, clipped: limited.clipped,
       count: item.rowCount ?? item.affectedRows ?? item.rows.length, command: item.command || 'SQL'}
@@ -102,14 +102,14 @@ async function start(input = 0, events = false) {
   }
   await db.exec(`RESET ROLE; SET SESSION AUTHORIZATION sql_student;
     SET search_path TO pg_catalog, academy; SET TIME ZONE 'UTC'; SET DateStyle TO 'ISO, MDY';`)
-  const check = await db.query<{version: string; locale: string; valid: boolean}>(`
-    SELECT current_setting('server_version') AS version,
+  const check = await db.query<{pid: number; version: string; locale: string; valid: boolean}>(`
+    SELECT pg_backend_pid() AS pid, current_setting('server_version') AS version,
            (SELECT datcollate FROM pg_database WHERE datname=current_database()) AS locale,
            current_user='sql_student' AND NOT (SELECT rolsuper FROM pg_roles WHERE rolname=current_user)
            AND NOT has_table_privilege('academy.products','UPDATE')
            AND has_schema_privilege('sandbox','CREATE')
            AND EXISTS(SELECT 1 FROM academy.products) AS valid`)
-  const {version, locale, valid} = check.rows[0]
+  const {pid, version, locale, valid} = check.rows[0]
   if (!valid || !version.startsWith('18.')) throw new Error('Проверь версию PostgreSQL и права роли sql_student. Они должны соответствовать требованиям курса.')
   const catalog = await db.query<{id: number; name: string}>('SELECT oid::int AS id, format_type(oid,NULL) AS name FROM pg_type')
   // PGlite merges parser maps by enumerating their own properties.
@@ -124,8 +124,18 @@ async function start(input = 0, events = false) {
     WHERE pronamespace='pg_catalog'::regnamespace AND prokind IN ('f','a','w')
       AND proname=ANY(string_to_array($1::text,' '))
     ORDER BY proname,pronargs,oid`, [functionNames.join(' ')])
-  self.onmessage = async ({data}: MessageEvent<Request>) => send({answer: await execute(db, data)})
-  send({ready: {version, locale, signatures: functions.rows}})
+  self.onmessage = async ({data}: MessageEvent<Request>) => {
+    const answer = await execute(db, data)
+    if (!data.sandbox) return send({answer})
+    // Sync asks for ReadyForQuery even in a failed transaction. It neither
+    // runs SQL nor commits, rolls back or restarts the student's transaction.
+    const wire = await db.execProtocol(protocol.serialize.sync()).catch(() => undefined)
+    const ready = wire?.messages.find(m => m.name === 'readyForQuery')
+    const status = ready && 'status' in ready ? ready.status : undefined
+    const transaction = status === 'I' || status === 'T' || status === 'E' ? status : undefined
+    send({answer, transaction})
+  }
+  send({ready: {pid, version, locale, signatures: functions.rows}})
 }
 function fatal(error: unknown) {send({fatal:describe(error).message})}
 if (self.name === 'trial') {

@@ -1,3 +1,4 @@
+import {Timeline} from '../../../shared/transactions'
 import type {Answer, Table} from '../../../shared/sql'
 import type {Ready, Request, WorkerMessage} from './protocol'
 
@@ -11,6 +12,7 @@ export class Database {
   private timeout?: number
   private status: DatabaseStatus = {phase: 'loading'}
   private listeners = new Set<() => void>()
+  readonly journal = new Timeline('sandbox')
   sandbox = false
   private generation = 0
   get source() {
@@ -29,6 +31,10 @@ export class Database {
   }
   private release(message: string) {
     window.clearTimeout(this.timeout)
+    if (this.sandbox) {
+      if (this.finish) this.journal.cancel('sandbox')
+      this.journal.disconnect('sandbox', !!this.finish)
+    }
     this.worker?.terminate()
     this.worker = undefined
     this.finish?.({error: {message}, grids: [], elapsed: 0, notices: []})
@@ -54,7 +60,11 @@ export class Database {
         if (this.worker !== worker) return
         window.clearTimeout(this.timeout)
         if ('fatal' in data) return this.fail(data.fatal)
-        if ('ready' in data) return this.publish({phase: 'ready', info: data.ready})
+        if ('ready' in data) {
+          if (this.sandbox) this.journal.connect('sandbox', data.ready.pid)
+          return this.publish({phase: 'ready', info: data.ready})
+        }
+        if (this.sandbox) this.journal.finish('sandbox', {...data.answer, transaction:data.transaction})
         this.finish?.(data.answer)
         this.finish = undefined
         this.publish({phase: 'ready', info: this.status.info, extra: data.answer.tables ?? this.status.extra})
@@ -73,6 +83,7 @@ export class Database {
       this.timeout = window.setTimeout(() => {
         this.start(this.sandbox, `Запрос не завершился за ${seconds} с. Тренажёр остановил его и создал временную базу заново.`)
       }, seconds * 1000)
+      if (this.sandbox) this.journal.send('sandbox',sql)
       worker.postMessage({sql, sandbox: this.sandbox} satisfies Request)
     })
   }

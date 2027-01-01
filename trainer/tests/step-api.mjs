@@ -7,5 +7,5 @@ const hooks = registerHooks({
       !specifier.endsWith('.ts') ? specifier + '.ts' : specifier, context)
   },
 })
-export const {analyzeSQL, planTrace, decodeTrace} = await import('../src/shared/steps/index.ts')
+export const {analyzeSQL, explainSQL, planTrace, decodeTrace} = await import('../src/shared/steps/index.ts')
 hooks.deregister()

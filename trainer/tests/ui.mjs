@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {launch,shot} from './app.mjs'
 import {checkComparison} from './compare.mjs'
 import {checkDiagram, checkSandboxDiagram} from './diagram.mjs'
+import {planFlows} from './explain-ui.mjs'
 import {stepFlows} from './steps-ui.mjs'
 import {knowledgeFlows} from './knowledge.mjs'
 import {trialFlows} from './trials.mjs'
@@ -66,6 +67,7 @@ await launch(async ({page,start}) => {
   assert.ok(archive.includes(Buffer.from('infra/lab.compose.yml')))
   assert.ok(!archive.includes(Buffer.from('infra/verify.compose.yml')))
   assert.ok(archive.includes(Buffer.from('scripts/lab-session.sh')))
+  assert.ok(archive.includes(Buffer.from('scripts/lab-protocol.sql')))
   assert.ok(archive.includes(Buffer.from('scripts/check-lab-data.sql')))
   assert.ok(!archive.includes(Buffer.from('scripts/check-lecture-labs.py')))
   assert.ok(!archive.includes(Buffer.from('scripts/labs/')))
@@ -492,3 +494,4 @@ await checkCatalog()
 await trialFlows()
 await knowledgeFlows()
 await stepFlows()
+await planFlows()

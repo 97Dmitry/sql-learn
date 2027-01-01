@@ -22,7 +22,10 @@ export type Run = Fragment & {
 
 // The browser shares one text budget across grids. Reference results must
 // fit the same limits, including the UTF-16 length of non-ASCII values.
-export function limitRows(input: Cell[][], budget = 1_000_000) {
+export function limitRows(input: Cell[][], budget = 1_000_000, columns?:Grid['columns']) {
+  // A JSON plan is a single document. Keep the aggregate budget intact
+  // while allowing this cell to exceed the ordinary preview size.
+  const plan = columns?.length===1 && columns[0].name==='QUERY PLAN' && columns[0].type==='json'
   const rows: Cell[][] = []
   let clipped = false
   for (const row of input) {
@@ -30,7 +33,7 @@ export function limitRows(input: Cell[][], budget = 1_000_000) {
     rows.push(row.map(v => {
       if (v === null) return v
       const s = String(v)
-      const max = Math.max(0, Math.min(16384, budget))
+      const max = Math.max(0, plan ? budget : Math.min(16384, budget))
       budget -= s.length + 1
       if (s.length <= max) return s
       clipped = true

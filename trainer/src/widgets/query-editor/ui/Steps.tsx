@@ -15,7 +15,7 @@ import './steps.css'
 
 type Props = {
   context:EditorContext; value:string; editor:RefObject<EditorHandle|null>
-  label?:string; button?:RefObject<HTMLButtonElement|null>
+  external?:boolean; label?:string; button?:RefObject<HTMLButtonElement|null>
 }
 type Snapshot = {
   analysis:Analysis; plan:TraceQuery; statement:number; traces:TraceStep[]
@@ -38,7 +38,15 @@ export function StepsButton(props:Props) {
   </>
 }
 
-function Steps({context:{session,tables},value,editor,fragment,close,saved,remember}:Options) {
+export function PlanSteps({context,sql,close}:{context:EditorContext;sql:string;close:()=>void}) {
+  const empty = useRef<EditorHandle>(null)
+  const [saved,save] = useState<Snapshot[]>([])
+  const [fragment] = useState({sql,offset:0,partial:false})
+  return <Steps context={context} external value={sql} editor={empty} close={close} saved={saved} fragment={fragment}
+    remember={s=>save(prev=>[s,...prev].slice(0,3))}/>
+}
+
+function Steps({context:{session,tables},value,editor,fragment,close,saved,remember,external}:Options) {
   const area = useRef<HTMLDivElement>(null)
   const [partial,restrict] = useState(fragment.partial)
   const sql = partial ? fragment.sql : value
@@ -162,7 +170,7 @@ function Steps({context:{session,tables},value,editor,fragment,close,saved,remem
       {error && <section className="step-warning" role="alert">
         <p>Ошибка в позиции {Array.from(sql.slice(0,error.from)).length+1} · {error.message}</p>
         <pre>{sql.slice(0,error.from)}<mark>{sql.slice(error.from,error.to) || ' '}</mark>{sql.slice(error.to)}</pre>
-        <button className="link" onClick={() => locate(error.from)}>К месту ошибки</button>
+        {!external && <button className="link" onClick={() => locate(error.from)}>К месту ошибки</button>}
       </section>}
       {!error && !past && plan && 'reason' in plan && <p className="step-warning">{plan.reason}</p>}
       {!error && !past && !result && !!step && !('reason' in (plan ?? {})) && <p className="sub">Чтобы увидеть строки на каждом шаге, нажми «Показать строки». Тренажёр выполнит один запрос для выбранной команды.</p>}
@@ -190,7 +198,7 @@ function Steps({context:{session,tables},value,editor,fragment,close,saved,remem
           <p>{step.explanation}</p>
           <pre className="step-sql">{step.sql}</pre>
           <div className="inline wrap">
-            {!old && <button className="link" onClick={() => locate(step.from)}><MapPin size={14}/>В редактор</button>}
+            {!external && !old && <button className="link" onClick={() => locate(step.from)}><MapPin size={14}/>В редактор</button>}
             <details><summary>Команда целиком</summary><pre>{current.statements[index].sql}</pre></details>
           </div>
           {scope.parent!==undefined && <div className="inline wrap">Внешняя выборка {scopeLink(scope.parent)}</div>}

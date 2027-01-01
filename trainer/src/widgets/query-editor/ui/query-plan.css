@@ -1,0 +1,16 @@
+.modal.query-plans {width:min(96vw,1280px)}
+.query-plans>.modal-frame {height:min(92dvh,970px);max-height:none}
+.query-plans .btn.stop {align-self:start;margin:12px 18px 0}
+.variant-head .sql-plan,.er-editor .sql-plan {display:grid;place-items:center;color:#c6bcff;width:30px;height:30px;flex:none}
+.er-editor .sql-plan {position:absolute;right:43px;top:5px;z-index:3;background:#242a3c;border-radius:6px}
+@container (width < 940px) {
+  .file-bar .format span {display:none}
+}
+@container (width < 410px) {
+  .code-area .file-bar {gap:2px;padding-inline:4px}
+  .code-area .file-bar .icon,.code-area .file-bar button.format {padding:3px;width:25px;justify-content:center}
+}
+@media (max-width:760px) {
+  .comparison .variant-head {gap:1px;padding-inline:5px;font-size:12px}
+  .comparison .variant-head>.icon,.comparison .variant-head .sql-plan,.comparison .variant-head .sql-steps {width:24px;padding:2px}
+}

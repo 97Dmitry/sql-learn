@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict'
 import {launch,shot} from './app.mjs'
 
+async function planPair(page,root,label) {
+  const d=page.locator('dialog.query-plans')
+  await button(root,label?.replace('Шаги','План') ?? 'План запроса').click()
+  for (const n of [1,2]) {
+    const field=d.getByLabel('План в формате JSON')
+    if (!await field.isVisible()) await button(d,'Вставить JSON').click()
+    const result={'Node Type':'Result','Plan Rows':n}
+    await field.fill(JSON.stringify([{Plan:n===1 ? result : {'Node Type':'Limit',Plans:[result]}}]))
+    await button(d,'Добавить план').click()
+    await field.waitFor({state:'hidden'})
+  }
+  await d.locator('.plan-comparison').waitFor()
+  await close(d)
+}
+
 const matrix = 'WITH RECURSIVE seq(k) AS ( SELECT 1 UNION ALL SELECT k+1 FROM seq WHERE k<3 ), limited AS ( SELECT DISTINCT n FROM (VALUES (1),(2),(2),(NULL)) v(n) ORDER BY n LIMIT 2 ), counts AS ( SELECT s.k, count(*) AS hits FROM seq s JOIN LATERAL (SELECT n FROM limited WHERE n=s.k) t ON true WHERE EXISTS (SELECT 1 FROM limited l WHERE l.n=s.k) GROUP BY s.k HAVING count(*)>0 ), totals AS ( SELECT DISTINCT ON (k) k, sum(hits) OVER (ORDER BY k ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS n FROM counts ORDER BY k ) SELECT k+42 AS marker FROM totals UNION SELECT 2 INTERSECT SELECT 2 EXCEPT SELECT 0 ORDER BY marker OFFSET 1 FETCH FIRST 2 ROWS ONLY'
 const kinds = ['cte','recursive','values','from','join','lateral','subquery','where','group','aggregate','having','window','frame',
   'select','distinct','distinctOn','union','intersect','except','order','offset','limit','fetch']
@@ -53,6 +68,7 @@ export async function editSteps(page,root,label) {
     await renderSteps(page,root,label,false,marker)
   }
   await replace(original)
+  await planPair(page,root,label)
 }
 
 export async function stepFlows() {
