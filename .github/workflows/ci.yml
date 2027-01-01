@@ -98,7 +98,14 @@ jobs:
           npm run test:product
           npm run demo
           npm run test:codex
-          npm run test:examples
+      - name: Start disposable PostgreSQL for step verification
+        run: docker compose -f ../infra/verify.compose.yml up -d --wait
+      - name: Compare intermediate results with native PostgreSQL and PGlite
+        env:
+          COURSE_CONTAINER: sql-learn-verify-postgres
+        run: npm run test:examples
+      - if: always()
+        run: docker compose -f ../infra/verify.compose.yml down
       - name: Test isolated Docker labs and the browser integration
         env:
           SQLLEARN_TEST_DOCKER: '1'

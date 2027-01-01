@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {editSteps} from './steps-ui.mjs'
 import {launch} from './app.mjs'
 
 const course = JSON.parse(readFileSync(new URL('../public/bundle/course.json', import.meta.url), 'utf8'))
@@ -11,10 +12,14 @@ const button = (root, name) => root.getByRole('button', {name, exact:true})
 export async function checkTools(page, selector = '.workbench') {
   const parent = page.locator(selector)
   const before = await parent.locator('.cm-content').innerText()
+  await editSteps(page,parent)
   await button(parent, 'Сравнить запросы').click()
   const modal = page.locator('dialog.comparison')
   for (const i of [1,2]) {
     const input = modal.locator(`[aria-label="Вариант ${i}"]`)
+    await input.focus()
+    await page.keyboard.press('Control+a')
+    await editSteps(page,modal.locator('.code-area').nth(i-1),'Шаги варианта '+i)
     await input.focus()
     await page.keyboard.press('Control+a')
     await page.keyboard.insertText('SELECT current_user AS role, 9007199254740993 AS id')
@@ -29,6 +34,8 @@ export async function checkTools(page, selector = '.workbench') {
   const diagram = page.locator('dialog.er-diagram')
   await diagram.locator('.er-node').first().waitFor()
   assert.deepEqual((await diagram.locator('.er-node').evaluateAll(nodes => nodes.map(n => n.dataset.table))).sort(), tables)
+  await button(diagram,'Редактировать SQL').click()
+  await editSteps(page,diagram.locator('.er-editor'),'Шаги в диаграмме')
   await button(diagram, 'Закрыть').click()
   assert.equal(await parent.locator('.cm-content').innerText(), before)
 }
@@ -141,7 +148,7 @@ export async function checkCatalog() {
             await Promise.resolve()
           }
         }
-        const tools = {'Сравнить запросы': [], 'ER-диаграмма': []}
+        const tools = {'Сравнить запросы': [], 'ER-диаграмма': [], 'Разобрать по шагам': []}
         function inspect(parent, id) {
           const root = get(parent)
           if (!root?.querySelector('.cm-content')) throw Error('Нет редактора ' + id)

@@ -28,6 +28,7 @@ def notices():
     ], cwd=TRAINER, text=True))["Module"]
     yield f"{pgx['Path']} {pgx['Version']} (pgproto3)\n" + (Path(pgx["Dir"]) / "LICENSE").read_text(encoding="utf-8")
     yield (TRAINER / "postgres-license.txt").read_text(encoding="utf-8")
+    yield (TRAINER / "libpg-query-license.txt").read_text(encoding="utf-8")
     packages = json.loads((TRAINER / "package-lock.json").read_text(encoding="utf-8"))["packages"]
     for path, meta in sorted(packages.items()):
         if not path or meta.get("dev"):
@@ -62,6 +63,10 @@ def verify():
 
 def main():
     verify()
+    parser = list((DIST / "assets").glob("libpg-query-*.wasm"))
+    wasm = TRAINER / "node_modules/libpg-query/wasm/libpg-query.wasm"
+    if len(parser) != 1 or parser[0].read_bytes() != wasm.read_bytes():
+        raise ValueError("в сборке нет установленной версии libpg-query.wasm")
     for name in sorted(FILES):
         src = PUBLIC / name
         if not src.is_file() or src.resolve() != src or src.stat().st_nlink != 1:

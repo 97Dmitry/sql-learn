@@ -155,7 +155,7 @@ export function Workspace({item, view, change, visible}: {
               store.study(id,{kind:'comparison',at:Date.now(),answer,detail:'Сравнение двух вариантов запроса'})
             }
           }} key={id} ref={editor} value={code} settings={profile.settings} tables={tables} related={course.tables(item.task)}
-            filename={warm ? 'запрос.sql' : `${id}.sql`} run={run} index={index} session={session}
+            filename={warm ? 'запрос.sql' : `${id}.sql`} run={run} index={index} session={{...session,events:item.task.trials?.parts.some(p => p.events)}}
             signatures={status.info?.signatures} onHelp={lookup}
             onChange={s => store.edit(id, s)} problem={problem} onNotice={notify} onRun={execute} onSave={save}>
             <button className="format" aria-label="Форматировать" title="Форматировать запрос или выделенный фрагмент (Shift + Alt + F)" disabled={!code.trim()}
@@ -189,7 +189,7 @@ export function Workspace({item, view, change, visible}: {
             {view.bottom === 'result' && <ResultTools grid={grid}/>}
           </div>
           {view.bottom === 'result' ? <Results key={id} status={status} run={run} index={index} setIndex={setIndex} stale={stale}
-            locate={offset => editor.current?.locate(offset)}/> :
+            steps={() => editor.current?.steps()} locate={offset => editor.current?.locate(offset)}/> :
             <div className="scroll feedback" key={id + view.bottom + (view.attemptAt ?? '')}>
               {view.bottom === 'check' ? <ReviewPane item={item} run={run} selection={() => editor.current!.selection()} attemptAt={view.attemptAt}
                 resetAttempt={() => change({attemptAt: undefined})} check={() => execute(true)}/> :
@@ -238,7 +238,7 @@ export function Experiment({item, initialCode, close}: {item: Exercise; initialC
     </div>
     <div className="output">
       <Results status={status} run={run} index={index} setIndex={setIndex} stale={!!run && run.code !== code}
-        locate={offset => editor.current?.locate(offset)}/>
+        steps={() => editor.current?.steps()} locate={offset => editor.current?.locate(offset)}/>
     </div>
   </Dialog>
 }

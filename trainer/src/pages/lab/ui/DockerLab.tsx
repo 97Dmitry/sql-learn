@@ -107,7 +107,7 @@ export function DockerLab({item}: {item: Exercise}) {
           </div>}
           {active.error ? <div role="alert" className="sql-error scroll">{active.error}</div> :
             <Results key={slot} status={{phase:active.pending ? 'busy' : 'ready'}} run={active.run} index={active.index}
-              setIndex={lab.setIndex} stale={!!active.run && active.run.code !== active.code} locate={pos => editor.current?.locate(pos)}/>}
+              setIndex={lab.setIndex} steps={() => editor.current?.steps()} stale={!!active.run && active.run.code !== active.code} locate={pos => editor.current?.locate(pos)}/>}
         </div>
       </div>
     </div>

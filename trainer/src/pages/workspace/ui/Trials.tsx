@@ -212,7 +212,7 @@ function TrialDialog({training, item, plan, records, start, source, hash, sql, r
     } finally {if (active.current === action) stop()}
   }
   const session = {
-    source:test.title, ready:!busy, sandbox:false, cancel:async () => stop(),
+    source:test.title, events:part.events, ready:!busy, sandbox:false, cancel:async () => stop(),
     async query(text:string) {
       if (active.current) return
       const next = new AbortController()

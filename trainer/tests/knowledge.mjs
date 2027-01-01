@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {editSteps} from './steps-ui.mjs'
 import {launch,shot} from './app.mjs'
 
 const button = (root,name) => root.getByRole('button',{name,exact:true})
@@ -94,6 +95,7 @@ export async function knowledgeFlows() {
     const input = dialog.locator('.cm-content')
     await input.waitFor()
     assert.equal(await input.locator('.cm-placeholder').count(),1)
+    await editSteps(page,dialog)
     await input.focus()
     await page.keyboard.insertText('SELECT 42')
     await button(dialog,'Выполнить запрос').click()
