@@ -6,6 +6,7 @@ import {message} from '../../../shared/api'
 import {problemFor, type Run} from '../../../shared/sql'
 import {CopyButton, Dialog, IconButton, useFeedback} from '../../../shared/ui'
 import type {EditorContext} from '../model/session'
+import {StepsButton} from './Steps'
 import {QueryDiagram} from './QueryDiagram'
 
 type Variant = {code: string; run?: Run; index: number}
@@ -42,6 +43,7 @@ function VariantEditor({input, variant, side, context, edit, run, pending, copy,
       <strong>{label}</strong>
       <IconButton className="push" icon={AlignLeft} label={`Форматировать вариант ${side + 1}`} onClick={() => input.current?.format()}/>
       <IconButton icon={Network} label={`ER-диаграмма варианта ${side + 1}`} onClick={showDiagram} disabled={!session.ready || pending !== undefined}/>
+      <StepsButton label={`Шаги варианта ${side+1}`} context={context} editor={input} value={variant.code}/>
       <CopyButton text={variant.code} label={`Копировать вариант ${side + 1}`}/>
       <IconButton icon={ArrowLeftRight} label={`Скопировать в вариант ${2 - side}`} onClick={copy} disabled={pending !== undefined}/>
     </div>

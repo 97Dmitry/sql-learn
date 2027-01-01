@@ -50,7 +50,8 @@ await launch(async ({page, start}) => {
     page.on('request', collect)
     await checkTools(page, '.docker-lab')
     page.off('request', collect)
-    assert.deepEqual(queries, Array(3).fill([expected, false, true]))
+    // Two explicit measurements in the main editor, each variant and the diagram.
+    assert.deepEqual(queries, Array(11).fill([expected, false, true]))
   }
   const volume = () => lab.locator('.lab-control section details code').first().textContent()
   const inspect = async name => {

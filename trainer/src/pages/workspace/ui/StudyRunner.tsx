@@ -123,7 +123,7 @@ function Attempt({item,code,change,rate,rated,topic,reason}: {
           settings={profile.settings} related={course.tables(task)} signatures={info?.signatures} index={0} run={run}
           onChange={edit} onRun={execute} onNotice={notify} onSave={() => notify('Нажми «Сохранить версию» в разделе «Повторение».')}
           onCompare={async () => store.study(task.id,{at:Date.now(),kind:'comparison',answer:await fingerprint(code),detail:'Сравнение запросов на занятии'})}
-          session={{source,ready:!busy,sandbox:false,query,cancel:async () => stop()}}/>
+          session={{source,events,ready:!busy,sandbox:false,query,cancel:async () => stop()}}/>
       </div>
       <div className="inline wrap">
         {busy ? <button className="btn stop" onClick={stop}><Square size={15}/>Остановить</button> :

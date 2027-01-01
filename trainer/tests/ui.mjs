@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {launch,shot} from './app.mjs'
 import {checkComparison} from './compare.mjs'
 import {checkDiagram, checkSandboxDiagram} from './diagram.mjs'
+import {stepFlows} from './steps-ui.mjs'
 import {knowledgeFlows} from './knowledge.mjs'
 import {trialFlows} from './trials.mjs'
 import {checkCatalog, checkCommands, checkTools, sandbox} from './query-tools.mjs'
@@ -490,3 +491,4 @@ await launch(async ({page}) => {
 await checkCatalog()
 await trialFlows()
 await knowledgeFlows()
+await stepFlows()

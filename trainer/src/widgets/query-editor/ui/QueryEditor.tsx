@@ -5,10 +5,11 @@ import {QueryDiagram} from './QueryDiagram'
 import {Editor, type EditorHandle as Handle} from '../../../features/editor'
 import type {Run} from '../../../shared/sql'
 import type {EditorContext} from '../model/session'
+import {StepsButton} from './Steps'
 import {Comparison} from './Comparison'
 import './query-editor.css'
 
-export type EditorHandle = Handle & {diagram: () => void}
+export type EditorHandle = Handle & {diagram: () => void; steps: () => void}
 type Props = Omit<ComponentProps<typeof Editor>, 'ref'> & EditorContext & {
   ref: Ref<EditorHandle>
   onCompare?: () => void
@@ -22,10 +23,11 @@ type Props = Omit<ComponentProps<typeof Editor>, 'ref'> & EditorContext & {
 // controls. The parent owns the draft and the last submitted result.
 export function QueryEditor({ref, onCompare, filename, run, index, session, children, ...editor}: Props) {
   const input = useRef<Handle>(null)
+  const steps = useRef<HTMLButtonElement>(null)
   const [tool, open] = useState<'compare'|'diagram'>()
   const {value, onChange, settings, tables, related, signatures, onNotice} = editor
   const context = {settings, tables, related, signatures, onNotice, session}
-  useImperativeHandle(ref, () => ({...input.current!, diagram: () => open('diagram')}), [])
+  useImperativeHandle(ref, () => ({...input.current!, steps:() => steps.current?.click(), diagram: () => open('diagram')}), [])
   return <>
     <div className="file-bar">
       <FileCode2 size={17}/><span className="filename" title={filename}>{filename}</span>
@@ -35,6 +37,7 @@ export function QueryEditor({ref, onCompare, filename, run, index, session, chil
       <button className="format" aria-label="ER-диаграмма" title="ER-диаграмма" onClick={() => open('diagram')} disabled={!session.ready}>
         <Network size={17}/><span>ER-диаграмма</span>
       </button>
+      <StepsButton context={context} editor={input} value={value} button={steps}/>
       {children}
     </div>
     <Editor {...editor} ref={input}/>

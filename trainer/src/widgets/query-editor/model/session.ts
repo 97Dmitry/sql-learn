@@ -5,6 +5,7 @@ import type {Answer} from '../../../shared/sql'
 import {useFeedback} from '../../../shared/ui'
 
 export type Session = {
+  events?: boolean
   source: string
   ready: boolean
   sandbox: boolean

@@ -92,7 +92,8 @@ export function ResultTools({grid}: {grid?: Grid}) {
   </div>
 }
 
-export function Results({status, run, index, setIndex, stale, locate}: {
+export function Results({status, run, index, setIndex, stale, locate, steps}: {
+  steps?: () => void
   status: DatabaseStatus; run?: Run; index: number; setIndex: (i: number) => void; stale: boolean; locate: (n: number) => void
 }) {
   const {panel} = useNavigation()
@@ -127,6 +128,7 @@ export function Results({status, run, index, setIndex, stale, locate}: {
     <footer className="result-foot" role={error ? undefined : 'status'}>
       <span className={cx('dot', error ? 'bad' : 'ok')}/>
       {error ? 'Ошибка' : grid ? `${grid.clipped ? `${grid.rows.length} из ` : ''}${rowText(grid.count)}` : 'Выполнено'}
+      {steps && <button className="link open-result-steps" onClick={steps} title="Разобрать текущий текст в редакторе">К шагам</button>}
       <span className="push"><Clock3 size={13}/>{elapsed.toLocaleString('ru-RU')} мс</span>
     </footer>
   </>

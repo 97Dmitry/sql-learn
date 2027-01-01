@@ -1,0 +1,22 @@
+.step-data,.step-records,.row-origin {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.step-data {border-top:1px solid var(--border);padding-top:14px}
+.step-data select {width:min(270px,48vw)}
+.step-data .difference {border:1px solid var(--line);border-radius:8px;max-height:390px}
+.row-origin {color:var(--body);background:var(--tint);padding:12px;border-radius:10px;overflow:auto;max-height:225px}
+.step-records {font-size:13px;font-variant-numeric:tabular-nums;margin:4px 0}
+.step-records h3 {font-size:14px}
+.step-table {max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.step-table table {min-width:100%;border-spacing:0;border-collapse:separate;text-align:left}
+.step-table thead th {position:sticky;z-index:1;top:0;background:var(--tint)}
+.step-table th,.step-table td {border-bottom:1px solid var(--line);padding:8px 12px;max-width:380px;vertical-align:top}
+.step-table td {white-space:pre-wrap;font:13px/1.45 var(--mono);min-width:76px}
+.step-table th {font-weight:550;white-space:nowrap}
+.step-table th button {color:var(--accent);font-weight:650}
+.step-table th small {display:block;white-space:normal;min-width:128px;max-width:180px;color:var(--amber)}
+.step-table th span {font:12px var(--mono);margin-left:10px;color:var(--amber)}
+.step-table th span[data-truth=TRUE] {color:var(--green)}
+.step-table i {color:var(--muted)}
+.step-table tbody tr {cursor:pointer}
+.step-table tbody tr:hover {background:var(--tint)}
+.step-table tr[aria-selected=true] {background:var(--soft)}
+.open-result-steps {font-size:12px;white-space:nowrap}

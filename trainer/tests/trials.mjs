@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {editSteps} from './steps-ui.mjs'
 import {launch,shot} from './app.mjs'
 
 const button = (root,name) => root.getByRole('button',{name,exact:true})
@@ -34,8 +35,10 @@ export async function personalTrials(page,execute=false,mixed=false) {
   }
   await button(d,'Контрольный запрос').waitFor()
   if (execute) {
+    await editSteps(page,d)
     await edit(page,d,'SELECT 42 AS value, 0 AS other')
     await button(d,'Контрольный запрос').click()
+    await editSteps(page,d)
     await edit(page,d,'SELECT 6 * 7 AS value, 0 AS other')
     await button(d,'Выполнить оба запроса').click()
     await d.locator('.trial-verdict [data-state=match]').waitFor({timeout:65000})

@@ -1,0 +1,102 @@
+{
+  "course/module-08/lesson-04-returning/lecture/02-pipeline.md:1:2": [
+    "b99df299250799bd28efdc8449cf78783edf457e9a92d86445d2d1542353b006",
+    "Вложенная команда изменяет данные. Доступен разбор без запуска."
+  ],
+  "course/module-08/lesson-07-data-generator/lecture/02-seed.md:1:1": [
+    "5b794d13413b93b9930437827da2e180ec3fa9a571082f7d1998f3e1c3303ffb",
+    "Вызов setseed может менять состояние сеанса или возвращать разные значения. Доступен разбор без запуска."
+  ],
+  "course/module-08/lesson-07-data-generator/lecture/02-seed.md:1:2": [
+    "a309fc809099299d2e262851e9cd7d9208603a98bc55105d558c64d8a691c71f",
+    "Вызов random может менять состояние сеанса или возвращать разные значения. Доступен разбор без запуска."
+  ],
+  "course/module-09/lesson-08-custom-types/lecture/02-records.md:2:3": [
+    "9a7b21833e810429a8f080e9b076915512c4e2d5d7b962934ec4bba3d8130795",
+    "Для типа «sandbox.measure» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-09/lesson-08-custom-types/lecture/03-enumeration.md:1:3": [
+    "4998eaf033c82b7362569bf047b7e0984e0041ee7cad9569bf1f9ac24ce02ed6",
+    "Для типа «sandbox.stage» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-09/lesson-08-custom-types/lecture/03-enumeration.md:1:5": [
+    "cc7497ddea50bc3417d02b79950560e847b49cd0be1f34edf76a5ce64fc57feb",
+    "Для типа «sandbox.stage» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-10/lesson-05-deadlocks/lecture/01-cycle.md:3:2": [
+    "a3e06175b2eb789ac3b07f06536d3a362a92a5941c5b615592a7bc805ece1c23",
+    "Запрос блокирует строки. Убери условие блокировки, чтобы посмотреть промежуточные результаты."
+  ],
+  "course/module-10/lesson-05-deadlocks/lecture/01-cycle.md:3:4": [
+    "2b8540304a65b9f258e96faf5ca4e5fd726cae1d2c616be9fef858e44db18def",
+    "Запрос блокирует строки. Убери условие блокировки, чтобы посмотреть промежуточные результаты."
+  ],
+  "course/module-10/lesson-05-deadlocks/lecture/01-cycle.md:3:5": [
+    "2b8540304a65b9f258e96faf5ca4e5fd726cae1d2c616be9fef858e44db18def",
+    "Запрос блокирует строки. Убери условие блокировки, чтобы посмотреть промежуточные результаты."
+  ],
+  "course/module-10/lesson-05-deadlocks/lecture/01-cycle.md:3:6": [
+    "a3e06175b2eb789ac3b07f06536d3a362a92a5941c5b615592a7bc805ece1c23",
+    "Запрос блокирует строки. Убери условие блокировки, чтобы посмотреть промежуточные результаты."
+  ],
+  "course/module-10/lesson-06-observation/lecture/01-activity.md:1:1": [
+    "d73406b4c90d1efc2ac49ae0926f89122a85c61327f1b9b433a4475b89a65e8e",
+    "Вызов clock_timestamp может менять состояние сеанса или возвращать разные значения. Доступен разбор без запуска."
+  ],
+  "course/module-10/lesson-07-coordination/lecture/01-advisory.md:1:2": [
+    "5f3f0aa1729d4562f01da2c4b897284235b99d42a009e4eddc9f3b8219d7d319",
+    "Для функции «pg_try_advisory_xact_lock» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-10/lesson-07-coordination/lecture/01-advisory.md:1:4": [
+    "7ea3e2b4cbff2be23550f364e286f25cad3f986acb585158b7eb83df32f0ca0b",
+    "Для функции «pg_try_advisory_xact_lock» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-13/lesson-01-sql-functions/lecture/01-signature.md:1:3": [
+    "bcb6b9563f75b26b3f7b3e18c3fc32b9068af7f14c2f905f7763ed0bb2b2c935",
+    "Для функции «sandbox.line_net» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-13/lesson-01-sql-functions/lecture/02-sets.md:1:3": [
+    "f5b907d8054273639977014e55129a694d06a75c6935786838939e0ccefb8de8",
+    "Для функции «sandbox.lines_for» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-13/lesson-01-sql-functions/lecture/02-sets.md:1:4": [
+    "23a1e49ef2af201f70895649c2349b5c2779b6e2b1efcb089d73832dfb1fcaa2",
+    "Для функции «sandbox.lines_for» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-13/lesson-02-attributes/lecture/01-volatility.md:2:4": [
+    "74c8921872f723e53474fdb108588cd822a09401611082040c8082ba66042d63",
+    "Для функции «sandbox.tax_part» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-13/lesson-03-plpgsql/lecture/01-blocks.md:1:3": [
+    "809a412cea4c454d85363291f618d3bc9ad72cec1856e4a17e9c7eb5aea5873b",
+    "Для функции «sandbox.item_qty» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-13/lesson-03-plpgsql/lecture/02-control.md:1:3": [
+    "c3ae75c94b38e93d10b7ef93907e0f0e02146f7eeb1d2baba859a4142c729999",
+    "Для функции «sandbox.preview» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-13/lesson-07-safe-functions/lecture/01-names.md:2:3": [
+    "0f3a61ddd5b5340a415a4fd8394450fb4dbc2acc998be6aec31a5de4431e6ce7",
+    "Для функции «sandbox.first_product13» нельзя исключить побочные эффекты. Доступен разбор без запуска."
+  ],
+  "course/module-14/lesson-07-observability/lecture/01-now.md:1:1": [
+    "8d7751480755bfdfc61eaade5140b02bde80674e55aab0cc33a44fc53ceac745",
+    "Вызов clock_timestamp может менять состояние сеанса или возвращать разные значения. Доступен разбор без запуска."
+  ],
+  "course/module-15/lesson-04-high-availability/lecture/01-authority.md:1:1": [
+    "57de370393e821e984c73ea84ca3600e6ebb33b48bb0d3cd022a470734ea4bac",
+    "Вызов pg_is_in_recovery может менять состояние сеанса или возвращать разные значения. Доступен разбор без запуска."
+  ],
+  "course/module-15/lesson-05-partitioning/lecture/02-pruning.md:1:2": [
+    "e290a936c4cf470e2a5c4f4bbc3b10f8c60699773d516c2be9c3673563eed15e",
+    "Вызов pg_partition_tree может менять состояние сеанса или возвращать разные значения. Доступен разбор без запуска."
+  ],
+  "course/module-15/lesson-07-upgrades/lecture/03-validate.md:1:2": [
+    "a767a9e0c984cf3cbd69864fd5e9fda0c794859c23a39b8c2ba642e8a6736ece",
+    "Вызов pg_database_collation_actual_version может менять состояние сеанса или возвращать разные значения. Доступен разбор без запуска."
+  ],
+  "course/labs/README.md:3:1": [
+    "33e5e699d0db90d73e4322a6daf173ba96612016fce5cb224c7808f7c4f1d501",
+    "Вызов pg_blocking_pids может менять состояние сеанса или возвращать разные значения. Доступен разбор без запуска."
+  ]
+}
