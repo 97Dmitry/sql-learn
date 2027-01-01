@@ -19,7 +19,7 @@ function LessonRow({lesson, wins}: {lesson: Lesson; wins: Map<string,string>}) {
   const course = useCourse()
   const store = useStore()
   const db = useDatabase()
-  const {read, select, navigate} = useNavigation()
+  const {read, select, navigate, study} = useNavigation()
   const {confirm, notify} = useFeedback()
   const {busy} = useReviews()
   const profile = store.value
@@ -53,6 +53,10 @@ function LessonRow({lesson, wins}: {lesson: Lesson; wins: Map<string,string>}) {
           JSON.stringify({...unit.content, tasks: unit.content.tasks.map(t => ({...t, targets: []}))}), 'application/json')}/>
         <IconButton label="Удалить урок" icon={Trash2} size={16} onClick={remove} disabled={!!busy}/>
       </div>}
+    </div>
+    <div className="inline wrap study-links">
+      <button className="link" onClick={() => study({view:'map',lesson:lesson.id})}>Навыки урока</button>
+      <button className="link" onClick={() => study({view:'prepare',lesson:lesson.id})}>Подготовиться к уроку</button>
     </div>
     {unit && <div className="inline wrap lesson-origin sub">
       {parent ? <button className="link" onClick={() => select(parent.tasks[0].id, 'check', unit.attemptAt)}>
@@ -89,7 +93,7 @@ function LessonRow({lesson, wins}: {lesson: Lesson; wins: Map<string,string>}) {
 
 export function Curriculum({moduleID}: {moduleID: string}) {
   const course = useCourse()
-  const {select, panel, author} = useNavigation()
+  const {select, panel, author, study} = useNavigation()
   const {profile} = useProgress()
   const wins = credits(profile)
   const basic = course.data.modules.filter(m => m.id !== 'P')
@@ -122,6 +126,7 @@ export function Curriculum({moduleID}: {moduleID: string}) {
         <button className="btn soft push" onClick={() => author()}><BookPlus size={17}/>Создать урок</button>
       </div>
       <h2>{module.title}</h2>
+      <button className="link" onClick={() => study({view:'prepare',module:module.id})}>Подготовиться к модулю</button>
       <div className="inline wrap module-summary">
         <span><BookOpen size={16}/>{module.lessons.length} {words(module.lessons.length, ['урок', 'урока', 'уроков'])}</span>
         <span><ListChecks size={17}/>{tasks.filter(t => profile.tasks[t.id]?.done).length} из {taskText(tasks.length)}</span>

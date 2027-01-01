@@ -20,7 +20,7 @@ export function ExercisePanel({item, tab, setTab, target, tables, insert, openDi
 }) {
   const course = useCourse()
   const store = useStore()
-  const {select, read, schema, panel} = useNavigation()
+  const {select, read, schema, panel, study} = useNavigation()
   const {profile} = useProgress()
   const {task, lesson, practice, module} = item
   const work = store.get(task.id)
@@ -51,6 +51,9 @@ export function ExercisePanel({item, tab, setTab, target, tables, insert, openDi
         {!!task.targets?.length && <p className="sub">Повтори материал заданий {task.targets.join(', ')}</p>}
         {practice.blockIntros?.[task.block] && <Prose text={practice.blockIntros[task.block]} path={practice.path}/>}
         <Prose text={task.text} path={practice.path} className="statement"/>
+        <button className="link task-skills" onClick={() => study({view:'map',task:task.id})}>
+          <ListChecks size={16}/>Навыки задания<ChevronRight size={15}/>
+        </button>
         {!warm && <div className="requirements">
           {context && <details><summary><ListChecks size={16}/>Контекст практики<ChevronDown size={15}/></summary>
             <Prose text={context} path={practice.path}/></details>}

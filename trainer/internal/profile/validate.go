@@ -11,6 +11,7 @@ import (
 
 const (
 	historyLimit   = 20
+	studyLimit     = 100
 	recentAttempts = 5
 )
 
@@ -55,15 +56,52 @@ func (o Options) valid() bool {
 
 var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
-func (w Work) valid(id string) bool {
-	if len(w.Evidence) > 96 {
+// Evidence retains the latest trial per input. The history may also contain
+// earlier checks of the same input, including checks of a previous draft.
+func validTrial(part, input int, result, version, query string) bool {
+	switch result {
+	case "match", "mismatch", "error", "observed", "manual":
+		return part >= 0 && part < 32 && input >= 0 && input <= 2 &&
+			digest.MatchString(version) && digest.MatchString(query)
+	}
+	return false
+}
+
+func (e StudyEvent) valid() bool {
+	if !course.ValidTime(e.At) || e.At == 0 || !digest.MatchString(e.Answer) || len(e.Detail) > 2048 ||
+		len(e.Code) > 4096 || (e.Kind == "trial" || e.Kind == "comparison") && e.Code != "" {
 		return false
+	}
+	switch e.Kind {
+	case "independent", "difficult", "assisted":
+		if e.StudySchedule == nil || e.StudyTrial != nil || !course.ValidTime(e.Due) {
+			return false
+		}
+		allowed := e.Interval == 1 || e.Kind == "independent" && (e.Interval == 3 || e.Interval == 7)
+		return allowed && e.Due == e.At+int64(e.Interval)*86_400_000
+	case "trial":
+		return e.StudySchedule == nil && e.StudyTrial != nil && e.Part != nil && e.Input != nil &&
+			validTrial(*e.Part, *e.Input, e.Result, e.Version, e.Query)
+	case "prediction", "observation", "comparison", "revision":
+		return e.StudySchedule == nil && e.StudyTrial == nil
+	}
+	return false
+}
+
+func (w Work) valid(id string) bool {
+	if len(w.Study) > studyLimit || len(w.Evidence) > 96 {
+		return false
+	}
+	for i, event := range w.Study {
+		if !event.valid() || i > 0 && w.Study[i-1].At <= event.At {
+			return false
+		}
 	}
 	seen := map[[2]int]bool{}
 	for _, e := range w.Evidence {
 		key := [2]int{e.Part, e.Input}
-		if seen[key] || e.Part < 0 || e.Part >= 32 || e.Input < 0 || e.Input > 2 || !course.ValidTime(e.At) || e.At == 0 ||
-			!digest.MatchString(e.Answer) || !digest.MatchString(e.Query) || !digest.MatchString(e.Version) ||
+		if seen[key] || !validTrial(e.Part, e.Input, e.Status, e.Version, e.Query) ||
+			!course.ValidTime(e.At) || e.At == 0 || !digest.MatchString(e.Answer) ||
 			strings.TrimSpace(e.Skill) == "" || len(e.Skill) > 512 || len(e.Detail) > 2048 {
 			return false
 		}
@@ -77,11 +115,6 @@ func (w Work) valid(id string) bool {
 				}
 			}
 		} else if e.Status == "manual" {
-			return false
-		}
-		switch e.Status {
-		case "match", "mismatch", "error", "observed", "manual":
-		default:
 			return false
 		}
 		seen[key] = true

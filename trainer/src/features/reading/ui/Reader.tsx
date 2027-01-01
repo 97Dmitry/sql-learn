@@ -87,7 +87,7 @@ export function ChapterList({lesson, active, onSelect}: {
 export function Reader({doc, back, close}: {doc: Doc; back?: () => void; close: () => void}) {
   const course = useCourse()
   const store = useStore()
-  const {read, select} = useNavigation()
+  const {read, select, study} = useNavigation()
   const {profile} = useProgress()
   const {path, anchor} = doc
   const lesson = course.lessonByPath.get(path)
@@ -154,6 +154,7 @@ export function Reader({doc, back, close}: {doc: Doc; back?: () => void; close: 
             if (control) positions.current.set(doc, {top: e.currentTarget.scrollTop,
               control: Array.from(e.currentTarget.querySelectorAll('a,button')).indexOf(control)})
           }}>
+          {lesson && <button className="link" onClick={() => study({view:'map',lesson:lesson.id,chapter:path})}>Навыки урока</button>}
           {document && <Prose text={document} path={path}/>}
           {lesson && !document && <>
             <h1>{lesson.title}</h1>
@@ -170,6 +171,7 @@ export function Reader({doc, back, close}: {doc: Doc; back?: () => void; close: 
                 <Prose text={practice.blockIntros[t.block]} path={path}/>}
               <div className="kicker">Задание {t.number}</div>
               <Prose text={t.text} path={path}/>
+              <button className="link" onClick={() => study({view:'map',task:t.id})}>Навыки задания</button>{' '}
               <button className="link" onClick={() => select(t.id)}>Открыть задание<ArrowRight size={15}/></button>
             </section>)}
           </>}

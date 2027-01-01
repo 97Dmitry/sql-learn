@@ -19,6 +19,7 @@ export type TrialPart = {
   label: string
   criteria: string
   inputs: TrialInput[]
+  optional?: boolean
   clock?: boolean
   events?: boolean
   adapt?: boolean

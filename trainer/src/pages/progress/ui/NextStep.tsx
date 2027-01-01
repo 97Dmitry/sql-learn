@@ -1,15 +1,16 @@
 import {ArrowRight} from 'lucide-react'
 import {firstTask, useCourse} from '../../../entities/course'
 import {passed, type Profile} from '../../../entities/profile'
+import type {Suggestion} from '../../../features/knowledge'
 import {useNavigation} from '../../../shared/navigation'
 
 type Action = [string, () => void]
 
 // Derived from saved work only. Never send an answer or unlock an assessment
 // merely because the learner opened the progress page.
-export function NextStep({profile, wins}: {profile: Profile; wins: Map<string, string>}) {
+export function NextStep({profile, wins, next: suggestion}: {profile: Profile; wins: Map<string, string>; next?:Suggestion}) {
   const course = useCourse()
-  const {read, select, navigate, author} = useNavigation()
+  const {read, select, navigate, author, study, train} = useNavigation()
   const current = course.byID.get(profile.current)!
   const {practice, lesson, task} = current
   const active = practice.id
@@ -18,6 +19,16 @@ export function NextStep({profile, wins}: {profile: Profile; wins: Map<string, s
   const self: Action = ['Самопроверка', () => read(check)]
   const card = (heading: string, body: string, ...actions: Action[]) => <section className="panel next-step">
     <span className="kicker">Следующий шаг</span>
+    {suggestion && <div className="next-review">
+      <h2>{suggestion.state.skill.title}</h2>
+      <p>{suggestion.reason}</p>
+      <div className="inline wrap">
+        <button className="btn soft" onClick={() => train({title:'Повторение',items:[{
+          topics:[suggestion.state.skill.title],task:suggestion.task,reason:suggestion.reason,
+        }]})}>Начать упражнение<ArrowRight size={15}/></button>
+        <button className="link" onClick={() => study({view:'map',skill:suggestion.state.skill.id})}>О навыке</button>
+      </div>
+    </div>}
     <h2>{heading}</h2><p>{body}</p>
     <div className="inline wrap">{actions.map(([label, action], index) =>
       <button className={index ? 'link' : 'btn soft'} key={label} onClick={action}>{label}{!index && <ArrowRight size={15}/>}</button>

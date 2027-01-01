@@ -95,6 +95,10 @@ await launch(async ({page, start, url}) => {
   await text('.lesson-card','Пересдача 02.01.01')
   await click('Решать')
   await text('.filename','P01.01.01')
+  await click('Навыки задания')
+  await text('.skill-detail','Пересдача по заданию 02.01.01.')
+  assert.ok(await find('.study-list button').count() >= 2)
+  await click('Вернуться к черновику')
   await personalTrials(page,true)
   await checkTools(page)
   await sandbox(page)
@@ -117,7 +121,7 @@ await launch(async ({page, start, url}) => {
 
   await click('Курс')
   await click('Создать урок')
-  await find('textarea').fill('Различение границ и сортировка чисел')
+  await find('dialog textarea').fill('Различение границ и сортировка чисел')
   await click('Создать с Codex')
   await confirm()
   await text('.lesson-preview','Тренировка: границы цены')
@@ -143,6 +147,9 @@ await launch(async ({page, start, url}) => {
   await close()
   await page.getByRole('button',{name:'Решать',exact:true}).last().click()
   await text('.filename','P03.01.01')
+  await click('Навыки задания')
+  await text('.skill-detail','P03.01.01')
+  await click('Вернуться к черновику')
   await personalTrials(page)
   await checkTools(page)
   await answer(90352)
@@ -165,7 +172,7 @@ await launch(async ({page, start, url}) => {
   await click('Создать урок')
   content.title = 'Новый урок под освободившимся номером'
   // Lesson files from earlier builds have no per-task criteria.
-  for (const t of content.tasks) delete t.trials
+  for (const t of content.tasks) { delete t.trials; delete t.skills }
   await file.setInputFiles({name:'replacement.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(content))})
   await text('.lesson-preview',content.title)
   await click('Добавить в курс')
@@ -173,6 +180,9 @@ await launch(async ({page, start, url}) => {
   await close()
   await page.getByRole('button',{name:'Решать',exact:true}).last().click()
   await text('.filename','P03.01.01')
+  await click('Навыки задания')
+  await text('.skill-detail','P03.01.01')
+  await click('Вернуться к черновику')
   await personalTrials(page)
   await checkTools(page)
   assert.equal(await find('.cm-placeholder').count(),1)

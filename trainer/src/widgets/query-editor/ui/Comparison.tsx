@@ -60,8 +60,8 @@ function VariantEditor({input, variant, side, context, edit, run, pending, copy,
   </>
 }
 
-export function Comparison({context, filename, value, apply, run, index, close}: {
-  context: EditorContext; filename: string; value: string; apply: (text: string) => void
+export function Comparison({context, onCompare, filename, value, apply, run, index, close}: {
+  onCompare?: () => void; context: EditorContext; filename: string; value: string; apply: (text: string) => void
   run?: Run; index: number; close: () => void
 }) {
   const {session} = context
@@ -144,7 +144,10 @@ export function Comparison({context, filename, value, apply, run, index, close}:
       </div>
       <div className="tabs compare-tabs">
         <button aria-pressed={!diff} onClick={() => compare(false)}>Результаты</button>
-        <button aria-pressed={diff} onClick={() => compare(true)} disabled={pending !== undefined}>Различия</button>
+        <button aria-pressed={diff} onClick={() => {
+          if (!diff && !issues.length && left && right) onCompare?.()
+          compare(true)
+        }} disabled={pending !== undefined}>Различия</button>
       </div>
       {diff && !!issues.length && <div className="compare-issues" role="status">{issues.map(s => <p key={s}>{s}</p>)}
         <button className="link" onClick={() => compare(false)}>К результатам</button>

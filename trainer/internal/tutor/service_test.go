@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
@@ -159,6 +160,9 @@ func TestLessonProposalsRequireSeparateSave(t *testing.T) {
 		parts[1].Kind != "reason" || parts[2].Kind != "lab" {
 		t.Fatal("generated lesson lost the required parts of an answer")
 	}
+	if !slices.Equal(generated.Content.Tasks[1].Skills, []int{1, 2}) {
+		t.Fatal("generated lesson lost the links to its learning goals")
+	}
 	model.text = `{"id":"P05","content":` + string(raw) + `}`
 	if _, err := service.GenerateLesson(t.Context(), q); err != tutor.ErrLessonResult {
 		t.Fatalf("accepted model-supplied identity: %v", err)
@@ -172,12 +176,22 @@ func TestLessonProposalsRequireSeparateSave(t *testing.T) {
 	}
 }
 
-func TestOnlyLegacyLessonsCanOmitTrials(t *testing.T) {
+func TestOnlyLegacyLessonsCanOmitSkillsOrTrials(t *testing.T) {
 	service, store, model := setup(t)
-	content := testkit.Lesson(nil)
+	all := len(testkit.Lesson(nil).Tasks)
 	q := tutor.LessonRequest{Kind: "lesson", Topic: "Порядок товаров"}
-	for _, count := range []int{1, len(content.Tasks)} {
-		for i := range count {
+	for _, tc := range []struct {
+		skills, trials int
+		legacy         bool
+	}{
+		{1, 0, false}, {0, 1, false}, {0, all, false},
+		{all, 0, true}, {all, 1, false}, {all, all, true},
+	} {
+		content := testkit.Lesson(nil)
+		for i := range tc.skills {
+			content.Tasks[i].Skills = nil
+		}
+		for i := range tc.trials {
 			content.Tasks[i].Trials = nil
 		}
 		raw, err := json.Marshal(content)
@@ -186,11 +200,11 @@ func TestOnlyLegacyLessonsCanOmitTrials(t *testing.T) {
 		}
 		model.text = string(raw)
 		if _, err := service.GenerateLesson(t.Context(), q); err != tutor.ErrLessonResult {
-			t.Fatalf("expected generation to fail with %d missing plans, got %v", count, err)
+			t.Fatalf("expected generation to fail for %+v, got %v", tc, err)
 		}
 		_, err = service.Preview(content)
-		if (err == nil) != (count == len(content.Tasks)) {
-			t.Fatalf("unexpected preview result with %d missing plans: %v", count, err)
+		if (err == nil) != tc.legacy {
+			t.Fatalf("unexpected preview result for %+v: %v", tc, err)
 		}
 	}
 	if store.Read().Revision != 0 {

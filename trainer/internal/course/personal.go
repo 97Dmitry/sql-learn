@@ -33,12 +33,24 @@ type Trial struct {
 	Keys     []int    `json:"keys"`
 }
 
+// SkillNumbers links a task to one or more positions in this lesson's focus.
+// Only absence of the field identifies a lesson saved before these links existed.
+type SkillNumbers []int
+
+func (s *SkillNumbers) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		return errors.New("в поле skills укажи список номеров навыков")
+	}
+	return json.Unmarshal(data, (*[]int)(s))
+}
+
 type Exercise struct {
-	Block   string   `json:"block"`
-	Text    string   `json:"text"`
-	Tables  []string `json:"tables"`
-	Targets []int    `json:"targets"`
-	Trials  []Trial  `json:"trials,omitempty"`
+	Block   string       `json:"block"`
+	Text    string       `json:"text"`
+	Tables  []string     `json:"tables"`
+	Targets []int        `json:"targets"`
+	Skills  SkillNumbers `json:"skills,omitempty"`
+	Trials  []Trial      `json:"trials,omitempty"`
 }
 
 type Content struct {
@@ -209,6 +221,27 @@ func (t Exercise) validateTrials() error {
 	return nil
 }
 
+func (l Content) validateSkills() error {
+	uses := make([]int, len(l.Focus))
+	for i, t := range l.Tasks {
+		if len(t.Skills) == 0 || len(t.Skills) > len(uses) {
+			return fmt.Errorf("в поле skills задания %d укажи хотя бы один номер навыка из списка focus и исключи повторы", i+1)
+		}
+		for j, n := range t.Skills {
+			if n < 1 || n > len(uses) || slices.Contains(t.Skills[:j], n) {
+				return fmt.Errorf("в поле skills задания %d перечисли номера навыков от 1 до %d без повторов", i+1, len(uses))
+			}
+			uses[n-1]++
+		}
+	}
+	for i, count := range uses {
+		if count < 2 {
+			return fmt.Errorf("для навыка %d из списка focus подготовь хотя бы два разных задания", i+1)
+		}
+	}
+	return nil
+}
+
 func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 	tasks := u.Content.Tasks
 	if len(tasks) < 12 || len(tasks) > 20 {
@@ -226,8 +259,14 @@ func (u Unit) validateTasks(parent Practice, tables map[string]bool) error {
 	}
 	counts := map[string]int{}
 	last := ""
-	// Older profiles and standalone lessons omit trials throughout the lesson.
-	hasTrials := slices.ContainsFunc(tasks, func(t Exercise) bool { return t.Trials != nil })
+	// Version 1.6 introduced trials. Earlier lessons omit both fields.
+	hasSkills := slices.ContainsFunc(tasks, func(t Exercise) bool { return t.Skills != nil })
+	if hasSkills {
+		if err := u.Content.validateSkills(); err != nil {
+			return err
+		}
+	}
+	hasTrials := hasSkills || slices.ContainsFunc(tasks, func(t Exercise) bool { return t.Trials != nil })
 	for i, t := range tasks {
 		text := normalized(t.Text)
 		if len(t.Block) != 1 || !strings.Contains("ABCDE", t.Block) || t.Block < last ||

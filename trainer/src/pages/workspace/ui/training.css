@@ -1,0 +1,20 @@
+.modal.training {width:min(96vw,1280px)}
+.training>.modal-frame {height:min(94dvh,950px);max-height:none}
+.training-head {padding:10px 24px;border-bottom:1px solid var(--border)}
+.training-head .inline {gap:14px}
+.training-head>.inline {margin-bottom:8px}
+.training-work {flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);align-content:start;gap:24px;padding:20px 24px;font-size:14px;color:var(--body);line-height:1.55;overflow-wrap:anywhere}
+.training-work>*,.training-work .code-area {min-width:0}
+.training-work article>*,.training-work .training-answer>* {margin-bottom:12px}
+.training-work .code-area {height:clamp(210px,35dvh,410px)}
+.training-result {display:flex;flex-direction:column;height:250px;overflow:hidden;border:1px solid var(--border);border-radius:8px}
+.training-work summary {color:var(--accent);cursor:pointer}
+.training-end {padding:12px 24px}
+@media (max-width:820px) {
+  .training-work {display:flex;flex-direction:column;padding:12px 14px;gap:12px}
+  .training-head {padding:8px 14px}
+  .training-head .inline {gap:8px}
+  .training-work article,.training-answer {display:contents}
+  .training-work .training-answer>* {margin:0;flex-shrink:0}
+  .training-work .study-rating,.training-work .success-text {order:2}
+}

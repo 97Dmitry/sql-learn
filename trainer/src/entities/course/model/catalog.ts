@@ -4,8 +4,14 @@ import type {ResultRule} from './offline'
 import type {TrialPlan} from './trials'
 import {warmup} from './warmup'
 
+export type Skill = {
+  id: string; title: string; lesson: string; description: string; chapter: string
+  requires: string[]; tasks: string[]; practice: string; control: string
+  prerequisites?: string
+}
 export type Task = {
   id: string; number: number; block: string; text: string; tables?: string[]; targets?: number[]
+  corrects?: string[]
   trials?: TrialPlan
   check?: ResultRule
   parts?: (ResultRule & {label: string})[]
@@ -14,6 +20,7 @@ export type Practice = {id: string; path: string; intro: string; blockIntros?: R
 export type Lesson = {id: string; title: string; path: string; chapters: string[]; hint?: string; practices: Practice[]}
 export type Module = {id: string; title: string; path: string; goals?: string; lessons: Lesson[]}
 export type Bundle = {
+  skills: Skill[]
   warmupPlan?: TrialPlan
   modules: Module[]; docs: Record<string, string>; cards: string[]; guides: string[]; tables: Table[]
 }
@@ -60,6 +67,8 @@ function related(text: string, tables: Table[], frequency: Map<string, number>) 
 }
 
 export class Course {
+  readonly skills: Skill[]
+  readonly taskSkills = new Map<string, Skill[]>()
   readonly exercises: Exercise[] = []
   readonly byID = new Map<string, Exercise>()
   readonly practiceByPath = new Map<string, Practice>()
@@ -72,6 +81,14 @@ export class Course {
   private readonly frequency = new Map<string, number>()
 
   constructor(readonly data: Bundle) {
+    this.skills = data.skills
+    for (const skill of this.skills) {
+      for (const id of skill.tasks) {
+        const linked = this.taskSkills.get(id) ?? []
+        linked.push(skill)
+        this.taskSkills.set(id, linked)
+      }
+    }
     this.lessons = data.modules.flatMap(m => m.lessons)
     this.practices = this.lessons.flatMap(l => l.practices)
     for (const table of data.tables) {

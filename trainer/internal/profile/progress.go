@@ -44,13 +44,40 @@ type Evidence struct {
 	Notes    []string `json:"notes,omitempty"`
 }
 
+// StudyEvent records a learner's activity against the answer at that time.
+// The optional groups are flat in the browser's JSON and travel as a unit.
+type StudyEvent struct {
+	At     int64  `json:"at"`
+	Kind   string `json:"kind"`
+	Answer string `json:"answer"`
+	Detail string `json:"detail"`
+	Code   string `json:"code,omitempty"`
+	*StudySchedule
+	*StudyTrial
+}
+
+type StudySchedule struct {
+	Interval int   `json:"interval"`
+	Due      int64 `json:"due"`
+}
+
+type StudyTrial struct {
+	Input    *int   `json:"input"` // Zero is a valid index for both fields.
+	Part     *int   `json:"part"`
+	Result   string `json:"result"`
+	Version  string `json:"version"`
+	Query    string `json:"query"`
+	Separate bool   `json:"separate,omitempty"`
+}
+
 type Work struct {
-	Evidence []Evidence `json:"evidence,omitempty"`
-	Code     string     `json:"code"`
-	Updated  int64      `json:"updated"`
-	Star     bool       `json:"star"`
-	Done     bool       `json:"done"`
-	History  []Version  `json:"history"`
+	Study    []StudyEvent `json:"study,omitempty"`
+	Evidence []Evidence   `json:"evidence,omitempty"`
+	Code     string       `json:"code"`
+	Updated  int64        `json:"updated"`
+	Star     bool         `json:"star"`
+	Done     bool         `json:"done"`
+	History  []Version    `json:"history"`
 }
 
 type Assessment struct {

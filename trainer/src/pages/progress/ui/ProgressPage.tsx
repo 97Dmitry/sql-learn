@@ -1,9 +1,11 @@
-import {useState} from 'react'
+import {useEffect, useMemo, useState} from 'react'
 import {ArrowRight, Bookmark, Check, CheckCircle2, ChevronRight, Circle, GraduationCap, History, TextCursorInput, Undo2} from 'lucide-react'
 import {clean, useCourse, type Exercise} from '../../../entities/course'
 import {credits, passed, score, useProgress, useStore} from '../../../entities/profile'
+import {diagnose, recommendations} from '../../../features/knowledge'
+import {StudyPage, StudyTabs} from './StudyPage'
 import {when} from '../../../shared/lib'
-import {useNavigation} from '../../../shared/navigation'
+import {useNavigation, type StudyTarget} from '../../../shared/navigation'
 import {Empty, Meter} from '../../../shared/ui'
 import {NextStep} from './NextStep'
 
@@ -25,12 +27,22 @@ function Resume({item}: {item: Exercise}) {
 const progressTabs = [['recent', History, 'Недавние'], ['draft', TextCursorInput, 'В работе'], ['saved', Bookmark, 'Закладки'],
   ['done', Check, 'Выполнено'], ['review', GraduationCap, 'Оценки']] as const
 type ProgressTab = typeof progressTabs[number][0]
-export function ProgressPage() {
+export function ProgressPage({target}:{target?:StudyTarget}) {
   const course = useCourse()
   const {panel, select} = useNavigation()
   const {profile} = useProgress()
   const [tab, change] = useState<ProgressTab>('recent')
   const [limit, setLimit] = useState(25)
+  const [tick,refresh] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => refresh(n => n+1), 60_000)
+    return () => clearInterval(timer)
+  },[])
+  const now = useMemo(() => Date.now(),[profile,tick])
+  const states = useMemo(() => diagnose(course,profile,now),[course,profile,now])
+  if (target) return <StudyPage key={JSON.stringify(target)} target={target} states={states} now={now}/>
+  const lesson = course.byID.get(profile.current)!.lesson
+  const next = recommendations(states,lesson.id,now)[0]
   const done = course.exercises.filter(e => profile.tasks[e.task.id]?.done).length
   const chapters = course.lessons.flatMap(l => l.chapters)
   const wins = credits(profile)
@@ -58,7 +70,8 @@ export function ProgressPage() {
         </div>)}
       </div>
       <p className="sub">Тренажёр считает задания без разминки и учитывает зачёты за текущие версии ответов. После успешной пересдачи практика засчитывается один раз. Прежняя оценка остаётся в истории.</p>
-      <NextStep profile={profile} wins={wins}/>
+      <StudyTabs/>
+      <NextStep profile={profile} wins={wins} next={next}/>
       <section className="panel activity">
         <select className="progress-filter" aria-label="Показать задания и оценки" value={tab}
           onChange={e => {change(e.target.value as ProgressTab); setLimit(25)}}>

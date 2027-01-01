@@ -20,17 +20,17 @@ const title = (ev?: Pick<Evidence, 'status'|'separate'>) => ev ?
   (ev.separate ? 'Копия · ' : '') + labels[ev.status] : 'Не проверено'
 const stamp = (index: number, input: number) => index + '/' + input
 
-type Props = {item: Exercise; run?: Run; selection: () => Fragment}
+type Props = {training?:string; item: Exercise; run?: Run; selection: () => Fragment}
 type RecordSet = {answer: string; version: string; log: Evidence[]}
 type Sample = {separate: boolean; grid?: Grid; control?: Grid; detail: string; status: Evidence['status']}
 
-export function Trials({item, run, selection}: Props) {
+export function Trials({item, run, selection, training}: Props) {
   const {profile} = useProgress()
   const {task, practice} = item
   const plan = task.trials
   const work = profile.tasks[task.id]
   const store = useStore()
-  const code = store.get(task.id).code
+  const code = training ?? store.get(task.id).code
   const [dialog, open] = useState<{start:number; source:number; sql:string; hash:string; plan:TrialPlan; code:string}>()
   const [identity, setIdentity] = useState<{code:string; plan:TrialPlan; answer:string; version:string}>()
   const [error, fail] = useState('')
@@ -45,7 +45,14 @@ export function Trials({item, run, selection}: Props) {
   }, [code, task, practice, plan])
   if (!plan) return null
   const valid = identity?.code === code && identity.plan === plan
-  const log = valid ? work?.evidence?.filter(e => e.answer === identity.answer && e.version === identity.version) ?? [] : []
+  const log = valid && training === undefined ? work?.evidence?.filter(e => e.answer === identity.answer && e.version === identity.version) ?? [] : []
+  if (valid && training !== undefined) {
+    for (const e of work?.study ?? []) {
+      if (e.kind !== 'trial' || e.answer !== identity.answer || e.version !== identity.version) continue
+      if (log.some(v => v.part===e.part && v.input===e.input)) continue
+      log.push({...e,skill:plan.skill,status:e.result,separate:!!e.separate})
+    }
+  }
   const pending = plan.parts.flatMap((p,i) => p.inputs.flatMap((_,j) =>
     log.some(e => e.part === i && e.input === j && !['observed','error'].includes(e.status)) ? [] : [{start:i,source:j}]))
   const total = plan.parts.reduce((n,p) => n+p.inputs.length,0)
@@ -68,15 +75,15 @@ export function Trials({item, run, selection}: Props) {
       {plan.parts.map((p,i) => <p key={i}>{p.label} · {p.inputs.map((t,j) =>
         t.title + ' — ' + title(log.find(e => e.part === i && e.input === j))).join(' · ')}</p>)}
     </details>}
-    {dialog?.plan === plan && dialog.code === code && valid && createPortal(<TrialDialog item={item} plan={plan}
+    {dialog?.plan === plan && dialog.code === code && valid && createPortal(<TrialDialog training={training} item={item} plan={plan}
       start={dialog.start} source={dialog.source} hash={dialog.hash} sql={dialog.sql}
       run={run?.code === code && !run.sandbox ? run : undefined} records={{...identity,log}} close={() => open(undefined)}/>, document.body)}
   </section>
 }
 
-type TrialProps = {item: Exercise; plan: TrialPlan; records: RecordSet; start: number; source: number; hash: string; sql: string; run?: Run; close: () => void}
+type TrialProps = {training?:string; item: Exercise; plan: TrialPlan; records: RecordSet; start: number; source: number; hash: string; sql: string; run?: Run; close: () => void}
 
-function TrialDialog({item, plan, records, start, source, hash, sql, run, close}: TrialProps) {
+function TrialDialog({training, item, plan, records, start, source, hash, sql, run, close}: TrialProps) {
   const {profile} = useProgress()
   const store = useStore()
   const course = useCourse()
@@ -106,8 +113,11 @@ function TrialDialog({item, plan, records, start, source, hash, sql, run, close}
   const left = sample?.control ?? (input ? base : undefined)
   const ready = input === 0 && test.rules?.length && !part.events && run && !run.answer.error && run.answer.grids.length === 1 && run.sql === code
     ? run.answer.grids[0] : undefined
-  const original = useRef(store.get(task.id).code)
-  const current = () => store.get(task.id).code === original.current && store.value.current === task.id
+  const original = useRef(training ?? store.get(task.id).code)
+  const mounted = useRef(true)
+  useEffect(() => {mounted.current = true; return () => {mounted.current = false}}, [])
+  const current = () => mounted.current && (training !== undefined ||
+    store.get(task.id).code === original.current && store.value.current === task.id)
   const prior = (i:number,j:number) => records.log.find(e => e.part === i && e.input === j)
   const saved = (i:number,j:number) => {
     const entry = prior(i,j)
@@ -154,7 +164,13 @@ function TrialDialog({item, plan, records, start, source, hash, sql, run, close}
     close()
   }
   function record(j:number, status:Evidence['status'], detail:string, query:string, separate=false, notes?:string[]) {
-    if (current()) store.observe(task.id, {part:index, input:j, at:Date.now(), status, separate, notes, detail:detail.slice(0,480),
+    if (!current()) return
+    if (training !== undefined) {
+      store.study(task.id,{kind:'trial',part:index,input:j,at:Date.now(),result:status,separate,
+        detail:(notes?.join(' · ') || detail).slice(0,480),version:records.version,answer:records.answer,query})
+      return
+    }
+    store.observe(task.id, {part:index, input:j, at:Date.now(), status, separate, notes, detail:detail.slice(0,480),
       skill:plan.skill.slice(0,120), version:records.version, answer:records.answer, query})
   }
   async function isolated(j: number, text: string, signal: AbortSignal) {
